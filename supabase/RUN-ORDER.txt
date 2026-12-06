@@ -11,6 +11,13 @@ Run these files in the Supabase SQL Editor, ONE TIME EACH, in exactly this order
  8. v2.sql            receipts & statements, expenses, two-step approval, login OTP & account unlock
  9. v3.sql            announcements, branch budgets, and Excel/PDF export feature flag
  10. v4.sql           Africa's Talking SMS (feature.sms, staff.phone, member SMS OTP, sms_log)
+ 11. v5.sql           International country, multi-currency & multi-language (i18n) support
+ 12. v6.sql           Church departments, duty assignments & automated SMS reminder engine
+ 13. v7.sql           Child Ministries department & day-by-day departmental duty roster
+ 14. v8.sql           Department Head & Assistant Head, Admin Leaders permission, Engagement Banns & Confidential Inbox
+ 15. v9.sql           Global 10-language i18n, strict E.164 international phone numbers, and member/staff profile language & country preferences
+ 16. v10.sql          Granular Admin-to-Secretary permission delegation, strict subset check constraints, and cascading revocation triggers
+ 17. v11.sql          Future feature modules: Online Giving Gateway, Assets v2, Cloud Backups & Snapshots, Branded KHI SMS Sender ID
 
 (notify_run_24h.sql is only for a database that already ran an older schema.sql.)
 

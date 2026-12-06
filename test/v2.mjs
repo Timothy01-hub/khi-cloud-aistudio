@@ -165,7 +165,7 @@ ok('v2 mock lock: staff locked (429) after 5 wrong passwords',
 await staffLogin('super','superadmin');
 const locks=await api('/api/admin/locks');
 ok('v2 mock lock: Super Admin sees locked accounts list and unlocks member',
- locks.locks.some(l=>l.ident==='0961234567')&&locks.locks.some(l=>l.ident==='s:cityfin'));
+ locks.locks.some(l=>l.ident==='+260961234567'||l.ident==='0961234567')&&locks.locks.some(l=>l.ident==='s:cityfin'));
 await api('/api/admin/unlock',{ident:'0961234567'});
 ok('v2 mock lock: member can sign in after Super Admin unlock',(await api('/api/member/login',{phone:'0961234567',password:'demo1234'})).ok===true);
 
@@ -255,7 +255,7 @@ const uiDev=boot('/dev/');
 await uiDev.until(()=>uiDev.t().includes('Developer Sign in'));
 uiDev.fill('Username','timothy');uiDev.fill('Password','demo1234');uiDev.submit(uiDev.form('Developer Sign in'));
 await finishOtp(uiDev);
-await uiDev.until(()=>uiDev.btn('Flags & Stubs'));
+await uiDev.until(()=>uiDev.btn('Flags & Stubs')&&uiDev.t().includes('feature.receipts'));
 ok('v2 UI dev: new 4 feature flags appear in Flags & Stubs and default ON',
  ['feature.receipts','feature.expenses','feature.two_step_approval','feature.login_otp'].every(k=>uiDev.t().includes(k)));
 // Turn OFF feature.expenses & verify dev Church still keeps Expenses tab (bypass)
@@ -276,11 +276,11 @@ globalThis.fetch=async(url,o={})=>{
  if(u.includes('api.resend.com/emails'))return new Response(JSON.stringify({id:'em1'}),{status:200});
  if(u.includes('/rpc/staff_login'))return new Response(JSON.stringify([{id:body.p_username==='super'?5:body.p_username==='sec1'?2:1,role:body.p_role}]));
  if(u.includes('/rpc/dev_login'))return new Response(JSON.stringify(1));
- if(u.includes('/rpc/login_locked'))return new Response(JSON.stringify(body.p_ident==='0999000111'));
+ if(u.includes('/rpc/login_locked'))return new Response(JSON.stringify(body.p_ident==='+260999000111'||body.p_ident==='0999000111'));
  if(u.includes('/rpc/create_login_otp'))return new Response(JSON.stringify(body.p_role==='secretary'?'sec-tok':'tok-123'));
  if(u.includes('/rpc/verify_login_otp'))return new Response(JSON.stringify([{ok:body.p_code==='654321',role:body.p_token==='dev-tok'?'developer':body.p_token==='sec-tok'?'secretary':'admin',user_id:body.p_token==='sec-tok'?2:1,err:body.p_code==='654321'?null:'Invalid verification code.'}]));
  if(u.includes('/rpc/create_staff'))return new Response(JSON.stringify(77));
- if(u.includes('/rpc/locked_idents')||u.includes('/rpc/dev_locked_idents'))return new Response(JSON.stringify([{ident:'0999000111'},{ident:'s:admin'}]));
+ if(u.includes('/rpc/locked_idents')||u.includes('/rpc/dev_locked_idents'))return new Response(JSON.stringify([{ident:'+260999000111'},{ident:'s:admin'}]));
  if(u.includes('/rpc/resolve_approval'))return new Response(JSON.stringify('Request approved and applied.'));
  if(u.includes('/rpc/my_features'))return new Response(JSON.stringify({'feature.receipts':true,'feature.expenses':true,'feature.two_step_approval':true,'feature.login_otp':true}));
  if(u.includes('/rpc/'))return new Response(JSON.stringify(null));

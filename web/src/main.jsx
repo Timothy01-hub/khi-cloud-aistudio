@@ -4,6 +4,7 @@ import {BrowserRouter} from 'react-router-dom';
 import {MemberRoutes,SecretaryRoutes,AdminRoutes,DevRoutes} from './routes.jsx';
 import {api} from './api.js';
 import {BrandLogo} from './ui.jsx';
+import {I18nProvider,LangSwitcher} from './i18n.jsx';
 
 // One bundle, four apps + hidden /dev/ route; '/' renders the app picker.
 const seg=location.pathname.split('/')[1],app=['member','secretary','admin','superadmin','dev'].includes(seg)?seg:'';
@@ -18,7 +19,9 @@ function Launcher(){
   if(a==='dev')await Promise.allSettled([api('/api/member/logout',{}),api('/api/staff/logout',{})]);
   location.href='/'+a+'/';
  };
- return <div className="login"><div className="card login-box" style={{maxWidth:460}}><BrandLogo center sub="Raising True Christians who Impact Nations with God's Kingdom"/>
+ return <div className="login"><div className="card login-box" style={{maxWidth:460}}>
+  <div style={{display:'flex',justifyContent:'flex-end',marginBottom:'.35rem'}}><LangSwitcher compact/></div>
+  <BrandLogo center sub="Raising True Christians who Impact Nations with God's Kingdom"/>
   <p className="muted">Choose which app to open.{demo?' Demo accounts use password demo1234.':''}</p>
   {APPS.map(([a,t])=><div key={a}><button onClick={()=>open(a)}>{t}</button>{demo&&<p className="muted">{CRED[a]}</p>}</div>)}</div></div>;
 }
@@ -29,4 +32,4 @@ function Bar(){
  return <div style={{background:'#2b2090',padding:'.4rem 1rem',fontSize:'.8rem',display:'flex',justifyContent:'space-between',gap:'1rem',flexWrap:'wrap'}}><span>{demo?`Demo · ${CRED[app]||''}`:`Kingdom Heralds · ${app}`}</span><a href="/">Switch app</a></div>;
 }
 
-createRoot(document.getElementById('root')).render(app?<><Bar/><BrowserRouter basename={'/'+app}>{app==='dev'?<DevRoutes/>:app==='member'?<MemberRoutes/>:app==='secretary'?<SecretaryRoutes/>:<AdminRoutes app={app}/>}</BrowserRouter></>:<Launcher/>);
+createRoot(document.getElementById('root')).render(<I18nProvider>{app?<><Bar/><BrowserRouter basename={'/'+app}>{app==='dev'?<DevRoutes/>:app==='member'?<MemberRoutes/>:app==='secretary'?<SecretaryRoutes/>:<AdminRoutes app={app}/>}</BrowserRouter></>:<Launcher/>}</I18nProvider>);

@@ -178,13 +178,15 @@ ok('dev admin: mutations log to dev_audit as developer, never audit_log or Felix
 
 // Scoped unit_id=2 (NIPA FELLOWSHIP): acts as Admin of NIPA with all privileges, unit scope enforced
 const devUnitMe=await api('/api/admin/me?unit_id=2');
-const UNIT_TABS=['overview','accounts','members','events','programs','attendance','reports','assets','audit'];
-ok('dev admin (unit_id=2): returns admin role scoped to NIPA FELLOWSHIP with all 9 unit admin tabs',
- devUnitMe.role==='admin'&&devUnitMe.brand==='NIPA FELLOWSHIP · KHI CITY CENTRE'&&UNIT_TABS.every(x=>devUnitMe.tabs.includes(x))&&!devUnitMe.tabs.includes('units')&&!devUnitMe.tabs.includes('leaders'));
+const UNIT_TABS=['overview','leaders','departments','engagements','accounts','members','events','programs','attendance','reports','assets','audit'];
+ok('dev admin (unit_id=2): returns admin role scoped to NIPA FELLOWSHIP with all 12 unit admin tabs',
+ devUnitMe.role==='admin'&&devUnitMe.brand==='NIPA FELLOWSHIP · KHI CITY CENTRE'&&UNIT_TABS.every(x=>devUnitMe.tabs.includes(x))&&!devUnitMe.tabs.includes('units')&&!devUnitMe.tabs.includes('admins')&&!devUnitMe.tabs.includes('profile'));
 const devUnitOv=await api('/api/admin/overview?unit_id=2');
 ok('dev admin (unit_id=2): overview scoped to NIPA only',devUnitOv.rows.length===1&&devUnitOv.rows[0].id===2);
-ok('dev admin (unit_id=2): superadmin-only routes blocked at unit scope',
- await api('/api/admin/leaders?unit_id=2').then(()=>false,e=>e.status===403)
+const devUnitLd=await api('/api/admin/leaders?unit_id=2');
+ok('dev admin (unit_id=2): superadmin-only routes blocked and leaders strictly unit-scoped',
+ devUnitLd.people.every(p=>p.branch_id===2)
+ &&await api('/api/admin/leaders?unit_id=2',{id:1,make:true}).then(()=>false,e=>e.status===403)
  &&await api('/api/admin/fellowships?unit_id=2').then(()=>false,e=>e.status===403));
 ok('dev admin (unit_id=2): unit scope enforced on mutations',
  await api('/api/admin/event?unit_id=2',{branch:'',title:'Blocked Global',date:'2026-08-02',location:'Lusaka'}).then(()=>false,e=>e.status===400)
@@ -206,7 +208,7 @@ ok('/dev/ UI: Church -> Units tab reuses admin.jsx Units view',await dvc.until((
 const scopeSel=dvc.qa('select').find(s=>[...s.options].some(o=>o.textContent.includes('Whole church (Super Admin)')));
 dvc.set(scopeSel,'2');
 ok('/dev/ UI: switching scope to NIPA FELLOWSHIP acts as unit Admin and hides Super Admin tabs',
- await dvc.until(()=>dvc.t().includes('Acting as Admin of NIPA FELLOWSHIP')&&!dvc.btn('Units')&&!dvc.btn('Leaders')&&!!dvc.btn('Audit log')));
+ await dvc.until(()=>dvc.t().includes('Acting as Admin of NIPA FELLOWSHIP')&&!dvc.btn('Units')&&!dvc.btn('Admins')&&!!dvc.btn('Leaders')&&!!dvc.btn('Audit log')));
 
 // Re-enable apps & confirm Super Admin and Admin still get 404 on /dev/ and /api/dev/* and cannot escalate via unit_id
 await devLogin('timothy');
@@ -221,6 +223,139 @@ ok('admin: /api/dev/* still returns 404',await bad('/api/dev/gate')&&await bad('
 const nipaOv=await api('/api/admin/overview?unit_id=1');
 ok('admin: passing ?unit_id=1 does NOT escalate scope',nipaOv.rows.length===1&&nipaOv.rows[0].id===2);
 await api('/api/staff/logout',{});
+
+// Responsive NavMenu dropdown check (desktop overflow + mobile single-active + Options dropdown)
+const subNav=dvc.q('nav.nav-sub');
+const subInline=subNav?.querySelectorAll('.nav-inline a')?.length||0;
+const moreBtn=subNav?.querySelector('.nav-more-btn');
+ok('/dev/ UI: sub-nav limits inline tabs and moves overflow into More dropdown',subInline===5&&!!moreBtn&&moreBtn.textContent.includes('More ('));
+dvc.click(moreBtn);
+const opened=await dvc.until(()=>!!subNav?.querySelector('.nav-pop.open'));
+if(opened)dvc.click(dvc.btn('Audit log',subNav));
+ok('/dev/ UI: clicking More opens dropdown list and picking an option closes it',
+ opened&&await dvc.until(()=>!subNav?.querySelector('.nav-pop.open')&&dvc.btn('Audit log',subNav)?.classList.contains('on')));
+
+// Mobile viewport (<=768px): boot Super Admin with mocked matchMedia
+const mobDom=new JSDOM(html,{runScripts:'dangerously',url:'https://preview.test/#/superadmin/',pretendToBeVisual:true,beforeParse(win){win.matchMedia=q=>({matches:q.includes('max-width:768px'),media:q,addEventListener(){},removeEventListener(){},addListener(){},removeListener(){}})}});
+const mw=mobDom.window,md=mw.document;
+mw.confirm=()=>true;mw.prompt=()=>'test';mw.alert=()=>{};mw.addEventListener('error',e=>errors.push(e.message));
+const mt=()=>md.getElementById('root').textContent,mq=s=>md.querySelector(s),mqa=s=>[...md.querySelectorAll(s)];
+const mUntil=async(f,ms=8000)=>{const s=Date.now();while(Date.now()-s<ms){try{if(f())return true}catch{}await new Promise(r=>setTimeout(r,15))}return false};
+const mSet=(el,v)=>{Object.getOwnPropertyDescriptor(mw.HTMLInputElement.prototype,'value').set.call(el,v);el.dispatchEvent(new mw.Event('input',{bubbles:true}))};
+const mFill=(ph,v)=>mSet([...md.querySelectorAll('input')].find(i=>(i.placeholder||'').includes(ph)),v);
+const mClick=el=>el.dispatchEvent(new mw.MouseEvent('click',{bubbles:true,cancelable:true}));
+await mUntil(()=>mt().includes('Super Admin Sign in'));
+mFill('Username','super');mFill('Password','demo1234');mq('form').dispatchEvent(new mw.Event('submit',{bubbles:true,cancelable:true}));
+await mUntil(()=>mt().includes('Demo verification code:'));
+mFill('6-digit verification code',mt().match(/Demo verification code:\s*(\d{6})/)?.[1]||'');
+mq('form').dispatchEvent(new mw.Event('submit',{bubbles:true,cancelable:true}));
+await mUntil(()=>mq('header .nav-more-btn'));
+const optBtn=mq('header .nav-more-btn');
+ok('mobile UI: header shows 1 active tab inline + Options dropdown for all other tabs',
+ mqa('header .nav-inline a').length===1&&optBtn.textContent.includes('Options (')&&!mq('header .nav-pop.open'));
+mClick(optBtn);
+const mOpened=await mUntil(()=>!!mq('header .nav-pop.open'));
+if(mOpened)mClick(mqa('header .nav-pop a').find(a=>a.textContent.trim()==='Budgets'));
+ok('mobile UI: clicking Options opens dropdown, selecting Budgets switches tab & closes dropdown',
+ mOpened&&await mUntil(()=>!mq('header .nav-pop.open')&&mq('header .nav-inline a')?.textContent.trim()==='Budgets'));
+
+/* ---------- 6. Mother System (Super Admin) Polish & Workflows ---------- */
+let ms=boot('/superadmin/');
+await ms.until(()=>ms.t().includes('Super Admin Sign in')&&!!ms.btn('Demo One-Click Login'));
+ok('superadmin login: renders inline SVG crest and Demo One-Click Login button',!!ms.q('form svg')&&!!ms.btn('Demo One-Click Login'));
+ms.click(ms.btn('Demo One-Click Login'));
+await finishOtp(ms);
+await ms.until(()=>ms.t().includes('Churches · live'));
+ok('superadmin header: renders inline SVG crest and Reset Demo Data footer',!!ms.q('header svg')&&!!ms.btn('Reset Demo Data'));
+
+// Overview Receipt modal & Void modal (in-app Modal, no window.prompt)
+ms.click(ms.btn('Receipt'));
+ok('superadmin overview: Receipt opens in Modal dialog',await ms.until(()=>!!ms.q('.modal-box')&&ms.q('.modal-box').textContent.includes('OFFICIAL GIVING RECEIPT')));
+ms.click(ms.btn('Close',ms.q('.modal-box')));
+await ms.until(()=>!ms.q('.modal-box'));
+
+ms.click(ms.btn('Void'));
+const voidModalOk=await ms.until(()=>!!ms.q('.modal-box')&&ms.q('.modal-box').textContent.includes('Confirm void'));
+if(voidModalOk){ms.fill('Reason for voiding','Duplicate entry',ms.q('.modal-box'));ms.submit(ms.q('.modal-box form'))}
+ok('superadmin overview: Void uses in-app Modal and submits reason',voidModalOk&&await ms.until(()=>!ms.q('.modal-box')&&(ms.t().includes('Approval required')||ms.t().includes('Entry voided.'))));
+
+// Members search + fellowship filter
+ms.click(ms.btn('Members'));
+await ms.until(()=>!!ms.field('Search member')&&ms.t().includes('Grace Phiri'));
+ms.fill('Search member','Mary');
+ok('superadmin members: search filters member list',await ms.until(()=>ms.t().includes('Mary Tembo')&&!ms.t().includes('Grace Phiri')));
+
+// Programs progress bar
+ms.click(ms.btn('Programs'));
+ok('superadmin programs: renders progress bar column',await ms.until(()=>!!ms.q('table .bar i')));
+
+// Attendance View list modal + Make member
+ms.click(ms.btn('Attendance'));
+await ms.until(()=>ms.t().includes('View list'));
+ms.click(ms.btn('View list'));
+ok('superadmin attendance: View list opens attendee Modal',await ms.until(()=>!!ms.q('.modal-box')&&ms.q('.modal-box').textContent.includes('Present at service')));
+ms.click(ms.btn('Close',ms.q('.modal-box')));
+await ms.until(()=>!ms.q('.modal-box'));
+const mkBtn=ms.btn('Make member');
+if(mkBtn)ms.click(mkBtn);
+ok('superadmin attendance: Make member converts visitor to member',!!mkBtn&&await ms.until(()=>ms.t().includes('is now a member.')));
+
+// Audit log filter + IP / Source column
+ms.click(ms.btn('Audit log'));
+ok('superadmin audit: renders search filter and IP / Source header',await ms.until(()=>ms.t().includes('IP / Source')&&!!ms.field('Search actor')));
+
+// Church profile System feature switches
+ms.click(ms.btn('Church profile'));
+ok('superadmin profile: shows System feature switches summary',await ms.until(()=>ms.t().includes('System feature switches')&&ms.t().includes('SMS OTP & Alerts')&&ms.t().includes('Asset Management')));
+
+/* ---------- 7. Hierarchical Centre -> Branch / Fellowship Grouping ---------- */
+ms.click(ms.btn('Overview'));
+ok('hierarchy overview: renders centre row, Centre Subtotal, and indented child rows',
+ await ms.until(()=>!!ms.q('tr.centre-row')&&ms.t().includes('Centre Subtotal:')&&ms.t().includes('↳ Matero Branch')&&ms.t().includes('↳ NIPA FELLOWSHIP')));
+
+ms.click(ms.btn('Units'));
+await ms.until(()=>!!ms.q('.unit-tree')&&!!ms.q('.unit-children'));
+const addLusakaForm=ms.form('Add a centre, branch or fellowship');
+ms.fill('Name, e.g. Lusaka','Lusaka',addLusakaForm);
+ms.submit(addLusakaForm);
+ok('hierarchy units: creates Lusaka Centre',await ms.until(()=>ms.t().includes('Lusaka Centre added.')&&ms.t().includes('LUSAKA CENTRE')));
+const lusakaCard=ms.qa('form.unit-centre').find(f=>f.textContent.includes('LUSAKA CENTRE'));
+const addUnderLusakaBtn=lusakaCard&&ms.btn('+ Add Fellowship / Branch under this Centre',lusakaCard);
+if(addUnderLusakaBtn)ms.click(addUnderLusakaBtn);
+const preselectedOk=!!addUnderLusakaBtn&&await ms.until(()=>{
+ const sel=ms.qa('form').find(f=>f.textContent.includes('Add a centre, branch or fellowship'))?.querySelectorAll('select')?.[1];
+ return !!sel&&[...sel.options].find(o=>o.value===sel.value)?.textContent.includes('Lusaka Centre');
+});
+ok('hierarchy units: "+ Add Fellowship / Branch under this Centre" pre-selects parent Centre',preselectedOk);
+const addChildForm=ms.form('Add a centre, branch or fellowship');
+ms.fill('Name, e.g. Lusaka','Chilenje',addChildForm);
+ms.submit(addChildForm);
+ok('hierarchy units: adds Chilenje Fellowship nested under Lusaka Centre',
+ await ms.until(()=>ms.t().includes('Chilenje Fellowship added.')&&ms.qa('.unit-children').some(el=>el.textContent.includes('Chilenje Fellowship'))));
+
+ms.click(ms.btn('Overview'));
+ok('hierarchy overview: reactively reflects LUSAKA CENTRE and Chilenje Fellowship',
+ await ms.until(()=>ms.t().includes('LUSAKA CENTRE')&&ms.t().includes('↳ Chilenje Fellowship')));
+
+ms.click(ms.btn('Reports'));
+ok('hierarchy reports: shows optgroup dropdown, grouped Centre subtotals, and CHURCH-WIDE TOTAL',
+ await ms.until(()=>ms.qa('select optgroup').length>=2&&ms.t().includes('KHI CITY CENTRE Subtotal')&&ms.t().includes('Lusaka Centre Subtotal')&&ms.t().includes('CHURCH-WIDE TOTAL')));
+
+ms.click(ms.btn('Attendance'));
+ok('hierarchy attendance: Fellowship summary groups by Centre with Roll-up and child rows',
+ await ms.until(()=>ms.t().includes('Roll-up:')&&ms.t().includes('↳ Chilenje Fellowship')&&ms.qa('select optgroup').some(g=>g.label.includes('Lusaka'))));
+
+ms.click(ms.btn('Accounts'));
+ok('hierarchy accounts: groups staff cards in collapsible Centre sections',
+ await ms.until(()=>ms.qa('details.centre-section').length>=2&&ms.t().includes('Main Centre & Fellowships')&&ms.t().includes('↳')));
+
+ms.click(ms.btn('Audit log'));
+ok('hierarchy audit: logs unit creation under parent Centre',
+ await ms.until(()=>ms.t().includes('admin_add_unit')&&ms.t().includes('Chilenje Fellowship')));
+
+// Demo reset API
+const resetRes=await api('/api/demo/reset',{});
+ok('demo reset API restores clean snapshot',!!resetRes.ok);
 
 ok('no browser errors during /dev/ & branding run',errors.length===0);
 if(errors.length)console.log(errors.slice(0,3));

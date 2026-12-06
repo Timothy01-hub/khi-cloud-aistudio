@@ -3,7 +3,11 @@ import {JSDOM} from 'jsdom';import {execFileSync} from 'child_process';import fs
 execFileSync('node',['scripts/build-preview.mjs','test/.out/preview.html'],{stdio:'ignore'});const html=fs.readFileSync('test/.out/preview.html','utf8');
 let fails=0;const ok=(n,c)=>{console.log((c?'PASS ':'FAIL ')+n);if(!c)fails++};
 const errors=[];
-async function open(hash){const dom=new JSDOM(html,{runScripts:'dangerously',url:'https://preview.test/#'+hash,pretendToBeVisual:true}),w=dom.window,d=w.document;
+async function open(hash,seedFrom=null){
+ const snap=seedFrom?Object.fromEntries(Object.keys(seedFrom.w.localStorage).map(k=>[k,seedFrom.w.localStorage.getItem(k)])):null;
+ const dom=new JSDOM(html,{runScripts:'dangerously',url:'https://preview.test/#'+hash,pretendToBeVisual:true,beforeParse(win){
+  if(snap){for(const[k,v]of Object.entries(snap))if(v!=null)win.localStorage.setItem(k,v)}
+ }}),w=dom.window,d=w.document;
  w.confirm=()=>true;w.prompt=()=>'test reason';w.alert=()=>{};w.addEventListener('error',e=>errors.push(e.message));
  const t=()=>d.getElementById('root').textContent,qa=s=>[...d.querySelectorAll(s)],q=s=>d.querySelector(s);
  const until=async(f,ms=8000)=>{const s=Date.now();while(Date.now()-s<ms){try{if(f())return true}catch{}await new Promise(r=>setTimeout(r,15))}return false};
@@ -31,7 +35,7 @@ a.click(a.btn('About us'));ok('member: About us shows vision, mission, since 201
 
 /* ---------- MEMBER REGISTRATION ---------- */
 a=await open('/member/');await a.until(()=>a.t().includes('Member Sign in'));a.click(a.btn('Create an account'));
-ok('register: form has date of birth + married toggle',await a.until(()=>a.t().includes('Date of birth')&&a.t().includes('I am married')));
+ok('register: form has date of birth + married toggle',await a.until(()=>a.t().includes('Date of birth')&&a.t().includes('I am married')&&a.t().includes('NIPA FELLOWSHIP')&&a.t().includes('Ushering department')));
 a.fill('Full name','New Member');a.fill('Phone number','0955000111');a.fill('Home address','Plot 1, Lusaka');
 a.set(a.q('input[type=date]'),'1992-03-04');a.set(a.q('select'),'2');ok('register: member + 8 department choices',['Ushering department','Intercessory department','Sanctuary Keeping department','Praise Team department'].every(x=>a.t().includes(x)));a.set(a.qa('select')[1],'Media');a.fill('Password (6+','secret12');a.fill('Confirm password','secret12');
 a.click(a.qa('input[type=checkbox]')[0]);ok('register: marriage date appears when married',await a.until(()=>a.t().includes('Date of marriage')));
@@ -74,14 +78,26 @@ c.click(c.btn('Units'));await c.until(()=>c.t().includes('Add a centre, branch o
 ok('super: live label preview ("Lusaka Centre")',await c.until(()=>c.t().includes('It will appear as: Lusaka Centre')));c.submit(c.form('Add a centre'));ok('super: add centre',await c.until(()=>c.t().includes('Lusaka Centre added.')));
 c.click(c.btn('Admins'));ok('super: admins page lists blocked privileges as reserved',await c.until(()=>c.t().includes('Create an admin')&&c.t().includes('Reserved for the Super Admin')&&c.t().includes('Promote or demote Leaders')));
 const af=c.form('Create an admin');c.fill('Full name','Matero Admin',af);c.fill('Username','materoadmin',af);c.fill('Password (8+','Password1',af);c.set(af.querySelector('select'),'3');c.submit(af);ok('super: create admin with privileges',await c.until(()=>c.t().includes('Admin created.')));
-c.click(c.btn('Leaders'));ok('super: leaders page',await c.until(()=>c.t().includes('Only the Super Admin can make someone a Leader')));
-c.fill('Search anyone','Grace');c.submit(c.form('Search anyone')||c.qa('form')[0]);await c.until(()=>c.t().includes('Grace Phiri')&&c.btn('Make Leader'));c.click(c.btn('Make Leader'));
+c.click(c.btn('Leaders'));ok('super: leaders page',await c.until(()=>c.t().includes('Super Admin can appoint or remove any Leader church-wide')&&c.t().includes('Appointed by')));
+c.fill('Search anyone','Grace');c.submit(c.form('Search anyone')||c.qa('form')[0]);await c.until(()=>!c.t().includes('Peter Mwansa')&&c.t().includes('Grace Phiri')&&c.btn('Make Leader'));c.click(c.btn('Make Leader'));
 ok('super: promote member to Leader',await c.until(()=>c.t().includes('Grace Phiri is now a Leader.')&&c.btn('Remove Leader')));
-c.click(c.btn('Church profile'));ok('super: profile + features page',await c.until(()=>c.t().includes('Features')&&c.t().includes('Church assets register — OFF')));
-ok('super: Assets tab hidden while feature is off',!c.btn('Assets'));c.click(c.qa('input[type=checkbox]')[0]);
+c.click(c.btn('Church profile'));ok('super: profile + features page',await c.until(()=>c.t().includes('Features')&&c.t().includes('System feature switches')));
+ok('super: Assets tab hidden while feature is off',!c.btn('Assets'));
+// Unlock Assets module via Hidden Developer Console (/dev/), then verify toggle + Assets v2 form & valuation
+const dv=await open('/dev/',c);await dv.until(()=>dv.t().includes('Developer Sign in'));
+dv.fill('Username','timothy');dv.fill('Password','demo1234');dv.submit(dv.form('Developer Sign in'));await finishOtp(dv);
+await dv.until(()=>dv.t().includes('Future Modules & Phase Rollout Controls'));
+dv.click(dv.btn('Enable All Future Features (Demo Preview Mode)'));
+await dv.until(()=>dv.t().includes('All 4 Future Modules enabled'));
+c=await open('/superadmin/',dv);await c.until(()=>c.t().includes('Super Admin Sign in'));
+c.fill('Username','super');c.fill('Password','demo1234');c.submit(c.form('Super Admin Sign in'));await finishOtp(c);
+await c.until(()=>c.btn('Church profile'));c.click(c.btn('Church profile'));
+await c.until(()=>c.t().includes('Church assets register — ON'));
+c.click(c.qa('input[type=checkbox]')[0]);await c.until(()=>c.t().includes('Assets feature switched OFF.')&&!c.btn('Assets'));
+c.click(c.qa('input[type=checkbox]')[0]);
 ok('super: switch assets ON -> tab appears',await c.until(()=>c.t().includes('Assets feature switched ON.')&&c.btn('Assets')));
-c.click(c.btn('Assets'));await c.until(()=>c.t().includes('Add an asset'));const sf=c.form('Add an asset');c.fill('Item name','Microphone',sf);c.set(sf.querySelector('select'),'1');c.fill('Quantity','2',sf);c.fill('Value of each','500',sf);c.submit(sf);
-ok('super: add asset, total value updates',await c.until(()=>c.t().includes('Asset added.')&&c.t().includes('K 13,000.00')));
+c.click(c.btn('Assets'));await c.until(()=>c.t().includes('Add Church Asset'));const sf=c.form('Add Church Asset');c.fill('Item name','Microphone',sf);c.set(sf.querySelectorAll('select')[1],'1');c.fill('Quantity','2',sf);c.fill('Value of each','500',sf);c.submit(sf);
+ok('super: add asset, total value updates',await c.until(()=>c.t().includes('Asset added.')&&c.t().includes('K 360,000.00')));
 c.click(c.btn('Accounts'));ok('super: accounts (2 secretary slots per church)',await c.until(()=>c.t().includes('Main Secretary')&&c.t().includes('Assistant Secretary')&&c.t().includes('@sec1')));
 const cf=c.qa('form').filter(f=>f.textContent.includes('Create account'))[0];c.fill('Full name','New Asst',cf);c.fill('Username','nipa2',cf);c.fill('Password (8+','Password1',cf);c.submit(cf);ok('super: create secretary account',await c.until(()=>c.t().includes('Account created.')));
 c.click(c.btn('Members'));ok('super: members',await c.until(()=>c.t().includes('Grace Phiri')&&c.t().includes('Reset password')));
