@@ -3,7 +3,7 @@ import {Link,useNavigate,useParams} from 'react-router-dom';
 import {api} from './api.js';
 import {SECRETARY_DELEGABLE,currencyOf,formatPhoneDisplay,phoneMatches} from './intl.js';
 import {LangSwitcher,useI18n} from './i18n.jsx';
-import {AppFooter,BrandLogo,DevPinModal,InternationalPhoneInput,NavMenu,ReceiptCard,Scroll,money,useLogout,when} from './ui.jsx';
+import {AppFooter,BrandLogo,DevPinModal,InternationalPhoneInput,NavMenu,ReceiptCard,RoleSwitcher,Scroll,money,useLogout,when} from './ui.jsx';
 import {SecModuleBody} from './admin.jsx';
 
 const useLoginBody=()=>useEffect(()=>{document.body.classList.add('login');return()=>document.body.classList.remove('login')},[]);
@@ -35,7 +35,7 @@ export function StaffLogin({app,title}){
   <button>{t('verify_btn','Verify code')}</button>
   <button type="button" className="ghost" onClick={()=>{setOtp(null);setCode('');setE('')}}>{t('back_btn','Back')}</button></form>;
  return <><form onSubmit={submit} className="card login-box">
-  <div style={{display:'flex',justifyContent:'flex-end',marginBottom:'.25rem'}}><LangSwitcher compact/></div>
+  <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',gap:'.4rem',flexWrap:'wrap',marginBottom:'.25rem'}}><RoleSwitcher demo={demo}/><LangSwitcher compact/></div>
   {hdr}<h2>{locTitle}</h2>{e&&<p className="err">{e}</p>}
   <input name="username" placeholder={t('username_ph','Username')} required autoFocus/><input name="password" type="password" placeholder={t('password_ph','Password')} required/><button>{t('signin_btn','Sign in')}</button>
   {demo&&app==='superadmin'&&<button type="button" className="ghost" onClick={()=>doLogin({username:'super',password:'demo1234'})}>{t('demo_login','Demo One-Click Login')}</button>}
@@ -106,7 +106,7 @@ export function SecView({d,msg,act,receipt,onReprint,onCloseReceipt,onLogout}){
  const navItems=secNavItems(d,t);
  const delegableList=d.me?.delegable||SECRETARY_DELEGABLE;
  return <><header><div style={{display:'flex',alignItems:'center',gap:'.6rem',flexWrap:'wrap',minWidth:0,maxWidth:'100%'}}><BrandLogo sub={d.me.brand||d.me.branch} onTrigger={()=>setPinOpen(true)}/> <span className="muted">· {d.me.name} ({d.me.slot==='main'?'Main Secretary':'Assistant'})</span></div>
-  <NavMenu items={navItems} maxDesktop={4} onLangSelect={code=>act('/api/staff/profile',{preferred_language:code})} extra={<Install text="⬇ Install app"/>} onLogout={onLogout}/></header>
+  <NavMenu items={navItems} maxDesktop={4} onLangSelect={code=>act('/api/staff/profile',{preferred_language:code})} extra={<><Install text="⬇ Install app"/><RoleSwitcher/></>} onLogout={onLogout}/></header>
  <main>{msg&&<p className={msg.startsWith('Error')?'err noprint':'ok noprint'}>{msg}</p>}
   {privs.length>0&&<div className="card noprint" style={{padding:'.65rem .9rem',borderLeft:'3px solid #38BDF8'}}>
    <div style={{display:'flex',alignItems:'center',gap:'.4rem',flexWrap:'wrap'}}>
@@ -185,7 +185,7 @@ export function SecModule(){
   ...navItems.map(it=>({...it,active:it.to===`/m/${tab}`}))
  ];
  return <><header><div style={{display:'flex',alignItems:'center',gap:'.6rem',flexWrap:'wrap',minWidth:0,maxWidth:'100%'}}><BrandLogo sub={d.me.brand||d.me.branch} onTrigger={()=>setPinOpen(true)}/> <span className="muted">· {d.me.name} ({d.me.slot==='main'?'Main Secretary':'Assistant'})</span></div>
-  <NavMenu items={headerItems} maxDesktop={4} onLangSelect={code=>api('/api/staff/profile',{preferred_language:code}).catch(()=>{})} extra={<Install text="⬇ Install app"/>} onLogout={logout}/></header>
+  <NavMenu items={headerItems} maxDesktop={4} onLangSelect={code=>api('/api/staff/profile',{preferred_language:code}).catch(()=>{})} extra={<><Install text="⬇ Install app"/><RoleSwitcher/></>} onLogout={logout}/></header>
   <main key={tab}>{allowed?<SecModuleBody tab={tab}/>:<div className="card"><h3>Access not permitted</h3><p className="muted">This module has not been delegated to your Secretary account by your Branch Admin.</p><Link to="/home">Return to Dashboard</Link></div>}</main>
   <AppFooter leftText={`Kingdom Heralds International · ${d.me.branch}`} onOpenDev={()=>setPinOpen(true)}/>
   <DevPinModal open={pinOpen} onClose={()=>setPinOpen(false)}/></>;

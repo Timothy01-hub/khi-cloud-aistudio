@@ -3,13 +3,12 @@ import {useSearchParams} from 'react-router-dom';
 import {api} from './api.js';
 import {ALL_COUNTRIES,ASSET_CATEGORIES,ASSET_CONDITIONS,COUNTRIES,CURRENCIES,DEFAULT_INTL,LANGUAGES,SECRETARY_DELEGABLE,SECRETARY_DELEGABLE_KEYS,allCountryOf,convertAmount,countryOf,currencyOf,formatDateDDMMYYYY,formatEngagementNotice,formatPhoneDisplay,formatShortDayDate,languageOf,phoneMatches} from './intl.js';
 import {useI18n} from './i18n.jsx';
-import {AppFooter,BrandLogo,CountrySelect,DevPinModal,DialBadge,FlagLangBadge,InternationalPhoneInput,LanguageSelect,Loading,Modal,Msg,NavMenu,OnlineGivingModal,People,Pin,ReceiptCard,Scroll,Stats,UnitBadge,UnitOptions,buildCountryUnitTree,day,money,readAttachment,readImage,today,useAct,useData,useLogout,when} from './ui.jsx';
+import {AppFooter,BrandLogo,CountrySelect,DevPinModal,DialBadge,FlagLangBadge,InternationalPhoneInput,LanguageSelect,Loading,Modal,Msg,MyDepartmentsView,NavMenu,OnlineGivingModal,People,Pin,ReceiptCard,RoleSwitcher,Scroll,Stats,UnitBadge,UnitOptions,buildCountryUnitTree,day,deptDisplayName,money,readAttachment,readImage,today,useAct,useData,useLogout,when} from './ui.jsx';
 import {Reports} from './reports.jsx';
 
 const small={padding:'.2rem .6rem',width:'auto'};
 const uPath=(p,u)=>!u?p:p+(p.includes('?')?'&':'?')+'unit_id='+encodeURIComponent(u);
 const useUAct=(setMsg,reload,u)=>{const a=useAct(setMsg,reload);return(p,b)=>a(uPath(p,u),b)};
-const deptDisplayName=(name,t)=>String(name||'').trim().toLowerCase()==='child ministries'?t('dept_child_ministries','Child Ministries'):name;
 function DelegationBanner({d}){
  const {t}=useI18n();
  if(!d?.delegatedBy)return null;
@@ -936,6 +935,7 @@ function DeptRosterModal({dept,people=[],targets=[],act,onClose,apiBase='/api/ad
       {tk.reporting_time&&<span className="curr-tag" style={{marginLeft:'.35rem'}}>{tk.reporting_time}</span>}
      </div>)}
     </div>
+    {r.assigned_by&&<div className="muted" style={{fontSize:'.76rem',marginTop:'.3rem'}}>{t('assigned_by_lbl','Assigned by')}: <b>{r.assigned_by}</b></div>}
     {copyId===r.id&&<form onSubmit={e=>submitCopy(e,r)} style={{marginTop:'.55rem',paddingTop:'.5rem',borderTop:'1px solid var(--line)',display:'grid',gap:'.4rem'}}>
      <b style={{fontSize:'.85rem'}}>{t('roster_copy_btn','Copy Roster to Another Date')}</b>
      <div className="grid">
@@ -1004,6 +1004,7 @@ function DeptRosterModal({dept,people=[],targets=[],act,onClose,apiBase='/api/ad
 function Departments({unitId='',apiBase='/api/admin',singleUnit=false}){
  const {t}=useI18n();
  const [d,load,err]=useData(uPath(`${apiBase}/departments`,unitId)),[msg,setMsg]=useState(''),[preview,setPreview]=useState(null);
+ const [memberPreview,setMemberPreview]=useState(false);
  const [rosterQ,setRosterQ]=useState(''),[editId,setEditId]=useState(null),[rosterDeptId,setRosterDeptId]=useState(null);
  const D0={name:'',branch:'',head_person_id:'',assistant_person_id:'',member_ids:[],standard_duties:'',sms_status:'active'};
  const [v,setV]=useState(D0);
@@ -1093,13 +1094,21 @@ function Departments({unitId='',apiBase='/api/admin',singleUnit=false}){
        <b>{tk.full_name}</b> → {tk.task_title}{tk.reporting_time?<span className="muted"> ({tk.reporting_time})</span>:null}
       </div>)}
      </div>
+     {nr.assigned_by&&<div className="muted" style={{fontSize:'.75rem',marginTop:'.25rem'}}>{t('assigned_by_lbl','Assigned by')}: <b>{nr.assigned_by}</b></div>}
     </>}
    </div>
   </div>;
  };
 
+ if(memberPreview){
+  return <><DelegationBanner d={d}/><MyDepartmentsView previewData={{departments:depts,schedules,today:today(),me:{name:d.canAll?'Super Admin Preview':'Branch Admin Preview',branch:depts[0]?.branch_label||'',person_id:null}}} onClosePreview={()=>setMemberPreview(false)}/></>;
+ }
+
  return <><DelegationBanner d={d}/><Msg m={msg}/><DispatchPreviewBanner preview={preview} onClose={()=>setPreview(null)}/>
   {activeRosterDept&&<DeptRosterModal dept={activeRosterDept} people={people} targets={d.targets||[]} act={act} onClose={()=>setRosterDeptId(null)} apiBase={apiBase}/>}
+  <div style={{display:'flex',justifyContent:'flex-end',marginBottom:'.55rem'}}>
+   <button type="button" className="ghost" style={{width:'auto',margin:0}} onClick={()=>setMemberPreview(true)}>👁️ {t('preview_member_view','Preview Member View')}</button>
+  </div>
   <Stats items={[
    [t('dept_title','Church Departments'),depts.length],
    ['SMS Active',activeDepts],
@@ -1793,7 +1802,7 @@ export function AdminHome(){
  if(!me)return <Loading err={err}/>;
  const tab=me.tabs.includes(sp.get('p'))?sp.get('p'):(me.tabs[0]||'overview');
  return <><header>{me.role==='superadmin'?<BrandLogo title={t('app_title','KINGDOM HERALDS INTERNATIONAL CHURCH')} onTrigger={()=>setPinOpen(true)}/>:<div style={{display:'flex',alignItems:'center',gap:'.6rem',flexWrap:'wrap',minWidth:0,maxWidth:'100%'}}><BrandLogo sub={me.brand||me.unit} onTrigger={()=>setPinOpen(true)}/> <span className="muted">· {me.name}</span></div>}
-  <NavMenu items={me.tabs.map(k=>({key:k,label:t('tab_'+k,ADMIN_LABEL[k]),active:tab===k,onClick:()=>setSp({p:k})}))} maxDesktop={3} onLangSelect={code=>api('/api/admin/account',{a:'own_prefs',preferred_language:code}).catch(()=>{})} onLogout={logout}/></header>
+  <NavMenu items={me.tabs.map(k=>({key:k,label:t('tab_'+k,ADMIN_LABEL[k]),active:tab===k,onClick:()=>setSp({p:k})}))} maxDesktop={3} onLangSelect={code=>api('/api/admin/account',{a:'own_prefs',preferred_language:code}).catch(()=>{})} extra={<RoleSwitcher demo={demo}/>} onLogout={logout}/></header>
  <main key={tab}><AdminTabBody tab={tab} onChange={reloadMe}/></main>
  <AppFooter leftText={`Kingdom Heralds International · ${me.role==='superadmin'?t('mother_system','Mother System'):t('branch_office','Branch Office')}`} showReset={demo} onResetDemo={async()=>{await api('/api/demo/reset',{});window.location.reload()}} onOpenDev={()=>setPinOpen(true)}/>
  <DevPinModal open={pinOpen} onClose={()=>setPinOpen(false)}/></>;

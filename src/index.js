@@ -142,7 +142,7 @@ async function loadDeptContext(env,dbUse,bMap,intl){
   const cc=validCountry(pe.country_code,(bMap.get(pe.branch_id)?.country_code)||deptCc||intl.hqCountry||'ZM');
   const lang=validLang(pe.preferred_language,(bMap.get(pe.branch_id)?.default_lang)||intl.defaultLang||'en');
   const ph=pe.phone?smsPhone(pe.phone,cc):null;
-  return{person_id:pe.id,member_id:pe.member_id||null,full_name:pe.full_name,phone:ph,raw_phone:pe.phone||null,email:pe.email||null,country_code:cc,preferred_language:lang,is_head:headId!=null&&pid===headId,is_assistant:asstId!=null&&pid===asstId};
+  return{person_id:pe.id,member_id:pe.member_id||null,full_name:pe.full_name,phone:ph,raw_phone:pe.phone||null,email:pe.email||null,country_code:cc,preferred_language:lang,branch_label:pe.branch_id?(bMap.get(pe.branch_id)?.label||''):'',is_head:headId!=null&&pid===headId,is_assistant:asstId!=null&&pid===asstId};
  };
  const hydrateRoster=r=>{
   const cc=(r.branch_id?bMap.get(r.branch_id)?.country_code:null)||(deptBranchMap.get(r.department_id)?bMap.get(deptBranchMap.get(r.department_id))?.country_code:null)||intl.hqCountry||'ZM';
@@ -165,6 +165,8 @@ async function loadDeptContext(env,dbUse,bMap,intl){
    lead_email:lead?.email||null,
    lead_country_code:lead?(lead.country_code||bMap.get(lead.branch_id)?.country_code||cc):cc,
    lead_preferred_language:lead?.preferred_language||bMap.get(r.branch_id)?.default_lang||intl.defaultLang||'en',
+   assigned_by:r.assigned_by||'Church Administration',
+   assigned_by_role:r.assigned_by_role||null,
    tasks
   };
  };
@@ -181,22 +183,22 @@ async function loadDeptContext(env,dbUse,bMap,intl){
  };
  const hydrateDept=d=>{
   const rows=(dms||[]).filter(m=>m.department_id===d.id);
-  const recs=rows.map(m=>{const pe=m.person_id?pMap.get(m.person_id):null;const cc=validCountry(pe?.country_code,(pe?bMap.get(pe.branch_id)?.country_code:null)||(d.branch_id?bMap.get(d.branch_id)?.country_code:null)||intl.hqCountry||'ZM');const lang=validLang(pe?.preferred_language,(pe?bMap.get(pe.branch_id)?.default_lang:null)||(d.branch_id?bMap.get(d.branch_id)?.default_lang:null)||intl.defaultLang||'en');const ph=m.phone||pe?.phone;return{person_id:m.person_id,member_id:m.member_id||pe?.member_id||null,full_name:m.full_name||pe?.full_name||'Member',phone:ph?smsPhone(ph,cc):null,raw_phone:ph||null,country_code:cc,preferred_language:lang,email:m.email||pe?.email||null,is_head:m.person_id&&m.person_id===d.head_person_id,is_assistant:m.person_id&&m.person_id===d.assistant_person_id}});
+  const bu=d.branch_id?bMap.get(d.branch_id):null;
+  const recs=rows.map(m=>{const pe=m.person_id?pMap.get(m.person_id):null;const cc=validCountry(pe?.country_code,(pe?bMap.get(pe.branch_id)?.country_code:null)||(d.branch_id?bMap.get(d.branch_id)?.country_code:null)||intl.hqCountry||'ZM');const lang=validLang(pe?.preferred_language,(pe?bMap.get(pe.branch_id)?.default_lang:null)||(d.branch_id?bMap.get(d.branch_id)?.default_lang:null)||intl.defaultLang||'en');const ph=m.phone||pe?.phone;return{person_id:m.person_id,member_id:m.member_id||pe?.member_id||null,full_name:m.full_name||pe?.full_name||'Member',phone:ph?smsPhone(ph,cc):null,raw_phone:ph||null,country_code:cc,preferred_language:lang,branch_label:pe?.branch_id?(bMap.get(pe.branch_id)?.label||''):(bu?bu.label:'Church-Wide'),email:m.email||pe?.email||null,is_head:m.person_id&&m.person_id===d.head_person_id,is_assistant:m.person_id&&m.person_id===d.assistant_person_id}});
   if(d.head_person_id&&!recs.some(r=>r.person_id===d.head_person_id)){
    const hp=pMap.get(d.head_person_id);
-   if(hp){const cc=validCountry(hp.country_code,bMap.get(hp.branch_id)?.country_code||intl.hqCountry||'ZM'),lang=validLang(hp.preferred_language,bMap.get(hp.branch_id)?.default_lang||intl.defaultLang||'en');recs.unshift({person_id:hp.id,member_id:hp.member_id||null,full_name:hp.full_name,phone:hp.phone?smsPhone(hp.phone,cc):null,raw_phone:hp.phone||null,country_code:cc,preferred_language:lang,email:hp.email||null,is_head:true,is_assistant:d.assistant_person_id===hp.id})}
+   if(hp){const cc=validCountry(hp.country_code,bMap.get(hp.branch_id)?.country_code||intl.hqCountry||'ZM'),lang=validLang(hp.preferred_language,bMap.get(hp.branch_id)?.default_lang||intl.defaultLang||'en');recs.unshift({person_id:hp.id,member_id:hp.member_id||null,full_name:hp.full_name,phone:hp.phone?smsPhone(hp.phone,cc):null,raw_phone:hp.phone||null,country_code:cc,preferred_language:lang,branch_label:hp.branch_id?(bMap.get(hp.branch_id)?.label||''):'Church-Wide',email:hp.email||null,is_head:true,is_assistant:d.assistant_person_id===hp.id})}
   }
   if(d.assistant_person_id&&!recs.some(r=>r.person_id===d.assistant_person_id)){
    const ap=pMap.get(d.assistant_person_id);
-   if(ap){const cc=validCountry(ap.country_code,bMap.get(ap.branch_id)?.country_code||intl.hqCountry||'ZM'),lang=validLang(ap.preferred_language,bMap.get(ap.branch_id)?.default_lang||intl.defaultLang||'en');recs.push({person_id:ap.id,member_id:ap.member_id||null,full_name:ap.full_name,phone:ap.phone?smsPhone(ap.phone,cc):null,raw_phone:ap.phone||null,country_code:cc,preferred_language:lang,email:ap.email||null,is_head:false,is_assistant:true})}
+   if(ap){const cc=validCountry(ap.country_code,bMap.get(ap.branch_id)?.country_code||intl.hqCountry||'ZM'),lang=validLang(ap.preferred_language,bMap.get(ap.branch_id)?.default_lang||intl.defaultLang||'en');recs.push({person_id:ap.id,member_id:ap.member_id||null,full_name:ap.full_name,phone:ap.phone?smsPhone(ap.phone,cc):null,raw_phone:ap.phone||null,country_code:cc,preferred_language:lang,branch_label:ap.branch_id?(bMap.get(ap.branch_id)?.label||''):'Church-Wide',email:ap.email||null,is_head:false,is_assistant:true})}
   }
-  const bu=d.branch_id?bMap.get(d.branch_id):null;
   const hp=d.head_person_id?pMap.get(d.head_person_id):null;
   const ap=d.assistant_person_id?pMap.get(d.assistant_person_id):null;
   const deptRosters=(rostersByDept.get(d.id)||[]).slice().sort((a,c)=>String(a.duty_date||'').localeCompare(String(c.duty_date||''))||a.id-c.id);
   const tday=today();
   const next_roster=deptRosters.find(r=>r.duty_date>=tday)||deptRosters[deptRosters.length-1]||null;
-  return{...d,member_ids:rows.map(r=>r.person_id).filter(Boolean),branch_label:bu?bu.label:'Church-Wide',country_code:bu?.country_code||null,default_lang:bu?.default_lang||intl.defaultLang||'en',head_name:d.head_name||hp?.full_name||'Unassigned',head_phone:d.head_phone||hp?.phone||null,head_country_code:hp?(hp.country_code||bMap.get(hp.branch_id)?.country_code||intl.hqCountry||'ZM'):(bu?.country_code||intl.hqCountry||'ZM'),head_preferred_language:hp?.preferred_language||bu?.default_lang||intl.defaultLang||'en',assistant_person_id:d.assistant_person_id||null,assistant_name:d.assistant_name||ap?.full_name||'Unassigned',assistant_phone:d.assistant_phone||ap?.phone||null,assistant_country_code:ap?(ap.country_code||bMap.get(ap.branch_id)?.country_code||intl.hqCountry||'ZM'):(bu?.country_code||intl.hqCountry||'ZM'),assistant_preferred_language:ap?.preferred_language||bu?.default_lang||intl.defaultLang||'en',recipients:recs,member_count:recs.length,active_phone_count:recs.filter(r=>!!r.phone).length,rosters:deptRosters,next_roster};
+  return{...d,member_ids:rows.map(r=>r.person_id).filter(Boolean),branch_label:bu?bu.label:'Church-Wide',country_code:bu?.country_code||null,default_lang:bu?.default_lang||intl.defaultLang||'en',head_name:d.head_name||hp?.full_name||'Unassigned',head_phone:d.head_phone||hp?.phone||null,head_email:d.head_email||hp?.email||null,head_country_code:hp?(hp.country_code||bMap.get(hp.branch_id)?.country_code||intl.hqCountry||'ZM'):(bu?.country_code||intl.hqCountry||'ZM'),head_preferred_language:hp?.preferred_language||bu?.default_lang||intl.defaultLang||'en',head_branch_label:hp?.branch_id?(bMap.get(hp.branch_id)?.label||''):(bu?bu.label:'Church-Wide'),assistant_person_id:d.assistant_person_id||null,assistant_name:d.assistant_name||ap?.full_name||'Unassigned',assistant_phone:d.assistant_phone||ap?.phone||null,assistant_email:d.assistant_email||ap?.email||null,assistant_country_code:ap?(ap.country_code||bMap.get(ap.branch_id)?.country_code||intl.hqCountry||'ZM'):(bu?.country_code||intl.hqCountry||'ZM'),assistant_preferred_language:ap?.preferred_language||bu?.default_lang||intl.defaultLang||'en',assistant_branch_label:ap?.branch_id?(bMap.get(ap.branch_id)?.label||''):(bu?bu.label:'Church-Wide'),recipients:recs,fellow_members:recs,member_count:recs.length,active_phone_count:recs.filter(r=>!!r.phone).length,rosters:deptRosters,next_roster};
  };
  const deptMap=new Map((depts||[]).map(d=>[d.id,hydrateDept(d)]));
  const hydrateAssignment=(a,nowMs=Date.now())=>{
@@ -229,9 +231,9 @@ async function loadDeptContext(env,dbUse,bMap,intl){
 }
 async function dispatchWorkerAssignment(env,dbUse,ctx,a,opts={}){
  const ha=ctx.hydrateAssignment(a,opts.nowMs);
- if(!ha)throw Object.assign(new Error('Duty assignment not found.'),{status:404});
- if(!opts.allowPaused&&(!ctx.cfg.enabled||!ctx.deptFlag))throw Object.assign(new Error('Department Duty SMS Reminders are currently switched OFF in Church profile.'),{status:400});
- if(ha.statusCode==='completed')throw Object.assign(new Error('This event or program has already started/completed.'),{status:400});
+ if(!ha)throw Object.assign(new Error('Duty assignment not found.'),{status:404,public:true});
+ if(!opts.allowPaused&&(!ctx.cfg.enabled||!ctx.deptFlag))throw Object.assign(new Error('Department Duty SMS Reminders are currently switched OFF in Church profile.'),{status:400,public:true});
+ if(ha.statusCode==='completed')throw Object.assign(new Error('This event or program has already started/completed.'),{status:400,public:true});
  const kind=opts.forceKind||ha.dueNowKind||ha.nextKind||'two_day';
  const smsMasterOn=await smsOn(env,ha.branch_id??null);
  const roster=ha.roster;
@@ -311,9 +313,9 @@ const eq=(a,b)=>{let d=a.length^b.length;for(let i=0;i<a.length;i++)d|=a.charCod
 async function mkCookie(env,id,n='khm'){const v=id+'.'+(Date.now()+7*864e5);return `${n}=${v}.${await sign(env,v)}; HttpOnly; Secure; SameSite=Strict; Path=/; Max-Age=604800`}
 async function who(env,req,n='khm'){const m=(req.headers.get('Cookie')||'').match(new RegExp('(?:^|; )'+n+'=(\\d+)\\.(\\d+)\\.([\\w-]+)'));
  if(!m||+m[2]<Date.now()||!eq(m[3],await sign(env,m[1]+'.'+m[2])))return null;return +m[1]}
-const sameOrigin=req=>{const o=req.headers.get('Origin');return !o||new URL(o).host===new URL(req.url).host};
+const sameOrigin=req=>{const o=req.headers.get('Origin');if(!o)return true;try{return new URL(o).host===new URL(req.url).host}catch{return false}};
 async function mkDevJwt(env,devId){
- if(!env.SUPABASE_JWT_SECRET)throw Object.assign(new Error('Not found'),{status:404});
+ if(!env.SUPABASE_JWT_SECRET)throw Object.assign(new Error('Not found'),{status:404,public:true});
  const now=Math.floor(Date.now()/1000),hdr=b64s(JSON.stringify({alg:'HS256',typ:'JWT'})),pay=b64s(JSON.stringify({role:'authenticated',aud:'authenticated',khi_role:'developer',sub:String(devId),iat:now,exp:now+300}));
  const k=await crypto.subtle.importKey('raw',enc.encode(env.SUPABASE_JWT_SECRET),{name:'HMAC',hash:'SHA-256'},false,['sign']);
  const sig=b64(await crypto.subtle.sign('HMAC',k,enc.encode(hdr+'.'+pay)));
@@ -330,21 +332,8 @@ async function stubOn(env,key,unitId=null){
  try{return(await rpc(env,'feature_enabled',{p_key:key,p_unit:unitId}))===true}catch{return false}}
 async function explicitFeatFlag(env,key,unitId=null){
  try{
-  const rows=await sb(env,`feature_flags?key=eq.${encodeURIComponent(key)}&select=unit_id,enabled`);
-  if(!Array.isArray(rows)||!rows.length)return null;
-  if(unitId!=null){
-   const brs=await sb(env,'branches?select=id,parent_id').catch(()=>[]);
-   const pMap=new Map((brs||[]).map(b=>[b.id,b.parent_id]));
-   let cur=unitId;const seen=new Set();
-   while(cur!=null&&!seen.has(cur)){
-    seen.add(cur);
-    const hit=rows.find(r=>r.unit_id===cur);
-    if(hit)return !!hit.enabled;
-    cur=pMap.get(cur)??null;
-   }
-  }
-  const gl=rows.find(r=>r.unit_id===null);
-  return gl?!!gl.enabled:null;
+  const v=await rpc(env,'feature_flag_explicit',{p_key:key,p_unit:unitId??null});
+  return v===true?true:v===false?false:null;
  }catch{return null}}
 async function myFeats(env,unitId=null){
  try{const raw=(await rpc(env,'my_features',{p_unit:unitId}))||{};return Object.fromEntries(Object.entries(raw).filter(([k])=>!k.startsWith('stub.')))}catch{return{}}}
@@ -370,7 +359,7 @@ const sanitizePlainWorker=v=>{
  if(v&&typeof v==='object'){
   const out={};
   for(const k of Object.keys(v)){
-   if(k==='__proto__'||k==='constructor'||k==='prototype')throw Object.assign(new Error('Invalid backup archive structure.'),{status:400});
+   if(k==='__proto__'||k==='constructor'||k==='prototype')throw Object.assign(new Error('Invalid backup archive structure.'),{status:400,public:true});
    out[k]=sanitizePlainWorker(v[k]);
   }
   return out;
@@ -402,14 +391,14 @@ async function createBackupSnapshotWorker(dbUse,kind='manual',by='system',label=
  return ins||{label:lbl,kind,frequency:cfg.frequency,retention_days:cfg.retention_days,sha256_hash:sha,record_counts:counts,encrypted:true,payload,created_by:by,created_at:new Date().toISOString()};
 }
 async function restoreBackupPayloadWorker(rawPayload,expectedSha=null){
- if(!rawPayload||typeof rawPayload!=='object'||Array.isArray(rawPayload))throw Object.assign(new Error('Invalid backup payload.'),{status:400});
+ if(!rawPayload||typeof rawPayload!=='object'||Array.isArray(rawPayload))throw Object.assign(new Error('Invalid backup payload.'),{status:400,public:true});
  const clean=sanitizePlainWorker(rawPayload);
  for(const k of ['branches','members','offerings']){
-  if(!Array.isArray(clean[k]))throw Object.assign(new Error(`Backup archive is missing valid "${k}" records.`),{status:400});
+  if(!Array.isArray(clean[k]))throw Object.assign(new Error(`Backup archive is missing valid "${k}" records.`),{status:400,public:true});
  }
  if(expectedSha){
   const actual=await computeSha256Hex(JSON.stringify(clean));
-  if(actual!==expectedSha)throw Object.assign(new Error('Backup integrity verification (SHA-256) failed.'),{status:400});
+  if(actual!==expectedSha)throw Object.assign(new Error('Backup integrity verification (SHA-256) failed.'),{status:400,public:true});
  }
  return{
   offerings:clean.offerings.length,
@@ -549,7 +538,7 @@ async function route(req,env,p,q){
  const bCc=brSelf.country_code||'ZM',bCur=brSelf.currency_code||countryOf(bCc).currency,bLang=brSelf.default_lang||'en';
  if(p==='/api/member/count')return json({unread:fOn('member.menu.alerts')?(await sb(env,`notifications?member_id=eq.${mid}&is_read=eq.false&select=id`)).length:0});
  if(p==='/api/member/home'&&!post){
-  const [events,programs,pl,pe,un,br,anns,engs]=await Promise.all([
+  const [events,programs,pl,pe,un,br,anns,engs,cDepts,dmRows,rRows,rtRows]=await Promise.all([
    fOn('member.menu.events')?sb(env,`events?event_date=gte.${D}&or=(branch_id.is.null,branch_id.eq.${B})&order=event_date.asc`):Promise.resolve([]),
    fOn('member.menu.pledges')?sb(env,`programs?${wherePrograms(B,D)}&order=id.desc`):Promise.resolve([]),
    fOn('member.menu.pledges')?sb(env,`pledges?member_id=eq.${mid}&select=id,amount,programs(title),pledge_payments(amount)&order=id.desc`):Promise.resolve([]),
@@ -557,17 +546,125 @@ async function route(req,env,p,q){
    fOn('member.menu.alerts')?sb(env,`notifications?member_id=eq.${mid}&is_read=eq.false&select=id`):Promise.resolve([]),
    brandOf(env,B,me.branches.name),
    fOn('feature.announcements')?sb(env,`announcements?or=(branch_id.is.null,branch_id.eq.${B})&or=(expires_at.is.null,expires_at.gte.${D})&order=id.desc`).catch(()=>[]):Promise.resolve([]),
-   fOn('feature.engagement_banns')?sb(env,'engagements?status=eq.active&order=announcement_date.desc,id.desc').catch(()=>[]):Promise.resolve([])]);
+   fOn('feature.engagement_banns')?sb(env,'engagements?status=eq.active&order=announcement_date.desc,id.desc').catch(()=>[]):Promise.resolve([]),
+   sb(env,'church_departments?order=id.asc').catch(()=>[]),
+   sb(env,'department_members?select=department_id,person_id').catch(()=>[]),
+   sb(env,'department_rosters?select=id,department_id,lead_person_id').catch(()=>[]),
+   sb(env,'department_roster_tasks?select=roster_id,person_id').catch(()=>[])]);
+  const peId=pe[0]?.id||null;
+  const dmDepts=new Set((dmRows||[]).filter(m=>peId&&m.person_id===peId).map(m=>m.department_id));
+  const rtSet=new Set((rtRows||[]).filter(t=>peId&&t.person_id===peId).map(t=>t.roster_id));
+  const rDepts=new Set((rRows||[]).filter(r=>peId&&(r.lead_person_id===peId||rtSet.has(r.id))).map(r=>r.department_id));
+  const myDepts=(cDepts||[]).filter(d=>(d.branch_id===B||d.branch_id===null)&&((peId&&(d.head_person_id===peId||d.assistant_person_id===peId||dmDepts.has(d.id)))||rDepts.has(d.id)||(me.department&&String(d.name||'').toLowerCase().includes(String(me.department).trim().toLowerCase()))));
+  const canManageDepts=!!(peId&&myDepts.some(d=>d.head_person_id===peId||d.assistant_person_id===peId));
   const bnMap=Object.fromEntries((brList||[]).map(x=>[x.id,unitLabel(x)]));
   const visEng=(engs||[]).filter(e=>e.branch_id===null||kidsOf(brList||[],e.branch_id).includes(B)).map(e=>({id:e.id,branch_id:e.branch_id,branch_label:e.branch_id?(bnMap[e.branch_id]||br.branch):'Church-Wide',groom_name:e.groom_name,bride_name:e.bride_name,announcement_date:e.announcement_date,banns_days:e.banns_days,notice_text:e.notice_text}));
   let services=[];
   if(pe[0]&&fOn('feature.self_checkin')){const sv=await sb(env,`services?branch_id=eq.${B}&service_date=eq.${D}&is_open=eq.true`);
    if(sv.length){const at=await sb(env,`attendance?person_id=eq.${pe[0].id}&service_id=in.(${sv.map(s=>s.id).join(',')})&select=service_id`),h=new Set(at.map(a=>a.service_id));services=sv.map(s=>({id:s.id,type:s.service_type,here:h.has(s.id)}))}}
   const memMods=await modulesForWorker(env,{assets:false},feats,B,false);
-  return json({me:{name:me.full_name,phone:me.phone||'',branch:br.branch,centre:br.centre,brand:br.brand,country_code:validCountry(me.country_code,bCc),unit_country_code:bCc,currency_code:bCur,preferred_language:validLang(me.preferred_language,bLang),default_lang:bLang,mustChange:me.must_change},today:D,events,programs,services,unread:un.length,features:feats,modules:memMods,units:(brList||[]).map(normUnit),
+  return json({me:{name:me.full_name,phone:me.phone||'',branch:br.branch,centre:br.centre,brand:br.brand,branch_id:B,person_id:peId,country_code:validCountry(me.country_code,bCc),unit_country_code:bCc,currency_code:bCur,preferred_language:validLang(me.preferred_language,bLang),default_lang:bLang,mustChange:me.must_change,dept_count:myDepts.length,can_manage_depts:canManageDepts},today:D,events,programs,services,unread:un.length,features:feats,modules:memMods,units:(brList||[]).map(normUnit),
    announcements:(anns||[]).map(a=>({...a,branch_label:a.branch_id?(bnMap[a.branch_id]||br.branch):'All branches'})),
    engagements:visEng,
    pledges:pl.map(x=>({id:x.id,title:x.programs.title,amount:+x.amount,paid:x.pledge_payments.reduce((a,y)=>a+Number(y.amount),0),currency_code:bCur}))})}
+ if(p==='/api/member/departments'&&!post){
+  const dbUse=(path,o)=>sb(env,path,o),bMap=new Map((brList||[]).map(x=>[x.id,normUnit(x)]));
+  const [intl,peRows]=await Promise.all([getIntl(dbUse),sb(env,`people?member_id=eq.${mid}&select=id,branch_id,full_name`).catch(()=>[])]);
+  const pe=peRows?.[0]||null,peId=pe?.id||null;
+  const ctx=await loadDeptContext(env,dbUse,bMap,intl);
+  const myRawDepts=ctx.depts.filter(d=>(d.branch_id===B||d.branch_id===null)&&((peId&&(d.head_person_id===peId||d.assistant_person_id===peId||(d.member_ids||[]).includes(peId)))||(peId&&(d.rosters||[]).some(r=>r.lead_person_id===peId||(r.tasks||[]).some(t=>t.person_id===peId)))||(me.department&&String(d.name||'').toLowerCase().includes(String(me.department).trim().toLowerCase()))));
+  const depts=myRawDepts.map(d=>{
+   const isHead=!!(peId&&d.head_person_id===peId),isAsst=!!(peId&&d.assistant_person_id===peId);
+   return{...d,my_role:isHead?'head':(isAsst?'assistant':'member'),is_head:isHead,is_assistant:isAsst,can_manage_roster:isHead||isAsst};
+  });
+  const deptIds=new Set(depts.map(d=>d.id));
+  const allowedPersonIds=new Set();
+  for(const d of depts){for(const rec of d.recipients||[]){if(rec.person_id)allowedPersonIds.add(rec.person_id)}}
+  const people=ctx.ps.filter(x=>x.branch_id===B||allowedPersonIds.has(x.id)).map(x=>({id:x.id,full_name:x.full_name,branch_id:x.branch_id,bn:bMap.get(x.branch_id)?.label||'',phone:x.phone||'',email:x.email||'',country_code:x.country_code||bCc,preferred_language:x.preferred_language||bLang}));
+  const targets=[
+   ...ctx.evs.filter(e=>e.branch_id===B||e.branch_id===null).map(e=>({target_type:'event',target_id:e.id,title:e.title,start_date:e.event_date,start_time:e.event_time||'09:00',branch_id:e.branch_id})),
+   ...ctx.prs.filter(g=>g.branch_id===B||g.branch_id===null).map(g=>({target_type:'program',target_id:g.id,title:g.title,start_date:g.start_date||g.deadline||D,start_time:g.start_time||'09:00',branch_id:g.branch_id})),
+   ...ctx.svs.filter(s=>s.branch_id===B).map(s=>({target_type:'service',target_id:s.id,title:`${s.service_type} (${bMap.get(B)?.label||me.branches.name})`,start_date:s.service_date,start_time:s.service_time||'09:00',branch_id:s.branch_id}))
+  ];
+  const schedules=ctx.assigns.filter(a=>deptIds.has(a.department_id)).map(a=>ctx.hydrateAssignment(a)).filter(Boolean);
+  const dispatches=(await sb(env,'dept_sms_dispatches?order=id.desc&limit=40').catch(()=>[]))||[];
+  return json({me:{id:mid,person_id:peId,name:me.full_name,branch_id:B,branch:unitLabel(brSelf)||me.branches.name,country_code:validCountry(me.country_code,bCc),preferred_language:validLang(me.preferred_language,bLang),can_manage_any:depts.some(d=>d.can_manage_roster)},today:D,departments:depts,targets,people,schedules,dispatches:dispatches.filter(x=>x.department_id&&deptIds.has(x.department_id)).map(x=>({...x,department_name:ctx.deptMap.get(x.department_id)?.name||'Department'})),smsEnabled:await smsOn(env,B),deptSmsSettings:ctx.cfg})}
+ if(post&&p==='/api/member/department-roster'){
+  const dbUse=(path,o)=>sb(env,path,o),bMap=new Map((brList||[]).map(x=>[x.id,normUnit(x)]));
+  const [intl,peRows]=await Promise.all([getIntl(dbUse),sb(env,`people?member_id=eq.${mid}&select=id,branch_id,full_name`).catch(()=>[])]);
+  const pe=peRows?.[0]||null;
+  if(!pe)return bad('Your member profile is not linked to a branch directory record.',403);
+  const ctx=await loadDeptContext(env,dbUse,bMap,intl);
+  let targetDept=null;
+  if(b.a==='roster_save'){targetDept=ctx.deptMap.get(+b.department_id)}
+  else if(b.a==='roster_copy'){const src=ctx.rosters.find(r=>r.id===+b.source_id);targetDept=src&&ctx.deptMap.get(src.department_id)}
+  else if(b.a==='roster_delete'){const r=ctx.rosters.find(x=>x.id===+b.id);targetDept=r&&ctx.deptMap.get(r.department_id)}
+  else if(b.a==='simulate_sms'||b.a==='trigger_sms'){const a=ctx.assigns.find(x=>x.id===+b.id);targetDept=a&&ctx.deptMap.get(a.department_id)}
+  else return bad('Bad request');
+  if(!targetDept)return bad('Department or roster record not found.',404);
+  if(targetDept.branch_id!==null&&targetDept.branch_id!==B)return bad('You can only manage duty rosters in your own branch or centre.',403);
+  const isHead=targetDept.head_person_id===pe.id,isAsst=targetDept.assistant_person_id===pe.id;
+  if(!isHead&&!isAsst)return bad('Only the Department Head or Assistant Department Head can manage this duty roster.',403);
+  const roleTitle=isHead?'Department Head':'Assistant Head',assignedBy=`${me.full_name} (${roleTitle})`,tag='member:'+mid;
+  const deptAllowedIds=new Set([...(targetDept.member_ids||[]),...(targetDept.head_person_id?[targetDept.head_person_id]:[]),...(targetDept.assistant_person_id?[targetDept.assistant_person_id]:[])].map(Number).filter(Boolean));
+  const allowedPerson=pid=>{const x=ctx.pMap.get(pid);return x&&(x.branch_id===B||deptAllowedIds.has(x.id))?x:null};
+  if(b.a==='roster_save'){
+   const dt=String(b.duty_date||'').trim();if(!okDate(dt))return bad('Choose a valid duty date.');
+   const tm=String(b.start_time||'09:00').slice(0,5);if(!/^\d{2}:\d{2}$/.test(tm))return bad('Enter a valid start time (HH:MM).');
+   const tType=['event','program','service','custom'].includes(b.target_type)?b.target_type:'custom',tId=b.target_id?+b.target_id:null;
+   const dayLabel=String(b.day_label||'').trim().slice(0,120)||'Scheduled Duty';
+   const lead=allowedPerson(+b.lead_person_id);
+   if(!lead){
+    if(ctx.pMap.has(+b.lead_person_id))return bad('You can only assign a Duty Lead from your own branch or department.',403);
+    return bad('Choose the Person in Charge for this duty day.');
+   }
+   const rawTasks=Array.isArray(b.tasks)?b.tasks:[],cleanTasks=[];
+   for(let i=0;i<rawTasks.length;i++){
+    const t=rawTasks[i]||{},pid=+t.person_id;if(!pid)continue;
+    const tPe=allowedPerson(pid);
+    if(!tPe){
+     if(ctx.pMap.has(pid))return bad('You can only assign tasks to members of your own branch or department.',403);
+     continue;
+    }
+    const title=String(t.task_title||'').trim().slice(0,200),rep=String(t.reporting_time||'').trim().slice(0,5);
+    if(!title)continue;
+    if(rep&&!/^\d{2}:\d{2}$/.test(rep))return bad('Enter a valid arrival time (HH:MM) or leave it blank.');
+    cleanTasks.push({person_id:tPe.id,member_id:tPe.member_id||null,full_name:tPe.full_name,phone:tPe.phone||null,email:tPe.email||null,task_title:title,reporting_time:rep,sort_order:i});
+   }
+   if(!cleanTasks.length)return bad('Add at least one member duty assignment for this day.');
+   const notes=String(b.notes||'').trim().slice(0,400);
+   const ex=(b.id?ctx.rosters.find(r=>r.id===+b.id&&r.department_id===targetDept.id):null)||ctx.rosters.find(r=>r.department_id===targetDept.id&&r.duty_date===dt&&r.target_type===tType&&Number(r.target_id||0)===Number(tId||0));
+   const rosterRow={department_id:targetDept.id,branch_id:targetDept.branch_id,duty_date:dt,day_label:dayLabel,target_type:tType,target_id:tId,start_time:tm,lead_person_id:lead.id,lead_name:lead.full_name,lead_phone:lead.phone||null,assigned_by:assignedBy,assigned_by_role:roleTitle,notes,updated_at:new Date().toISOString()};
+   let rosterId=ex?.id||null;
+   if(ex)await sb(env,`department_rosters?id=eq.${ex.id}`,{m:'PATCH',b:rosterRow,prefer:'return=minimal'});
+   else{const ins=(await sb(env,'department_rosters',{m:'POST',b:{...rosterRow,created_by:tag},prefer:'return=representation'}))?.[0];rosterId=ins?.id}
+   if(rosterId){await sb(env,`department_roster_tasks?roster_id=eq.${rosterId}`,{m:'DELETE',prefer:'return=minimal'}).catch(()=>{});await sb(env,'department_roster_tasks',{m:'POST',b:cleanTasks.map(t=>({...t,roster_id:rosterId})),prefer:'return=minimal'})}
+   await sb(env,'audit_log',{m:'POST',b:{actor:tag,action:'dept_roster_updated_by_lead',detail:`${targetDept.name} · ${dt} (${dayLabel}) · Lead: ${lead.full_name} · ${cleanTasks.length} task(s) · by ${assignedBy}`,ip},prefer:'return=minimal'}).catch(()=>{});
+   return json({ok:true,id:rosterId,message:`Duty roster ${ex?'updated':'saved'} for ${formatDateDDMMYYYY(dt)} (${assignedBy}).`})}
+  if(b.a==='roster_copy'){
+   const src=ctx.rosters.find(r=>r.id===+b.source_id&&r.department_id===targetDept.id);if(!src)return bad('Source roster not found.',404);
+   const dt=String(b.target_date||'').trim();if(!okDate(dt))return bad('Choose a valid target date.');
+   const tm=String(b.start_time||src.start_time||'09:00').slice(0,5);if(!/^\d{2}:\d{2}$/.test(tm))return bad('Enter a valid start time (HH:MM).');
+   const tType=b.target_type&&['event','program','service','custom'].includes(b.target_type)?b.target_type:'custom',tId=b.target_id?+b.target_id:null,dayLabel=String(b.day_label||src.day_label||'Scheduled Duty').trim().slice(0,120);
+   const ex=ctx.rosters.find(r=>r.department_id===targetDept.id&&r.duty_date===dt&&r.target_type===tType&&Number(r.target_id||0)===Number(tId||0));
+   const rosterRow={department_id:targetDept.id,branch_id:targetDept.branch_id,duty_date:dt,day_label:dayLabel,target_type:tType,target_id:tId,start_time:tm,lead_person_id:src.lead_person_id,lead_name:src.lead_name,lead_phone:src.lead_phone||null,assigned_by:assignedBy,assigned_by_role:roleTitle,notes:src.notes||'',updated_at:new Date().toISOString()};
+   let rosterId=ex?.id||null;
+   if(ex)await sb(env,`department_rosters?id=eq.${ex.id}`,{m:'PATCH',b:rosterRow,prefer:'return=minimal'});
+   else{const ins=(await sb(env,'department_rosters',{m:'POST',b:{...rosterRow,created_by:tag},prefer:'return=representation'}))?.[0];rosterId=ins?.id}
+   if(rosterId){await sb(env,`department_roster_tasks?roster_id=eq.${rosterId}`,{m:'DELETE',prefer:'return=minimal'}).catch(()=>{});const cloned=(src.tasks||[]).map((t,i)=>({roster_id:rosterId,person_id:t.person_id||null,member_id:t.member_id||null,full_name:t.full_name,phone:t.raw_phone||t.phone||null,email:t.email||null,task_title:t.task_title,reporting_time:t.reporting_time||'',sort_order:i}));if(cloned.length)await sb(env,'department_roster_tasks',{m:'POST',b:cloned,prefer:'return=minimal'})}
+   await sb(env,'audit_log',{m:'POST',b:{actor:tag,action:'dept_roster_updated_by_lead',detail:`Copied ${targetDept.name}: ${src.duty_date} -> ${dt} · by ${assignedBy}`,ip},prefer:'return=minimal'}).catch(()=>{});
+   return json({ok:true,id:rosterId,message:`Roster copied to ${formatDateDDMMYYYY(dt)} (${assignedBy}).`})}
+  if(b.a==='roster_delete'){
+   const r=ctx.rosters.find(x=>x.id===+b.id&&x.department_id===targetDept.id);if(!r)return bad('Roster not found.',404);
+   await sb(env,`department_rosters?id=eq.${r.id}`,{m:'DELETE',prefer:'return=minimal'});
+   await sb(env,'audit_log',{m:'POST',b:{actor:tag,action:'dept_roster_updated_by_lead',detail:`Deleted ${targetDept.name} · ${r.duty_date} (${r.day_label}) · by ${assignedBy}`,ip},prefer:'return=minimal'}).catch(()=>{});
+   return json({ok:true,message:'Duty roster day removed.'})}
+  if(b.a==='simulate_sms'||b.a==='trigger_sms'){
+   const a=ctx.assigns.find(x=>x.id===+b.id&&x.department_id===targetDept.id);if(!a)return bad('Duty assignment not found.',404);
+   const res=await dispatchWorkerAssignment(env,dbUse,ctx,a,{simulated:b.a==='simulate_sms',by:assignedBy,ip});
+   await sb(env,'audit_log',{m:'POST',b:{actor:tag,action:'dept_roster_updated_by_lead',detail:`SMS ${b.a==='simulate_sms'?'preview':'dispatch'} for ${targetDept.name} · ${res.dispatch.target_title} · by ${assignedBy}`,ip},prefer:'return=minimal'}).catch(()=>{});
+   return json({ok:true,preview:res,message:`${b.a==='simulate_sms'?'Previewed':'Sent'} ${res.dispatch.cadence_kind==='urgent_30m'?'Final 30-Min Alert':'2-Day Reminder'} for ${res.dispatch.department_name} (${res.dispatch.recipients_count} recipients).`})}
+  return bad('Bad request')}
  if(post&&p==='/api/member/profile'){
   if(!fOn('member.menu.account'))return bad('Account settings are currently disabled.',403);
   const cc=validCountry(b.country_code,validCountry(me.country_code,bCc));
@@ -785,7 +882,7 @@ async function staffRoute(req,env,p,q,b,ip){
   :null;
  const effPrivs=effectiveSecretaryPrivileges(me,grantor);
  const canSec=k=>effPrivs.includes(k);
- const needSec=k=>{if(!canSec(k))throw Object.assign(new Error('You do not have permission for that.'),{status:403})};
+ const needSec=k=>{if(!canSec(k))throw Object.assign(new Error('You do not have permission for that.'),{status:403,public:true})};
  const canVoid=me.slot==='main'||canSec('void');
  const canBasicReports=me.slot==='main'||canSec('reports');
  const canFullReports=canSec('reports');
@@ -1075,7 +1172,7 @@ async function staffRoute(req,env,p,q,b,ip){
    if(!cleanTasks.length)return bad('Add at least one member duty assignment for this day.');
    const notes=String(b.notes||'').trim().slice(0,400);
    const ex=(b.id?ctx.rosters.find(r=>r.id===+b.id&&r.department_id===d.id):null)||ctx.rosters.find(r=>r.department_id===d.id&&r.duty_date===dt&&r.target_type===tType&&Number(r.target_id||0)===Number(tId||0));
-   const rosterRow={department_id:d.id,branch_id:d.branch_id,duty_date:dt,day_label:dayLabel,target_type:tType,target_id:tId,start_time:tm,lead_person_id:lead.id,lead_name:lead.full_name,lead_phone:lead.phone||null,notes,updated_at:new Date().toISOString()};
+   const rosterRow={department_id:d.id,branch_id:d.branch_id,duty_date:dt,day_label:dayLabel,target_type:tType,target_id:tId,start_time:tm,lead_person_id:lead.id,lead_name:lead.full_name,lead_phone:lead.phone||null,assigned_by:me.full_name||'Secretary',assigned_by_role:'Secretary',notes,updated_at:new Date().toISOString()};
    let rosterId=ex?.id||null;
    if(ex)await sb(env,`department_rosters?id=eq.${ex.id}`,{m:'PATCH',b:rosterRow,prefer:'return=minimal'});
    else{const ins=(await sb(env,'department_rosters',{m:'POST',b:{...rosterRow,created_by:tag},prefer:'return=representation'}))?.[0];rosterId=ins?.id}
@@ -1089,7 +1186,7 @@ async function staffRoute(req,env,p,q,b,ip){
    const tm=String(b.start_time||src.start_time||'09:00').slice(0,5);if(!/^\d{2}:\d{2}$/.test(tm))return bad('Enter a valid start time (HH:MM).');
    const tType=b.target_type&&['event','program','service','custom'].includes(b.target_type)?b.target_type:'custom',tId=b.target_id?+b.target_id:null,dayLabel=String(b.day_label||src.day_label||'Scheduled Duty').trim().slice(0,120);
    const ex=ctx.rosters.find(r=>r.department_id===d.id&&r.duty_date===dt&&r.target_type===tType&&Number(r.target_id||0)===Number(tId||0));
-   const rosterRow={department_id:d.id,branch_id:d.branch_id,duty_date:dt,day_label:dayLabel,target_type:tType,target_id:tId,start_time:tm,lead_person_id:src.lead_person_id,lead_name:src.lead_name,lead_phone:src.lead_phone||null,notes:src.notes||'',updated_at:new Date().toISOString()};
+   const rosterRow={department_id:d.id,branch_id:d.branch_id,duty_date:dt,day_label:dayLabel,target_type:tType,target_id:tId,start_time:tm,lead_person_id:src.lead_person_id,lead_name:src.lead_name,lead_phone:src.lead_phone||null,assigned_by:me.full_name||'Secretary',assigned_by_role:'Secretary',notes:src.notes||'',updated_at:new Date().toISOString()};
    let rosterId=ex?.id||null;
    if(ex)await sb(env,`department_rosters?id=eq.${ex.id}`,{m:'PATCH',b:rosterRow,prefer:'return=minimal'});
    else{const ins=(await sb(env,'department_rosters',{m:'POST',b:{...rosterRow,created_by:tag},prefer:'return=representation'}))?.[0];rosterId=ins?.id}
@@ -1158,40 +1255,40 @@ async function sbAttView(env,scopeIds,B,q){
   directory:dir.slice(0,300),types:['Sunday Service','Midweek Service','Prayer Meeting','Youth Service','Other']}}
 
 async function sbAttAct(env,B,by,b){
- if(b.a==='start'){if(!okDate(b.date||''))throw Object.assign(new Error('Choose a valid date.'),{status:400});
+ if(b.a==='start'){if(!okDate(b.date||''))throw Object.assign(new Error('Choose a valid date.'),{status:400,public:true});
   let s=(await sb(env,`services?branch_id=eq.${B}&service_date=eq.${b.date}&service_type=eq.${encodeURIComponent(b.type)}`))?.[0];
   if(!s){s=(await sb(env,'services',{m:'POST',b:{branch_id:B,service_date:b.date,service_type:b.type,is_open:true,created_by:by},prefer:'return=representation'}))[0];
    await sb(env,'audit_log',{m:'POST',b:{actor:by,action:'service_start',detail:b.type+' '+b.date},prefer:'return=minimal'})}
   return{ok:true,id:s.id}}
- if(b.a==='toggle'){const s=(await sb(env,`services?id=eq.${+b.s||0}&branch_id=eq.${B}`))[0];if(!s)throw Object.assign(new Error('Invalid service.'),{status:400});
+ if(b.a==='toggle'){const s=(await sb(env,`services?id=eq.${+b.s||0}&branch_id=eq.${B}`))[0];if(!s)throw Object.assign(new Error('Invalid service.'),{status:400,public:true});
   await sb(env,`services?id=eq.${s.id}`,{m:'PATCH',b:{is_open:!s.is_open},prefer:'return=minimal'});return{ok:true}}
  if(b.a==='checkin'){const s=(await sb(env,`services?id=eq.${+b.s||0}&branch_id=eq.${B}`))[0],p=(await sb(env,`people?id=eq.${+b.pid||0}&branch_id=eq.${B}`))[0];
-  if(!s||!p)throw Object.assign(new Error('Choose a service and a person.'),{status:400});
+  if(!s||!p)throw Object.assign(new Error('Choose a service and a person.'),{status:400,public:true});
   await sb(env,'attendance?on_conflict=service_id,person_id',{m:'POST',b:{service_id:s.id,person_id:p.id,via:'secretary'},prefer:'resolution=ignore-duplicates'});
   return{ok:true,message:p.full_name+' marked present.'}}
- if(b.a==='uncheck'){const s=(await sb(env,`services?id=eq.${+b.s||0}&branch_id=eq.${B}`))[0];if(!s)throw Object.assign(new Error('Invalid service.'),{status:400});
+ if(b.a==='uncheck'){const s=(await sb(env,`services?id=eq.${+b.s||0}&branch_id=eq.${B}`))[0];if(!s)throw Object.assign(new Error('Invalid service.'),{status:400,public:true});
   await sb(env,`attendance?service_id=eq.${s.id}&person_id=eq.${+b.pid||0}`,{m:'DELETE',prefer:'return=minimal'});return{ok:true,message:'Removed from this service.'}}
  if(b.a==='add'){const brInfo=(await sb(env,`branches?id=eq.${B}&select=country_code,default_lang`).catch(()=>[]))[0]||{};
   const cc=validCountry(b.country_code,brInfo.country_code||'ZM'),lang=validLang(b.preferred_language,brInfo.default_lang||'en');
   const name=String(b.name||'').trim(),addr=String(b.address||'').trim(),rawPh=String(b.phone||'').trim();
-  if(!name||!addr)throw Object.assign(new Error('Full names and address are required.'),{status:400});
+  if(!name||!addr)throw Object.assign(new Error('Full names and address are required.'),{status:400,public:true});
   let ph=null;
-  if(rawPh){const chk=validateE164(rawPh,cc);if(!chk.ok)throw Object.assign(new Error(chk.error),{status:400});ph=chk.e164}
+  if(rawPh){const chk=validateE164(rawPh,cc);if(!chk.ok)throw Object.assign(new Error(chk.error),{status:400,public:true});ph=chk.e164}
   const kind=b.kind==='member'?'member':'visitor';
   const p=(await sb(env,'people',{m:'POST',b:{branch_id:B,full_name:name,address:addr,phone:ph,country_code:cc,preferred_language:lang,kind,notes:b.notes||'',created_by:by},prefer:'return=representation'}))[0];
   let m=name+' added.';if(b.present&&+b.s){await sb(env,'attendance?on_conflict=service_id,person_id',{m:'POST',b:{service_id:+b.s,person_id:p.id,via:'secretary'},prefer:'resolution=ignore-duplicates'});m+=' Marked present.'}
   return{ok:true,message:m}}
- if(b.a==='edit'){const p=(await sb(env,`people?id=eq.${+b.id||0}&branch_id=eq.${B}`))[0];if(!p)throw Object.assign(new Error('Person not found.'),{status:400});
+ if(b.a==='edit'){const p=(await sb(env,`people?id=eq.${+b.id||0}&branch_id=eq.${B}`))[0];if(!p)throw Object.assign(new Error('Person not found.'),{status:400,public:true});
   const brInfo=(await sb(env,`branches?id=eq.${B}&select=country_code,default_lang`).catch(()=>[]))[0]||{};
   const cc=validCountry(b.country_code,validCountry(p.country_code,brInfo.country_code||'ZM')),lang=validLang(b.preferred_language,validLang(p.preferred_language,brInfo.default_lang||'en'));
   const rawPh=String(b.phone||'').trim();let ph=p.phone;
-  if(!p.member_id){if(!rawPh)ph=null;else{const chk=validateE164(rawPh,cc);if(!chk.ok)throw Object.assign(new Error(chk.error),{status:400});ph=chk.e164}}
+  if(!p.member_id){if(!rawPh)ph=null;else{const chk=validateE164(rawPh,cc);if(!chk.ok)throw Object.assign(new Error(chk.error),{status:400,public:true});ph=chk.e164}}
   const n=String(b.name||'').trim(),ad=String(b.address||'').trim();
-  if(!n||!ad)throw Object.assign(new Error('Full names and address are required.'),{status:400});
+  if(!n||!ad)throw Object.assign(new Error('Full names and address are required.'),{status:400,public:true});
   await sb(env,`people?id=eq.${p.id}`,{m:'PATCH',b:{full_name:n,address:ad,phone:ph,country_code:cc,preferred_language:lang,notes:b.notes||''},prefer:'return=minimal'});return{ok:true,message:'Details updated.'}}
- if(b.a==='convert'){const p=(await sb(env,`people?id=eq.${+b.id||0}&branch_id=eq.${B}`))[0];if(!p||p.kind!=='visitor')throw Object.assign(new Error('Only a visitor can be made a member.'),{status:400});
+ if(b.a==='convert'){const p=(await sb(env,`people?id=eq.${+b.id||0}&branch_id=eq.${B}`))[0];if(!p||p.kind!=='visitor')throw Object.assign(new Error('Only a visitor can be made a member.'),{status:400,public:true});
   await sb(env,`people?id=eq.${p.id}`,{m:'PATCH',b:{kind:'member'},prefer:'return=minimal'});return{ok:true,message:p.full_name+' is now a member.'}}
- throw Object.assign(new Error('Not found'),{status:404})}
+ throw Object.assign(new Error('Not found'),{status:404,public:true})}
 
 async function sbBudgetVsActual(env,yr,scopeIds,fb=0,dbUse=sb,fc='ALL',intl=DEFAULT_INTL){
  const inB=(id,cc)=>(!scopeIds||scopeIds.includes(id))&&(!fb||id===fb)&&(!fc||fc==='ALL'||cc===fc);
@@ -1369,7 +1466,7 @@ async function adminRoute(req,env,p,q,b,ip){
   const bnMap=Object.fromEntries(allB.map(x=>[x.id,x.label]));
   return json({admins:(st||[]).map(s=>({...s,unit:bnMap[s.branch_id]||'',country_code:validCountry(s.country_code,bMap.get(s.branch_id)?.country_code||'ZM'),preferred_language:validLang(s.preferred_language,bMap.get(s.branch_id)?.default_lang||'en'),locked:lk.has('s:'+String(s.username||'').toLowerCase())})),units:allB,grantable:GRANT,blocked:BLOCK})}
  if(p==='/api/admin/admin'){if(!isSuper)return bad('Only the Super Admin can do that.',403);
-  const chkPrivs=arr=>{const list=Array.isArray(arr)?arr:[];const inv=list.find(x=>!GRANT.some(g=>g[0]===x));if(inv)throw Object.assign(new Error(`"${inv}" is reserved for the Super Admin and cannot be given to an admin.`),{status:400});return list};
+  const chkPrivs=arr=>{const list=Array.isArray(arr)?arr:[];const inv=list.find(x=>!GRANT.some(g=>g[0]===x));if(inv)throw Object.assign(new Error(`"${inv}" is reserved for the Super Admin and cannot be given to an admin.`),{status:400,public:true});return list};
   if(b.a==='create'){const cc=validCountry(b.country_code,bMap.get(+b.branch)?.country_code||'ZM'),lang=validLang(b.preferred_language,bMap.get(+b.branch)?.default_lang||'en'),em=parseEmail(b.email),ph=parsePhone(b.phone,cc),privs=chkPrivs(b.privileges);if(!em.ok)return bad('Enter a valid email address or leave it blank.');if(!ph.ok)return bad(ph.error||`Enter a valid phone number for ${countryOf(cc).name} (e.g. ${countryOf(cc).sampleMomo}) or leave it blank.`);
    const sid=isDev?await devRpc(env,devJwt,'dev_create_staff',{p_role:'admin',p_branch:+b.branch,p_slot:null,p_name:String(b.name||''),p_username:String(b.username||''),p_password:String(b.password||''),p_privileges:privs})
     :await rpc(env,'create_staff',{p_role:'admin',p_branch:+b.branch,p_slot:null,p_name:String(b.name||''),p_username:String(b.username||''),p_password:String(b.password||''),p_privileges:privs});
@@ -1493,7 +1590,7 @@ async function adminRoute(req,env,p,q,b,ip){
    if(!cleanTasks.length)return bad('Add at least one member duty assignment for this day.');
    const notes=String(b.notes||'').trim().slice(0,400);
    const ex=(b.id?ctx.rosters.find(r=>r.id===+b.id&&r.department_id===d.id):null)||ctx.rosters.find(r=>r.department_id===d.id&&r.duty_date===dt&&r.target_type===tType&&Number(r.target_id||0)===Number(tId||0));
-   const rosterRow={department_id:d.id,branch_id:d.branch_id,duty_date:dt,day_label:dayLabel,target_type:tType,target_id:tId,start_time:tm,lead_person_id:lead.id,lead_name:lead.full_name,lead_phone:lead.phone||null,notes,updated_at:new Date().toISOString()};
+   const rosterRow={department_id:d.id,branch_id:d.branch_id,duty_date:dt,day_label:dayLabel,target_type:tType,target_id:tId,start_time:tm,lead_person_id:lead.id,lead_name:lead.full_name,lead_phone:lead.phone||null,assigned_by:me.full_name||(isSuper?'Super Admin':'Branch Admin'),assigned_by_role:isSuper?'Super Admin':'Branch Admin',notes,updated_at:new Date().toISOString()};
    let rosterId=ex?.id||null;
    if(ex){
     await dbUse(`department_rosters?id=eq.${ex.id}`,{m:'PATCH',b:rosterRow,prefer:'return=minimal'});
@@ -1518,7 +1615,7 @@ async function adminRoute(req,env,p,q,b,ip){
    const tId=b.target_id?+b.target_id:null;
    const dayLabel=String(b.day_label||src.day_label||'Scheduled Duty').trim().slice(0,120);
    const ex=ctx.rosters.find(r=>r.department_id===d.id&&r.duty_date===dt&&r.target_type===tType&&Number(r.target_id||0)===Number(tId||0));
-   const rosterRow={department_id:d.id,branch_id:d.branch_id,duty_date:dt,day_label:dayLabel,target_type:tType,target_id:tId,start_time:tm,lead_person_id:src.lead_person_id,lead_name:src.lead_name,lead_phone:src.lead_phone||null,notes:src.notes||'',updated_at:new Date().toISOString()};
+   const rosterRow={department_id:d.id,branch_id:d.branch_id,duty_date:dt,day_label:dayLabel,target_type:tType,target_id:tId,start_time:tm,lead_person_id:src.lead_person_id,lead_name:src.lead_name,lead_phone:src.lead_phone||null,assigned_by:me.full_name||(isSuper?'Super Admin':'Branch Admin'),assigned_by_role:isSuper?'Super Admin':'Branch Admin',notes:src.notes||'',updated_at:new Date().toISOString()};
    let rosterId=ex?.id||null;
    if(ex){
     await dbUse(`department_rosters?id=eq.${ex.id}`,{m:'PATCH',b:rosterRow,prefer:'return=minimal'});
@@ -2304,10 +2401,16 @@ async function devRoute(req,env,p,q,b,ip){
  if(p==='/api/dev/data'){const ALLOWED=['offerings','pledges','pledge_payments','expenses','branch_budgets','announcements','approval_requests','events','programs','services','attendance','church_departments','department_members','department_rosters','department_roster_tasks','duty_assignments','dept_sms_dispatches','engagements','engagement_feedback','notifications','assets','asset_maintenance','online_transactions','system_backups','sms_log','audit_log','dev_audit'];
   const tbl=String(q.table||b.table||'offerings');if(!ALLOWED.includes(tbl))return bad('Unknown table.');
   if(!post)return json({table:tbl,tables:ALLOWED,rows:await devSb(env,jwt,`${tbl}?order=id.desc&limit=200`)});
-  const row=typeof b.row==='string'?JSON.parse(b.row):b.row;
+  let row=b.row;
+  if(b.a==='create'||b.a==='update'){
+   if(typeof row==='string'){try{row=JSON.parse(row)}catch{return bad('Invalid JSON row.',400)}}
+   if(!row||typeof row!=='object'||Array.isArray(row))return bad('Row must be a JSON object.',400);
+  }
   if(b.a==='create'){await devSb(env,jwt,tbl,{m:'POST',b:row,prefer:'return=minimal'});await audit('data_create',tbl);return json({ok:true,message:'Row created.'})}
-  if(b.a==='update'){await devSb(env,jwt,`${tbl}?id=eq.${+b.id}`,{m:'PATCH',b:row,prefer:'return=minimal'});await audit('data_update',`${tbl}#${b.id}`);return json({ok:true,message:'Row updated.'})}
-  if(b.a==='delete'){await devSb(env,jwt,`${tbl}?id=eq.${+b.id}`,{m:'DELETE',prefer:'return=minimal'});await audit('data_delete',`${tbl}#${b.id}`);return json({ok:true,message:'Row deleted.'})}}
+  const id=typeof b.id==='number'||(typeof b.id==='string'&&/^\d+$/.test(b.id.trim()))?Number(b.id):NaN;
+  if((b.a==='update'||b.a==='delete')&&(!Number.isSafeInteger(id)||id<=0))return bad('Invalid row id.',400);
+  if(b.a==='update'){await devSb(env,jwt,`${tbl}?id=eq.${id}`,{m:'PATCH',b:row,prefer:'return=minimal'});await audit('data_update',`${tbl}#${id}`);return json({ok:true,message:'Row updated.'})}
+  if(b.a==='delete'){await devSb(env,jwt,`${tbl}?id=eq.${id}`,{m:'DELETE',prefer:'return=minimal'});await audit('data_delete',`${tbl}#${id}`);return json({ok:true,message:'Row deleted.'})}}
  return bad('Not found',404)}
 
 export default{
@@ -2316,6 +2419,8 @@ export default{
   if(!u.pathname.startsWith('/api/'))return new Response('Not found',{status:404});
   if(!await geoOK(env,req))return json({error:'Access blocked',blocked:true},403);
   if(req.method==='POST'&&!sameOrigin(req))return bad('Bad origin',403);
+  const cl=Number(req.headers.get('Content-Length'));
+  if(Number.isFinite(cl)&&cl>6*1024*1024)return bad('Payload too large.',413);
   try{return await route(req,env,u.pathname.replace(/\/$/,''),Object.fromEntries(u.searchParams))}
-  catch(e){console.error(e);return bad(e.status&&e.status<500?e.message:'Something went wrong. Please try again, or contact the church office.',e.status||500)}},
+  catch(e){console.error(e);return bad(e.public&&e.status&&e.status<500?e.message:'Something went wrong. Please try again, or contact the church office.',e.status||500)}},
  async scheduled(_e,env,ctx){ctx.waitUntil(Promise.all([rpc(env,'notify_run',{}).catch(()=>null),runScheduledDutySms(env)]))}};

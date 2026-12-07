@@ -1,5 +1,12 @@
 // Runs the Worker API against a stand-in for Supabase. Usage: npm test
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import {spawnSync} from 'node:child_process';
+import {PassThrough} from 'node:stream';
 import w from '../src/index.js';
+import {serveStatic} from '../server.js';
+import {api as mockApi} from '../web/src/mockapi.js';
 const env={SUPABASE_URL:'http://sb',SUPABASE_SERVICE_KEY:'k',SESSION_SECRET:'secret',GEO_ENFORCE:'false'};
 const J=x=>new Response(JSON.stringify(x),{headers:{'Content-Type':'application/json'}});
 globalThis.fetch=async(url,o)=>{const u=String(url);
@@ -45,4 +52,94 @@ d=await(await call('/api/member/count',undefined,h)).json();ok('unread count',d.
 r=await call('/api/member/pledge',{program:'2',amount:'5'},{headers:{Cookie:ck,Origin:'https://evil.example'}});ok('cross-site POST blocked',r.status===403);
 r=await call('/api/member/logout',{});ok('logout clears cookie',r.headers.get('Set-Cookie').includes('Max-Age=0'));
 r=await w.fetch(new Request(H+'/api/branches'),{...env,GEO_ENFORCE:'true'});ok('geo guard skips local/no-IP',r.status===200);
+
+// Hardening checks (Tasks 1 & 2)
+r=await call('/api/member/login',{phone:'0971234567',password:'secret1'},{headers:{Origin:'null'}});ok('Origin: null blocked with 403',r.status===403&&(await r.json()).error==='Bad origin');
+r=await call('/api/member/login',{phone:'0971234567',password:'secret1'},{headers:{Origin:'not a url'}});ok('malformed Origin blocked with 403',r.status===403&&(await r.json()).error==='Bad origin');
+r=await w.fetch(new Request(H+'/api/member/login',{method:'POST',headers:{'Content-Type':'application/json','Content-Length':String(6*1024*1024+1)},body:'{}'}),env);ok('oversized Content-Length > 6MB rejected with 413',r.status===413);
+
+// Upstream sb() errors must not leak; deliberate public:true errors must pass through; /api/dev/data & explicit flag RPC
+const prevFetch=globalThis.fetch;
+let attFail=false,flagExpVal=false;
+const hEnv={...env,SUPABASE_JWT_SECRET:'jwt-sec'};
+globalThis.fetch=async(url,o={})=>{
+ const u=String(url),body=o.body?JSON.parse(o.body):null;
+ if(u.includes('/rpc/feature_flag_explicit'))return J(flagExpVal);
+ if(u.includes('/rpc/feature_enabled'))return J(body?.p_key==='feature.login_otp'?false:true);
+ if(u.includes('/rpc/my_features'))return J({'admin.menu.assets':true});
+ if(u.includes('/rpc/dev_login'))return J(1);
+ if(u.includes('/rpc/staff_login'))return J([{id:2,role:'admin'}]);
+ if(u.includes('/rpc/login_locked'))return J(false);
+ if(u.includes('/rest/v1/dev_accounts'))return J([{id:1,username:'timothy',full_name:'Timothy',active:true}]);
+ if(u.includes('/rest/v1/staff?id=eq.2'))return J([{id:2,role:'admin',branch_id:1,username:'adm',full_name:'Admin',privileges:['assets'],active:true}]);
+ if(u.includes('/rest/v1/branches'))return J([{id:1,name:'KHI CITY CENTRE',kind:'center',is_main:true}]);
+ if(u.includes('/rest/v1/settings?key=eq.features'))return J([{value:{assets:true}}]);
+ if(u.includes('/rest/v1/attendance')&&attFail)return new Response(JSON.stringify({message:'duplicate key value violates unique constraint "pg_internal_detail"',code:'23505'}),{status:400,headers:{'Content-Type':'application/json'}});
+ return prevFetch(url,o);
+};
+attFail=true;
+r=await call('/api/member/checkin',{id:3},h);const leakBody=await r.json();
+ok('unhandled sb() 400 does not leak raw database error',r.status===400&&leakBody.error==='Something went wrong. Please try again, or contact the church office.'&&!leakBody.error.includes('pg_internal_detail'));
+attFail=false;
+
+r=await w.fetch(new Request(H+'/api/staff/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:'adm',password:'pw',app:'admin'})}),hEnv);
+const admCk={headers:{Cookie:r.headers.get('Set-Cookie').split(';')[0]}};
+flagExpVal=false;
+r=await w.fetch(new Request(H+'/api/admin/assets',admCk),hEnv);
+ok('explicitFeatFlag false enforces stub.assets OFF via RPC',r.status===403);
+flagExpVal=true;
+r=await w.fetch(new Request(H+'/api/admin/assets',admCk),hEnv);
+ok('explicitFeatFlag true enables stub.assets via RPC',r.status===200);
+
+r=await w.fetch(new Request(H+'/api/dev/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:'timothy',password:'pw'})}),hEnv);
+const devCk=r.headers.get('Set-Cookie').split(';')[0];
+const devPost=body=>w.fetch(new Request(H+'/api/dev/data',{method:'POST',headers:{'Content-Type':'application/json',Cookie:devCk},body:JSON.stringify(body)}),hEnv);
+ok('/api/dev/data rejects invalid JSON row with 400',(await devPost({a:'create',table:'offerings',row:'{bad'})).status===400);
+ok('/api/dev/data rejects non-object row (array/primitive/null) with 400',
+ (await devPost({a:'create',table:'offerings',row:'[1,2]'})).status===400&&
+ (await devPost({a:'create',table:'offerings',row:'"str"'})).status===400&&
+ (await devPost({a:'create',table:'offerings',row:null})).status===400);
+ok('/api/dev/data rejects invalid id on update/delete with 400',
+ (await devPost({a:'update',table:'offerings',id:'abc',row:{amount:10}})).status===400&&
+ (await devPost({a:'update',table:'offerings',id:0,row:{amount:10}})).status===400&&
+ (await devPost({a:'delete',table:'offerings',id:-1})).status===400&&
+ (await devPost({a:'delete',table:'offerings',id:'1.5'})).status===400);
+ok('/api/dev/data allows valid positive integer delete without row',(await devPost({a:'delete',table:'offerings',id:42})).status===200);
+
+// Task 3 & 4 verification: web/public/_headers, serveStatic prefix traversal block, --prod fail-closed, emptyDemoStore
+const hdrTxt=fs.readFileSync('web/public/_headers','utf8');
+ok('_headers contains all required security headers and CSP',
+ ['X-Content-Type-Options: nosniff','X-Frame-Options: DENY','Referrer-Policy:','Permissions-Policy:','Strict-Transport-Security:','Content-Security-Policy:',"frame-ancestors 'none'"].every(x=>hdrTxt.includes(x)));
+
+const tmpBase=fs.mkdtempSync(path.join(os.tmpdir(),'khi-srv-'));
+const dRoot=path.join(tmpBase,'dist'),dEvil=path.join(tmpBase,'dist-evil');
+fs.mkdirSync(dRoot,{recursive:true});fs.mkdirSync(dEvil,{recursive:true});
+fs.writeFileSync(path.join(dRoot,'index.html'),'<html>SPA</html>');
+fs.writeFileSync(path.join(dRoot,'ok.js'),'console.log(1);');
+fs.writeFileSync(path.join(dEvil,'secret.txt'),'TOP_SECRET');
+const runStatic=u=>new Promise(resolve=>{
+ let status=0,hdrs={},body='';
+ const res={writeHead(s,h){status=s;hdrs=h||{}},end(c=''){body+=c;resolve({status,hdrs,body})}};
+ const pt=new PassThrough();
+ pt.on('data',c=>{body+=c});pt.on('end',()=>resolve({status,hdrs,body}));
+ res.once=()=>{};res.on=()=>{};res.emit=()=>{};res.write=c=>{body+=c;return true};
+ serveStatic({url:u},{writeHead(s,h){status=s;hdrs=h||{}},end(c=''){body+=c;resolve({status,hdrs,body})},once(){},on(){},emit(){},removeListener(){},write(c){body+=c;return true}},dRoot);
+});
+const travRes=await runStatic('/../dist-evil/secret.txt');
+const legRes=await runStatic('/ok.js');
+fs.rmSync(tmpBase,{recursive:true,force:true});
+ok('serveStatic blocks sibling prefix directory traversal (dist-evil)',!travRes.body.includes('TOP_SECRET')&&travRes.body.includes('SPA'));
+ok('serveStatic serves legitimate asset inside dist root',legRes.status===200&&legRes.body.includes('console.log(1)'));
+
+const prodRun=spawnSync(process.execPath,['server.js','--prod'],{env:{...process.env,SUPABASE_URL:'',SUPABASE_SERVICE_KEY:''},encoding:'utf8'});
+ok('server.js --prod exits non-zero when Supabase env is missing',prodRun.status===1&&(prodRun.stderr||'').includes('SUPABASE_URL'));
+
+await mockApi('/api/demo/empty',{});
+const empBranches=await mockApi('/api/branches');
+const empLogin=await mockApi('/api/staff/login',{username:'super',password:'demo1234',app:'superadmin'});
+if(empLogin?.otp_required)await mockApi('/api/staff/otp',{challenge:empLogin.challenge,code:empLogin.demo_code});
+const empOv=await mockApi('/api/admin/overview');
+await mockApi('/api/demo/reset',{});
+ok('/api/demo/empty clears all units and records while keeping Super Admin login',empBranches.length===0&&empOv.rows.length===0&&empOv.recent.length===0&&empOv.totals.month===0);
+
 console.log(fails?`\n${fails} FAILED`:'\nAll API checks passed');process.exit(fails?1:0);

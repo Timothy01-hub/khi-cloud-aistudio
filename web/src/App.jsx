@@ -3,7 +3,7 @@ import {Link,useNavigate,useSearchParams} from 'react-router-dom';
 import {api} from './api.js';
 import {allCountryOf,currencyOf,formatPhoneDisplay} from './intl.js';
 import {LangSwitcher,useI18n} from './i18n.jsx';
-import {AppFooter,BrandLogo,CountrySelect,DevPinModal,FlagLangBadge,InternationalPhoneInput,LanguageSelect,NavMenu,OnlineGivingModal,ReceiptCard,Scroll,UnitOptions,money} from './ui.jsx';
+import {AppFooter,BrandLogo,CountrySelect,DevPinModal,FlagLangBadge,InternationalPhoneInput,LanguageSelect,MyDepartmentsView,NavMenu,OnlineGivingModal,ReceiptCard,RoleSwitcher,Scroll,UnitOptions,money} from './ui.jsx';
 
 const fmt=d=>new Date(d+'T00:00:00Z').toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
 const useLoginBody=()=>useEffect(()=>{document.body.classList.add('login');return()=>document.body.classList.remove('login')},[]);
@@ -30,7 +30,7 @@ export function Login(){
   <button>{t('verify_btn','Verify code')}</button>
   <button type="button" className="ghost" onClick={()=>{setOtp(null);setCode('');setE('')}}>{t('back_btn','Back')}</button></form>;
  return <><form onSubmit={submit} className="card login-box">
-  <div style={{display:'flex',justifyContent:'flex-end',marginBottom:'.25rem'}}><LangSwitcher compact/></div>
+  <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',gap:'.4rem',flexWrap:'wrap',marginBottom:'.25rem'}}><RoleSwitcher/><LangSwitcher compact/></div>
   <BrandLogo center sub="Raising True Christians who Impact Nations with God's Kingdom" onTrigger={()=>setPinOpen(true)}/><h2>{t('signin_member','Member Sign in')}</h2>
   {sp.get('registered')&&!e&&<p className="ok">Registration successful! Please sign in.</p>}{e&&<p className="err">{e}</p>}
   <InternationalPhoneInput name="phone" placeholder={t('phone_ph','Phone number')} required autoFocus/><input name="password" type="password" placeholder={t('password_ph','Password')} required/><button>{t('signin_btn','Sign in')}</button>
@@ -181,6 +181,7 @@ export function HomeView({d,tab,msg,alerts,giving,stmtYear,onYearChange,openRece
   show('member.menu.events')&&{key:'events',label:t('m_events','Events'),active:tab==='events',onClick:()=>go('events')},
   show('member.menu.pledges')&&{key:'pledges',label:t('m_pledges','Pledges'),active:tab==='pledges',onClick:()=>go('pledges')},
   show('feature.receipts')&&{key:'giving',label:t('m_giving','Giving'),active:tab==='giving',onClick:()=>go('giving')},
+  (d.me?.dept_count>0||tab==='departments')&&{key:'departments',label:t('m_departments','My Departments'),active:tab==='departments',onClick:()=>go('departments')},
   show('member.menu.alerts')&&{key:'alerts',label:<>{t('m_alerts','Alerts')} <span className="badge" id="bc">{d.unread}</span></>,active:tab==='alerts',onClick:()=>go('alerts')},
   show('member.menu.account')&&{key:'account',label:t('m_account','Account'),active:tab==='account',onClick:()=>go('account')},
   show('member.menu.about')&&{key:'about',label:t('m_about','About us'),active:tab==='about',onClick:()=>go('about')}
@@ -196,7 +197,7 @@ export function HomeView({d,tab,msg,alerts,giving,stmtYear,onYearChange,openRece
   if(r){setFbMsg(x=>({...x,[engId]:''}));setFbConf(x=>({...x,[engId]:false}))}
  };
  return <><header><div style={{display:'flex',alignItems:'center',gap:'.6rem',flexWrap:'wrap',minWidth:0,maxWidth:'100%'}}><BrandLogo sub={d.me.brand||d.me.branch} onTrigger={()=>setPinOpen(true)}/> <span className="muted">· {d.me.name}</span> <FlagLangBadge countryCode={d.me.country_code||'ZM'} lang={d.me.preferred_language||'en'}/></div>
-  <NavMenu items={navItems} maxDesktop={4} onLangSelect={code=>{setPrefLang(code);act('/api/member/profile',{preferred_language:code})}} extra={<Install text="⬇ Install app"/>} onLogout={onLogout}/></header>
+  <NavMenu items={navItems} maxDesktop={4} onLangSelect={code=>{setPrefLang(code);act('/api/member/profile',{preferred_language:code})}} extra={<><Install text="⬇ Install app"/><RoleSwitcher/></>} onLogout={onLogout}/></header>
  <main>{msg&&<p className={msg.startsWith('Error')?'err':'ok'}>{msg}</p>}
   {show('feature.announcements')&&(d.announcements||[]).length>0&&<div className="card noprint" style={{borderLeft:'4px solid var(--gold, #b8860b)'}}><h3>{t('tab_announcements','Announcements')}</h3>
    {d.announcements.map(a=><div key={a.id} style={{padding:'.45rem 0',borderTop:'1px solid var(--line, #eee)'}}>
@@ -234,6 +235,7 @@ export function HomeView({d,tab,msg,alerts,giving,stmtYear,onYearChange,openRece
    <form className="card" onSubmit={pledge}><h3>Make a pledge</h3><select name="program" required><option value="">Choose a program…</option>{d.programs.map(r=><option key={r.id} value={r.id}>{r.title}</option>)}</select>{!d.programs.length&&<p className="muted">No pledge programs are open right now.</p>}<input name="amount" type="number" min="1" step="0.01" placeholder={`Pledge amount (${sym})`} required/><button>Pledge</button></form>
    <h3>My pledges</h3>{d.pledges.length?d.pledges.map(r=>{const bal=r.amount-r.paid;const pCur=r.currency_code||cur;return <div className="card" key={r.id}><div style={{display:'flex',justifyContent:'space-between',alignItems:'center',gap:'.5rem',flexWrap:'wrap'}}><b>{r.title}</b>{onlineOn&&bal>0&&<button type="button" style={small} onClick={()=>openOnlineFor(r.id)}>Pay Online</button>}</div><div className="bar"><i style={{width:Math.min(100,Math.round(r.paid/r.amount*100))+'%'}}/></div><p>Pledged {money(r.amount,pCur)} · Paid {money(r.paid,pCur)} · <b>{bal>0?'Balance '+money(bal,pCur):'Fully paid ✔'}</b></p></div>}):<p className="muted">You have no pledges yet.</p>}</>}
   {tab==='giving'&&show('feature.receipts')&&<GivingView giving={giving} stmtYear={stmtYear} onYearChange={onYearChange} openReceipt={openReceipt} setOpenReceipt={setOpenReceipt} currency={cur} onlineEnabled={onlineOn} onOpenOnline={openOnlineFor}/>}
+  {tab==='departments'&&<MyDepartmentsView/>}
   {tab==='alerts'&&show('member.menu.alerts')&&<><h3>Notifications</h3>{alerts===null?<p className="muted">Loading…</p>:alerts.length?alerts.map(n=><div className={'card '+(n.is_read?'':'new')} key={n.id}>{n.message}<div className="muted">{new Date(n.created_at).toLocaleString('en-GB',{timeZone:'Africa/Lusaka',day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})}</div></div>):<p className="muted">Nothing yet.</p>}</>}
   {tab==='about'&&show('member.menu.about')&&<About brand={d.me.brand||d.me.branch}/>}
   {tab==='account'&&show('member.menu.account')&&<>{d.me.mustChange&&<p className="err">Please set a new password to continue.</p>}
@@ -259,7 +261,7 @@ export function Home(){
  useEffect(()=>{load()},[load]);
  useEffect(()=>{if(!d)return;if(d.me.mustChange&&tab!=='account'&&d.features?.['member.menu.account']!==false){setSp({p:'account'},{replace:true});return}
   if(tab==='giving'&&d.features?.['feature.receipts']===false){setSp({p:'events'},{replace:true});return}
-  if(tab!=='giving'&&d.features&&d.features['member.menu.'+tab]===false){const next=['events','pledges','alerts','account','about'].find(k=>d.features['member.menu.'+k]!==false);if(next&&next!==tab)setSp({p:next},{replace:true})}},[d,tab,setSp]);
+  if(tab!=='giving'&&tab!=='departments'&&d.features&&d.features['member.menu.'+tab]===false){const next=['events','pledges','alerts','account','about'].find(k=>d.features['member.menu.'+k]!==false);if(next&&next!==tab)setSp({p:next},{replace:true})}},[d,tab,setSp]);
  useEffect(()=>{if(tab==='alerts'&&d?.features?.['member.menu.alerts']!==false)api('/api/member/alerts').then(x=>{setAlerts(x.items);setD(v=>v&&{...v,unread:0})}).catch(()=>{})},[tab,d?.features]);
  const loadGiving=useCallback(async y=>{try{const g=await api('/api/member/giving'+(y?'?year='+encodeURIComponent(y):''));setGiving(g)}catch(x){setMsg('Error: '+x.message)}},[]);
  useEffect(()=>{if(tab==='giving'&&d?.features?.['feature.receipts']!==false)loadGiving(stmtYear||String(d.today||'').slice(0,4))},[tab,d?.features,d?.today,stmtYear,loadGiving]);

@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import worker from './src/index.js';
-import { api as mockApi } from './web/src/mockapi.js';
+import { api as mockApi, enableEmptyStart } from './web/src/mockapi.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const isProd = process.argv.includes('--prod') || process.env.NODE_ENV === 'production';
@@ -58,7 +58,7 @@ function sendJson(res, status, data) {
   res.end(JSON.stringify(data));
 }
 
-function serveStatic(req, res) {
+export function serveStatic(req, res, rootDir = distDir) {
   const urlPath = (req.url || '/').split('?')[0];
   let decoded;
   try {
@@ -69,15 +69,16 @@ function serveStatic(req, res) {
     return;
   }
 
-  const candidate = path.resolve(distDir, '.' + decoded);
-  if (candidate.startsWith(distDir) && fs.existsSync(candidate) && fs.statSync(candidate).isFile()) {
+  const candidate = path.resolve(rootDir, '.' + decoded);
+  const rel = path.relative(rootDir, candidate);
+  if (rel && !rel.startsWith('..') && !path.isAbsolute(rel) && fs.existsSync(candidate) && fs.statSync(candidate).isFile()) {
     const ext = path.extname(candidate).toLowerCase();
     res.writeHead(200, { 'Content-Type': MIME[ext] || 'application/octet-stream' });
     fs.createReadStream(candidate).pipe(res);
     return;
   }
 
-  const indexFile = path.join(distDir, 'index.html');
+  const indexFile = path.join(rootDir, 'index.html');
   if (fs.existsSync(indexFile)) {
     res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
     fs.createReadStream(indexFile).pipe(res);
@@ -88,7 +89,16 @@ function serveStatic(req, res) {
   res.end('Not found');
 }
 
-async function start() {
+export async function start() {
+  if (isProd && !useSupabase) {
+    console.error('FATAL: Refusing to start in production mode without SUPABASE_URL and SUPABASE_SERVICE_KEY configured.');
+    process.exit(1);
+  }
+
+  if (!useSupabase && process.env.KHI_SEED_DEMO !== '1') {
+    enableEmptyStart(true);
+  }
+
   let vite = null;
   if (!isProd) {
     const { createServer } = await import('vite');
@@ -153,7 +163,9 @@ async function start() {
   });
 }
 
-start().catch((err) => {
-  console.error(err);
-  process.exit(1);
-});
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  start().catch((err) => {
+    console.error(err);
+    process.exit(1);
+  });
+}

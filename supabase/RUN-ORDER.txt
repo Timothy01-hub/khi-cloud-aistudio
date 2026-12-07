@@ -18,6 +18,8 @@ Run these files in the Supabase SQL Editor, ONE TIME EACH, in exactly this order
  15. v9.sql           Global 10-language i18n, strict E.164 international phone numbers, and member/staff profile language & country preferences
  16. v10.sql          Granular Admin-to-Secretary permission delegation, strict subset check constraints, and cascading revocation triggers
  17. v11.sql          Future feature modules: Online Giving Gateway, Assets v2, Cloud Backups & Snapshots, Branded KHI SMS Sender ID
+ 18. v12.sql          Worker-callable explicit feature flag RPC (feature_flag_explicit) without table re-grants
+ 19. v13.sql          Department roster attribution (assigned_by / assigned_by_role) for Head & Assistant Head management
 
 (notify_run_24h.sql is only for a database that already ran an older schema.sql.)
 

@@ -29,10 +29,20 @@ jobs:
           node-version: 22
 
       - name: Install dependencies
-        run: npm install
+        run: npm ci
 
-      - name: Run tests
+      - name: Verify production configuration
+        run: |
+          if grep -q "YOUR-PROJECT\.supabase\.co" wrangler.toml; then
+            echo "ERROR: wrangler.toml still contains placeholder SUPABASE_URL (YOUR-PROJECT.supabase.co)."
+            exit 1
+          fi
+
+      - name: Run unit and API tests
         run: npm test
+
+      - name: Run SQL migration and RLS tests
+        run: npm run test:sql
 
       - name: Build frontend assets
         run: npm run build

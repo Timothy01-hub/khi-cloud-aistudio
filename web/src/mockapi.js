@@ -95,7 +95,7 @@ const db={
  intl:{...DEFAULT_INTL},
 dept_sms_settings:{enabled:true,dispatchTime:'09:00'},
  members:[{id:1,branch_id:1,full_name:'Grace Phiri',phone:'+260971234567',email:'grace.phiri@khi.local',country_code:'ZM',preferred_language:'en',must_change:false},{id:2,branch_id:1,full_name:'Peter Mwansa',phone:'+260961234567',email:'peter.mwansa@khi.local',country_code:'ZM',preferred_language:'en',must_change:false},{id:3,branch_id:2,full_name:'Mary Tembo',phone:'+260951234567',email:'mary.tembo@khi.local',country_code:'ZM',preferred_language:'en',must_change:false},{id:4,branch_id:4,full_name:'Thabo Mokoena',phone:'+27821000004',email:'thabo.mokoena@khi.local',country_code:'ZA',preferred_language:'en',must_change:false},{id:5,branch_id:1,full_name:'Jean-Luc Kabongo',phone:'+243812345678',email:'jeanluc.kabongo@khi.local',country_code:'CD',preferred_language:'fr',must_change:false},{id:6,branch_id:1,full_name:'Beatriz Sitoe',phone:'+258842345678',email:'beatriz.sitoe@khi.local',country_code:'MZ',preferred_language:'pt',must_change:false}],
- people:[{id:1,branch_id:1,full_name:'Grace Phiri',address:'Plot 12, Kabulonga',phone:'+260971234567',email:'grace.phiri@khi.local',kind:'member',member_id:1,country_code:'ZM',preferred_language:'en',notes:''},{id:2,branch_id:1,full_name:'Peter Mwansa',address:'House 4, Roma',phone:'+260961234567',email:'peter.mwansa@khi.local',kind:'member',member_id:2,country_code:'ZM',preferred_language:'en',notes:''},{id:3,branch_id:2,full_name:'Mary Tembo',address:'Nipa, Lusaka',phone:'+260951234567',email:'mary.tembo@khi.local',kind:'member',member_id:3,country_code:'ZM',preferred_language:'en',notes:''},{id:4,branch_id:1,full_name:'John Banda',address:'Chilenje, Lusaka',phone:null,email:'john.banda@khi.local',kind:'visitor',member_id:null,country_code:'ZM',preferred_language:'en',notes:''},{id:5,branch_id:1,full_name:'Ruth Chanda',address:'Woodlands, Lusaka',phone:'+260977000111',email:'ruth.chanda@khi.local',kind:'visitor',member_id:null,country_code:'ZM',preferred_language:'en',notes:''},{id:6,branch_id:4,full_name:'Thabo Mokoena',address:'Sandton, Johannesburg',phone:'+27821000004',email:'thabo.mokoena@khi.local',kind:'member',member_id:4,country_code:'ZA',preferred_language:'en',notes:''},{id:7,branch_id:1,full_name:'Jean-Luc Kabongo',address:'Gombe, Kinshasa',phone:'+243812345678',email:'jeanluc.kabongo@khi.local',kind:'member',member_id:5,country_code:'CD',preferred_language:'fr',notes:''},{id:8,branch_id:1,full_name:'Beatriz Sitoe',address:'Polana, Maputo',phone:'+258842345678',email:'beatriz.sitoe@khi.local',kind:'member',member_id:6,country_code:'MZ',preferred_language:'pt',notes:''}],
+ people:[{id:1,branch_id:1,full_name:'Grace Phiri',address:'Plot 12, Kabulonga',phone:'+260971234567',email:'grace.phiri@khi.local',kind:'member',member_id:1,country_code:'ZM',preferred_language:'en',notes:''},{id:2,branch_id:1,full_name:'Peter Mwansa',address:'House 4, Roma',phone:'+260961234567',email:'peter.mwansa@khi.local',kind:'member',member_id:2,country_code:'ZM',preferred_language:'en',notes:''},{id:3,branch_id:2,full_name:'Mary Tembo',address:'Nipa, Lusaka',phone:'+260951234567',email:'mary.tembo@khi.local',kind:'member',member_id:3,country_code:'ZM',preferred_language:'en',notes:''},{id:4,branch_id:1,full_name:'John Banda',address:'Chilenje, Lusaka',phone:null,email:'john.banda@khi.local',kind:'visitor',member_id:null,country_code:'ZM',preferred_language:'en',notes:''},{id:5,branch_id:1,full_name:'Ruth Chanda',address:'Woodlands, Lusaka',phone:'+260977000111',email:'ruth.chanda@khi.local',kind:'visitor',member_id:null,country_code:'ZM',preferred_language:'en',notes:''},{id:6,branch_id:4,full_name:'Thabo Mokoena',address:'Sandton, Johannesburg',phone:'+27821000004',email:'thabo.mokoena@khi.local',kind:'member',member_id:4,country_code:'ZA',preferred_language:'en',notes:''},{id:7,branch_id:1,full_name:'Jean-Luc Kabongo',address:'Gombe, Kinshasa',phone:'+243812345678',email:'jeanluc.kabongo@khi.local',kind:'member',member_id:5,country_code:'CD',preferred_language:'fr',notes:''},{id:8,branch_id:1,full_name:'Beatriz Sitoe',address:'Polana, Maputo',phone:'+258842345678',email:'beatriz.sitoe@khi.local',kind:'member',member_id:6,country_code:'MZ',preferred_language:'pt',notes:''},{id:9,branch_id:2,full_name:'Samuel Phiri',address:'NIPA Campus, Lusaka',phone:'+260978222333',email:'samuel.phiri@khi.local',kind:'member',member_id:null,country_code:'ZM',preferred_language:'en',notes:''},{id:10,branch_id:2,full_name:'Victor Banda',address:'Olympia, Lusaka',phone:'+260978333444',email:'victor.banda@khi.local',kind:'member',member_id:null,country_code:'ZM',preferred_language:'en',notes:''}],
  programs:[{id:1,branch_id:null,title:'Church Building Project',description:'Help us complete the new auditorium roof.',start_date:plus(5),start_time:'10:00',deadline:plus(60),location:'KHI City Centre, Lusaka',banner:null,lat:-15.4167,lng:28.2833,active:true},{id:2,branch_id:1,title:'Youth Camp 2026',description:'Annual youth camp for ages 13-25.',start_date:plus(14),start_time:'08:00',deadline:plus(30),location:null,banner:null,lat:null,lng:null,active:true}],
  pledges:[{id:1,member_id:1,program_id:1,amount:500},{id:2,member_id:2,program_id:1,amount:1000},{id:3,member_id:3,program_id:1,amount:300}],
  payments:[],
@@ -111,13 +111,13 @@ dept_sms_settings:{enabled:true,dispatchTime:'09:00'},
  departments:[
   {id:1,branch_id:1,name:'Protocol & Ushering',head_person_id:1,assistant_person_id:2,member_ids:[1,4],standard_duties:'Welcome guests, seat congregation, collect offerings, and assist Apostle Felix Mwamba.',sms_status:'active',created_by:'system'},
   {id:2,branch_id:1,name:'Media & Sound',head_person_id:2,assistant_person_id:5,member_ids:[2,5],standard_duties:'Sound check, microphones, livestream setup, and recording.',sms_status:'active',created_by:'system'},
-  {id:3,branch_id:1,name:'Praise & Worship',head_person_id:3,assistant_person_id:1,member_ids:[3,1],standard_duties:'Vocal warm-up, instrument tuning, and leading praise & worship.',sms_status:'active',created_by:'system'},
+  {id:3,branch_id:1,name:'Praise & Worship',head_person_id:7,assistant_person_id:8,member_ids:[1,7,8],standard_duties:'Vocal warm-up, instrument tuning, and leading praise & worship.',sms_status:'active',created_by:'system'},
   {id:4,branch_id:1,name:'Intercessory & Prayer',head_person_id:1,assistant_person_id:2,member_ids:[1,2],standard_duties:'Pre-service prayer altar coverage and spiritual intercession.',sms_status:'active',created_by:'system'},
   {id:5,branch_id:1,name:'Finance & Treasury',head_person_id:2,assistant_person_id:1,member_ids:[2],standard_duties:'Count offerings, verify mobile money sheets, and prepare treasury envelopes.',sms_status:'active',created_by:'system'},
   {id:6,branch_id:1,name:'Hospitality & Welfare',head_person_id:5,assistant_person_id:4,member_ids:[5,4],standard_duties:'Prepare communion elements, guest refreshments, and welfare follow-up.',sms_status:'active',created_by:'system'},
-  {id:7,branch_id:1,name:'Child Ministries',head_person_id:1,assistant_person_id:3,member_ids:[1,3,5],standard_duties:"Sunday School teaching, children's check-in & safety, age-group classes (Toddlers, Juniors, Pre-Teens), and child welfare during services and events.",sms_status:'active',created_by:'system'},
-  {id:8,branch_id:2,name:'Protocol & Ushering',head_person_id:3,assistant_person_id:2,member_ids:[3],standard_duties:'Welcome NIPA students & visitors, seat congregation, collect offerings, and coordinate fellowship order.',sms_status:'active',created_by:'system'},
-  {id:9,branch_id:2,name:'Child Ministries',head_person_id:3,assistant_person_id:1,member_ids:[3],standard_duties:"Fellowship Sunday School teaching, children's check-in & safety, and age-group care during services.",sms_status:'active',created_by:'system'}
+  {id:7,branch_id:1,name:'Child Ministries',head_person_id:1,assistant_person_id:2,member_ids:[1,2,3,5],standard_duties:"Sunday School teaching, children's check-in & safety, age-group classes (Toddlers, Juniors, Pre-Teens), and child welfare during services and events.",sms_status:'active',created_by:'system'},
+  {id:8,branch_id:2,name:'Protocol & Ushering',head_person_id:9,assistant_person_id:10,member_ids:[3,9,10],standard_duties:'Welcome NIPA students & visitors, seat congregation, collect offerings, and coordinate fellowship order.',sms_status:'active',created_by:'system'},
+  {id:9,branch_id:2,name:'Child Ministries',head_person_id:9,assistant_person_id:10,member_ids:[3,9,10],standard_duties:"Fellowship Sunday School teaching, children's check-in & safety, and age-group care during services.",sms_status:'active',created_by:'system'}
  ],
  duty_assignments:[
   {id:1,department_id:1,target_type:'event',target_id:1,custom_duties:'Welcome VIP guests, seat congregation, and coordinate offering baskets.',sms_enabled:true,last_two_day_sent_at:null,two_day_count:0,urgent_30m_sent:false,urgent_30m_sent_at:null,created_by:'superadmin:super'},
@@ -154,13 +154,14 @@ dept_sms_settings:{enabled:true,dispatchTime:'09:00'},
    {id:12,person_id:2,task_title:'Altar Microphones & Recording',reporting_time:'17:15'},
    {id:13,person_id:5,task_title:'Livestream Feed & Lyrics',reporting_time:'17:15'}
   ]},
-  {id:7,department_id:3,branch_id:1,duty_date:plus(4),day_label:'Sunday Revival Service',target_type:'event',target_id:1,start_time:'09:00',lead_person_id:3,notes:'Revival praise & altar worship.',tasks:[
-   {id:14,person_id:3,task_title:'Lead Praise & Worship Vocals',reporting_time:'07:45'},
-   {id:15,person_id:1,task_title:'Backup Vocals & Altar Response',reporting_time:'08:00'}
+  {id:7,department_id:3,branch_id:1,duty_date:plus(4),day_label:'Sunday Revival Service',target_type:'event',target_id:1,start_time:'09:00',lead_person_id:7,assigned_by:'Grace Phiri (Department Head)',notes:'Revival praise & altar worship.',tasks:[
+   {id:14,person_id:7,task_title:'Lead Praise & Worship Vocals',reporting_time:'07:45'},
+   {id:15,person_id:8,task_title:'Keyboard & Choir Harmony',reporting_time:'08:00'},
+   {id:35,person_id:1,task_title:'Altar Response Backing Vocals',reporting_time:'08:15'}
   ]},
-  {id:8,department_id:3,branch_id:1,duty_date:plus(1),day_label:'Annual Prayer & Fasting Week',target_type:'event',target_id:3,start_time:'18:00',lead_person_id:3,notes:'Soaking worship session.',tasks:[
-   {id:16,person_id:3,task_title:'Soaking Prayer & Worship Lead',reporting_time:'17:30'},
-   {id:17,person_id:1,task_title:'Harmony Vocals',reporting_time:'17:30'}
+  {id:8,department_id:3,branch_id:1,duty_date:plus(1),day_label:'Annual Prayer & Fasting Week',target_type:'event',target_id:3,start_time:'18:00',lead_person_id:8,assigned_by:'Jean-Luc Kabongo (Department Head)',notes:'Soaking worship session.',tasks:[
+   {id:16,person_id:8,task_title:'Soaking Prayer & Worship Lead',reporting_time:'17:30'},
+   {id:17,person_id:7,task_title:'Acoustic & Harmony Lead',reporting_time:'17:30'}
   ]},
   {id:9,department_id:4,branch_id:1,duty_date:D0(),day_label:'Prayer Night',target_type:'event',target_id:2,start_time:'18:00',lead_person_id:1,notes:'Altar intercession before Prayer Night.',tasks:[
    {id:18,person_id:1,task_title:'Pre-Service Altar Watch',reporting_time:'17:15'},
@@ -183,17 +184,21 @@ dept_sms_settings:{enabled:true,dispatchTime:'09:00'},
   {id:14,department_id:6,branch_id:1,duty_date:plus(1),day_label:'Annual Prayer & Fasting Week',target_type:'event',target_id:3,start_time:'18:00',lead_person_id:5,notes:'Water & welfare station.',tasks:[
    {id:26,person_id:5,task_title:'Pastoral Water & Prayer Care Station',reporting_time:'17:30'}
   ]},
-  {id:15,department_id:8,branch_id:2,duty_date:plus(4),day_label:'Sunday Revival Service',target_type:'event',target_id:1,start_time:'09:00',lead_person_id:3,notes:'NIPA fellowship protocol team.',tasks:[
-   {id:27,person_id:3,task_title:'NIPA Gate Welcome & Offering Count Assist',reporting_time:'08:30'}
+  {id:15,department_id:8,branch_id:2,duty_date:plus(4),day_label:'Sunday Revival Service',target_type:'event',target_id:1,start_time:'09:00',lead_person_id:9,assigned_by:'Samuel Phiri (Department Head)',notes:'NIPA fellowship protocol team.',tasks:[
+   {id:27,person_id:3,task_title:'NIPA Gate Welcome & Offering Count Assist',reporting_time:'08:30'},
+   {id:31,person_id:9,task_title:'NIPA Sanctuary Order & Protocol Lead',reporting_time:'08:15'}
   ]},
-  {id:16,department_id:8,branch_id:2,duty_date:plus(1),day_label:'Midweek NIPA Fellowship',target_type:'custom',target_id:null,start_time:'17:30',lead_person_id:3,notes:'Fellowship room setup.',tasks:[
-   {id:28,person_id:3,task_title:'Fellowship Seating & Hospitality',reporting_time:'17:00'}
+  {id:16,department_id:8,branch_id:2,duty_date:plus(1),day_label:'Midweek NIPA Fellowship',target_type:'custom',target_id:null,start_time:'17:30',lead_person_id:10,assigned_by:'Victor Banda (Assistant Head)',notes:'Fellowship room setup.',tasks:[
+   {id:28,person_id:3,task_title:'Fellowship Seating & Hospitality',reporting_time:'17:00'},
+   {id:32,person_id:10,task_title:'Ushering Briefing & Visitor Desk',reporting_time:'16:45'}
   ]},
-  {id:17,department_id:9,branch_id:2,duty_date:plus(4),day_label:'Sunday Revival Service',target_type:'event',target_id:1,start_time:'09:00',lead_person_id:3,notes:'NIPA children corner.',tasks:[
-   {id:29,person_id:3,task_title:'NIPA Children Safety & Lesson',reporting_time:'08:30'}
+  {id:17,department_id:9,branch_id:2,duty_date:plus(4),day_label:'Sunday Revival Service',target_type:'event',target_id:1,start_time:'09:00',lead_person_id:9,assigned_by:'Samuel Phiri (Department Head)',notes:'NIPA children corner.',tasks:[
+   {id:29,person_id:3,task_title:'NIPA Children Safety & Lesson',reporting_time:'08:30'},
+   {id:33,person_id:9,task_title:'Parent Check-in Oversight',reporting_time:'08:15'}
   ]},
-  {id:18,department_id:9,branch_id:2,duty_date:plus(7),day_label:'Next Sunday NIPA Kids Class',target_type:'custom',target_id:null,start_time:'09:00',lead_person_id:1,notes:'Children Bible lesson.',tasks:[
-   {id:30,person_id:1,task_title:'NIPA Sunday School Check-in',reporting_time:'08:30'}
+  {id:18,department_id:9,branch_id:2,duty_date:plus(7),day_label:'Next Sunday NIPA Kids Class',target_type:'custom',target_id:null,start_time:'09:00',lead_person_id:10,assigned_by:'Samuel Phiri (Department Head)',notes:'Children Bible lesson.',tasks:[
+   {id:30,person_id:3,task_title:'NIPA Sunday School Check-in',reporting_time:'08:30'},
+   {id:34,person_id:10,task_title:'Kids Worship & Age-Group Supervision',reporting_time:'08:15'}
   ]}
  ],
  dept_dispatches:[],
@@ -300,6 +305,28 @@ function resetDemoStore(){
  Object.assign(receiptCounters,s.receiptCounters);
  seq=s.seq;S.m=null;S.s=null;S.d=null;otps.clear();Object.keys(failLog).forEach(k=>delete failLog[k]);
  if(typeof localStorage!=='undefined'&&typeof localStorage.removeItem==='function'){try{localStorage.removeItem(DEMO_STORE_KEY)}catch{}}}
+let EMPTY_DEFAULT=false;
+export function emptyDemoStore(){
+ Object.assign(db,{
+  branches:[],
+  staff:[{id:1,role:'superadmin',branch_id:null,slot:null,privileges:[],username:'super',full_name:'Apostle Felix Mwamba',email:'super@khi.local',phone:'',country_code:'ZM',preferred_language:'en',active:true}],
+  dev_accounts:[{id:1,username:'timothy',full_name:'Timothy',email:'timothy@khi.local',phone:'',active:true}],
+  dev_audit:[],sms_log:[],feature_flags:[],extra_settings:{},
+  intl:{...DEFAULT_INTL},dept_sms_settings:{enabled:true,dispatchTime:'09:00'},
+  members:[],people:[],programs:[],pledges:[],payments:[],offerings:[],expenses:[],branch_budgets:[],
+  announcements:[],approvals:[],threshold:500,events:[],services:[],attendance:[],
+  departments:[],duty_assignments:[],rosters:[],dept_dispatches:[],engagements:[],engagement_feedback:[],
+  notifications:[],audit:[],pw:{},features:{assets:false},
+  profile:{vision:'To reach all nations for Christ',mission:"Raising true Christians who will impact nations with God's kingdom.",founded:2015,email:'kingdomheralds.info@gmail.com'},
+  assets:[],asset_maintenance:[],online_transactions:[],system_backups:[],
+  backup_config:{frequency:'Daily at 02:00 CAT',retention_days:30,encrypted:true},
+  sms_sender_config:{sender_id:'KHI'}
+ });
+ Object.keys(receiptCounters).forEach(k=>delete receiptCounters[k]);
+ seq=1;S.m=null;S.s=null;S.d=null;otps.clear();Object.keys(failLog).forEach(k=>delete failLog[k]);
+ if(typeof localStorage!=='undefined'&&typeof localStorage.removeItem==='function'){try{localStorage.removeItem(DEMO_STORE_KEY)}catch{}}
+}
+export function enableEmptyStart(on=true){EMPTY_DEFAULT=!!on;if(EMPTY_DEFAULT)emptyDemoStore()}
 loadDemoStore();
 
 const KW={center:'Centre',branch:'Branch',fellowship:'Fellowship'};
@@ -594,7 +621,7 @@ function computeSettlements(scopeIds,fc='ALL',fb=0,from='1900-01-01',to='2999-12
 export async function api(path,body){
  const [p,qs]=path.split('?'),q=Object.fromEntries(new URLSearchParams(qs||'')),post=body!==undefined,b=body||{};await Promise.resolve();
  const out=(await route(p,q,b,post))||{ok:true};
- if(post&&p!=='/api/demo/reset')saveDemoStore();
+ if(post&&p!=='/api/demo/reset'&&p!=='/api/demo/empty')saveDemoStore();
  return JSON.parse(JSON.stringify(out))}
 
 function resolveApproval(ar,approve,tag,onLog){
@@ -622,14 +649,14 @@ function makeDeptHelpers({tag,audit,unitScope}){
    const pe=db.people.find(x=>x.id===pid);if(!pe)return null;
    const pCc=validCountry(pe.country_code,branchCountry(pe.branch_id)||cc);
    const ph=pe.phone?smsPhone(pe.phone,pCc):null;
-   return{person_id:pe.id,member_id:pe.member_id||null,full_name:pe.full_name,phone:ph,raw_phone:pe.phone||null,email:pe.email||null,country_code:pCc,preferred_language:personLang(pe),is_head:pid===dept.head_person_id,is_assistant:pid===dept.assistant_person_id};
+   return{person_id:pe.id,member_id:pe.member_id||null,full_name:pe.full_name,phone:ph,raw_phone:pe.phone||null,email:pe.email||null,country_code:pCc,preferred_language:personLang(pe),branch_label:pe.branch_id?bn(pe.branch_id):(dept.branch_id?bn(dept.branch_id):'Church-Wide'),is_head:pid===dept.head_person_id,is_assistant:pid===dept.assistant_person_id};
   }).filter(Boolean);
  };
  const personRec=(pid,deptCc,headId=null,asstId=null)=>{
   const pe=db.people.find(x=>x.id===pid);if(!pe)return null;
   const pCc=validCountry(pe.country_code,branchCountry(pe.branch_id)||deptCc);
   const ph=pe.phone?smsPhone(pe.phone,pCc):null;
-  return{person_id:pe.id,member_id:pe.member_id||null,full_name:pe.full_name,phone:ph,raw_phone:pe.phone||null,email:pe.email||null,country_code:pCc,preferred_language:personLang(pe),is_head:headId!=null&&pid===headId,is_assistant:asstId!=null&&pid===asstId};
+  return{person_id:pe.id,member_id:pe.member_id||null,full_name:pe.full_name,phone:ph,raw_phone:pe.phone||null,email:pe.email||null,country_code:pCc,preferred_language:personLang(pe),branch_label:pe.branch_id?bn(pe.branch_id):'',is_head:headId!=null&&pid===headId,is_assistant:asstId!=null&&pid===asstId};
  };
  const hydrateRoster=r=>{
   const dept=db.departments.find(d=>d.id===r.department_id);
@@ -650,6 +677,8 @@ function makeDeptHelpers({tag,audit,unitScope}){
    lead_raw_phone:lead?.phone||null,
    lead_email:lead?.email||null,
    lead_country_code:lead?branchCountry(lead.branch_id):cc,
+   assigned_by:r.assigned_by||'Church Administration',
+   assigned_by_role:r.assigned_by_role||null,
    tasks
   };
  };
@@ -674,12 +703,19 @@ function makeDeptHelpers({tag,audit,unitScope}){
    default_lang:dept.branch_id?branchLang(dept.branch_id):(sanitizeIntl(db.intl).defaultLang||'en'),
    head_name:head?.full_name||'Unassigned',
    head_phone:head?.phone||null,
-   head_country_code:head?branchCountry(head.branch_id):cc,
+   head_email:head?.email||null,
+   head_country_code:head?validCountry(head.country_code,branchCountry(head.branch_id)):cc,
+   head_preferred_language:head?personLang(head):(dept.branch_id?branchLang(dept.branch_id):'en'),
+   head_branch_label:head?.branch_id?bn(head.branch_id):(dept.branch_id?bn(dept.branch_id):'Church-Wide'),
    assistant_person_id:dept.assistant_person_id||null,
    assistant_name:assistant?.full_name||'Unassigned',
    assistant_phone:assistant?.phone||null,
-   assistant_country_code:assistant?branchCountry(assistant.branch_id):cc,
+   assistant_email:assistant?.email||null,
+   assistant_country_code:assistant?validCountry(assistant.country_code,branchCountry(assistant.branch_id)):cc,
+   assistant_preferred_language:assistant?personLang(assistant):(dept.branch_id?branchLang(dept.branch_id):'en'),
+   assistant_branch_label:assistant?.branch_id?bn(assistant.branch_id):(dept.branch_id?bn(dept.branch_id):'Church-Wide'),
    recipients:recs,
+   fellow_members:recs,
    member_count:recs.length,
    active_phone_count:recs.filter(r=>!!r.phone).length,
    rosters,
@@ -810,7 +846,38 @@ async function route(p,q,b,post){
  if(p==='/api/intl')return{countries:COUNTRIES,allCountries:ALL_COUNTRIES,currencies:CURRENCIES,languages:LANGUAGES,settings:sanitizeIntl(db.intl)};
  if(p==='/api/branches')return[...db.branches].sort((x,y)=>y.is_main-x.is_main||x.name.localeCompare(y.name)).map(U);
  if(p==='/api/mode')return{demo:true};
- if(post&&p==='/api/demo/reset'){resetDemoStore();return{ok:true,message:'Demo data reset to clean state.'}}
+ if(post&&p==='/api/demo/reset'){if(EMPTY_DEFAULT){emptyDemoStore();return{ok:true,message:'Database emptied for clean-slate testing.'}}resetDemoStore();return{ok:true,message:'Demo data reset to clean state.'}}
+ if(post&&p==='/api/demo/empty'){emptyDemoStore();return{ok:true,message:'Database completely emptied for from-scratch testing.'}}
+ if(post&&p==='/api/demo/switch-role'){
+  if(!db.branches.length||!db.members.length||!db.departments.length)resetDemoStore();
+  const roleKey=String(b.role||'').trim();
+  S.m=null;S.s=null;otps.clear();
+  if(roleKey==='super'){
+   const st=db.staff.find(x=>x.role==='superadmin'&&x.active)||db.staff[0];
+   if(!st)throw E('Super Admin account not found.',404);
+   S.s=st.id;
+   return{ok:true,role:'super',redirect:'/superadmin/home',label:`${st.full_name} (Super Admin)`};
+  }
+  if(roleKey==='admin'){
+   const st=db.staff.find(x=>x.username==='admin'&&x.role==='admin'&&x.active)||db.staff.find(x=>x.role==='admin'&&x.active);
+   if(!st)throw E('Branch Admin account not found.',404);
+   S.s=st.id;
+   return{ok:true,role:'admin',redirect:'/admin/home',label:`${st.full_name} (${bn(st.branch_id)})`};
+  }
+  if(roleKey==='dept_head'){
+   const m=db.members.find(x=>x.id===1)||db.members.find(x=>{const pe=db.people.find(y=>y.member_id===x.id);return pe&&db.departments.some(d=>d.head_person_id===pe.id||d.assistant_person_id===pe.id)})||db.members[0];
+   if(!m)throw E('Department Head member account not found.',404);
+   S.m=m.id;
+   return{ok:true,role:'dept_head',redirect:'/member/home?p=departments',label:`${m.full_name} (Department Head)`};
+  }
+  if(roleKey==='dept_member'){
+   const m=db.members.find(x=>x.id===3)||db.members.find(x=>{const pe=db.people.find(y=>y.member_id===x.id);return pe&&!db.departments.some(d=>d.head_person_id===pe.id||d.assistant_person_id===pe.id)})||db.members[0];
+   if(!m)throw E('Department Member account not found.',404);
+   S.m=m.id;
+   return{ok:true,role:'dept_member',redirect:'/member/home?p=departments',label:`${m.full_name} (Department Member)`};
+  }
+  throw E('Choose a valid preview role.');
+ }
  if(p==='/api/about')return db.profile;
  if(p==='/api/features')return myFeatures(q.unit?+q.unit:null);
  /* ---------- member ---------- */
@@ -868,14 +935,147 @@ async function route(p,q,b,post){
   const feats=myFeatures(B),cur=branchCur(B),cc=memberCountry(me),unitCc=branchCountry(B),lang=memberLang(me),unitLang=branchLang(B);
   const progs=()=>db.programs.filter(g=>g.active&&(g.branch_id===null||g.branch_id===B)&&(!g.deadline||g.deadline>=D)),unread=()=>feats['member.menu.alerts']?db.notifications.filter(n=>n.member_id===me.id&&!n.is_read).length:0;
   const activeEngagements=()=>feats['feature.engagement_banns']===false?[]:db.engagements.filter(e=>e.status==='active'&&(e.branch_id===null||inSc(kids(e.branch_id),B))).sort((a,c)=>String(c.announcement_date||'').localeCompare(String(a.announcement_date||''))||c.id-a.id).map(e=>({id:e.id,branch_id:e.branch_id,branch_label:e.branch_id?bn(e.branch_id):'Church-Wide',groom_name:e.groom_name,bride_name:e.bride_name,announcement_date:e.announcement_date,banns_days:e.banns_days,notice_text:e.notice_text}));
+  const memberDepts=()=>{
+   const deptMatch=d=>(d.branch_id===B||d.branch_id===null)&&(
+    (pe&&(d.head_person_id===pe.id||d.assistant_person_id===pe.id||(d.member_ids||[]).includes(pe.id)))||
+    (pe&&(db.rosters||[]).some(r=>r.department_id===d.id&&(r.lead_person_id===pe.id||(r.tasks||[]).some(t=>t.person_id===pe.id))))||
+    (me.department&&String(d.name||'').toLowerCase().includes(String(me.department).trim().toLowerCase()))
+   );
+   return db.departments.filter(deptMatch);
+  };
   if(p==='/api/member/count')return{unread:unread()};
-  if(p==='/api/member/home')return{me:{name:me.full_name,phone:me.phone,branch:bn(B),brand:brandText(B),country_code:cc,unit_country_code:unitCc,currency_code:cur,preferred_language:lang,default_lang:unitLang,mustChange:me.must_change},today:D,unread:unread(),features:feats,modules:modulesFor(B,false),units:db.branches.map(U),
+  if(p==='/api/member/home'){
+   const myDepts=memberDepts();
+   const canManageDepts=!!(pe&&myDepts.some(d=>d.head_person_id===pe.id||d.assistant_person_id===pe.id));
+   return{me:{name:me.full_name,phone:me.phone,branch:bn(B),brand:brandText(B),branch_id:B,person_id:pe?.id||null,country_code:cc,unit_country_code:unitCc,currency_code:cur,preferred_language:lang,default_lang:unitLang,mustChange:me.must_change,dept_count:myDepts.length,can_manage_depts:canManageDepts},today:D,unread:unread(),features:feats,modules:modulesFor(B,false),units:db.branches.map(U),
    announcements:feats['feature.announcements']?activeAnnouncements(B,D):[],
    engagements:activeEngagements(),
    programs:feats['member.menu.pledges']?progs():[],
    events:feats['member.menu.events']?db.events.filter(e=>e.event_date>=D&&(e.branch_id===null||e.branch_id===B)).sort((x,y)=>x.event_date.localeCompare(y.event_date)):[],
    pledges:feats['member.menu.pledges']?db.pledges.filter(x=>x.member_id===me.id).map(x=>({id:x.id,title:db.programs.find(g=>g.id===x.program_id).title,amount:x.amount,paid:paidOf(x),currency_code:cur})):[],
    services:feats['feature.self_checkin']?db.services.filter(s=>s.branch_id===B&&s.service_date===D&&s.is_open).map(s=>({id:s.id,type:s.service_type,here:!!pe&&db.attendance.some(a=>a.service_id===s.id&&a.person_id===pe.id)})):[]};
+  }
+  if(p==='/api/member/departments'){
+   const{hydrateDept,hydrateAssignment}=makeDeptHelpers({tag:'member:'+me.id,audit:(a,d)=>log('member:'+me.id,a,d),unitScope:B});
+   const myRawDepts=memberDepts();
+   const depts=myRawDepts.map(d=>{
+    const hd=hydrateDept(d);
+    const isHead=!!(pe&&d.head_person_id===pe.id);
+    const isAsst=!!(pe&&d.assistant_person_id===pe.id);
+    return{...hd,my_role:isHead?'head':(isAsst?'assistant':'member'),is_head:isHead,is_assistant:isAsst,can_manage_roster:isHead||isAsst};
+   });
+   const deptIds=new Set(depts.map(d=>d.id));
+   const allowedPersonIds=new Set();
+   for(const d of depts){for(const rec of d.recipients||[]){if(rec.person_id)allowedPersonIds.add(rec.person_id)}}
+   const scopedPeople=db.people.filter(x=>x.branch_id===B||allowedPersonIds.has(x.id)).map(x=>({id:x.id,full_name:x.full_name,branch_id:x.branch_id,bn:bn(x.branch_id),phone:x.phone||'',email:x.email||'',country_code:validCountry(x.country_code,branchCountry(x.branch_id)),preferred_language:personLang(x)}));
+   const targets=[
+    ...db.events.filter(e=>e.branch_id===B||e.branch_id===null).map(e=>({target_type:'event',target_id:e.id,title:e.title,start_date:e.event_date,start_time:e.event_time||'09:00',branch_id:e.branch_id})),
+    ...db.programs.filter(g=>g.branch_id===B||g.branch_id===null).map(g=>({target_type:'program',target_id:g.id,title:g.title,start_date:g.start_date||g.deadline||D,start_time:g.start_time||'09:00',branch_id:g.branch_id})),
+    ...db.services.filter(s=>s.branch_id===B).map(s=>({target_type:'service',target_id:s.id,title:`${s.service_type} (${bn(B)})`,start_date:s.service_date,start_time:s.service_time||'09:00',branch_id:s.branch_id}))
+   ];
+   const schedules=db.duty_assignments.filter(a=>deptIds.has(a.department_id)).map(a=>hydrateAssignment(a)).filter(Boolean);
+   const dispatches=db.dept_dispatches.filter(x=>x.department_id&&deptIds.has(x.department_id)).slice(0,30);
+   return{
+    me:{id:me.id,person_id:pe?.id||null,name:me.full_name,branch_id:B,branch:bn(B),country_code:cc,preferred_language:lang,can_manage_any:depts.some(d=>d.can_manage_roster)},
+    today:D,
+    departments:depts,
+    targets,
+    people:scopedPeople,
+    schedules,
+    dispatches,
+    smsEnabled:featureEnabled('feature.sms',B),
+    deptSmsSettings:db.dept_sms_settings||{enabled:true,dispatchTime:'09:00'}
+   };
+  }
+  if(p==='/api/member/department-roster'&&post){
+   if(!pe)throw E('Your member profile is not linked to a branch directory record.',403);
+   const memAudit=(a,detail)=>log('member:'+me.id,a,detail);
+   const{hydrateRoster,hydrateDept,dispatchAssignment}=makeDeptHelpers({tag:'member:'+me.id,audit:memAudit,unitScope:B});
+   let targetDept=null;
+   if(b.a==='roster_save'){targetDept=db.departments.find(d=>d.id===+b.department_id)}
+   else if(b.a==='roster_copy'){const src=db.rosters.find(r=>r.id===+b.source_id);targetDept=src&&db.departments.find(d=>d.id===src.department_id)}
+   else if(b.a==='roster_delete'){const r=db.rosters.find(x=>x.id===+b.id);targetDept=r&&db.departments.find(d=>d.id===r.department_id)}
+   else if(b.a==='simulate_sms'||b.a==='trigger_sms'){const a=db.duty_assignments.find(x=>x.id===+b.id);targetDept=a&&db.departments.find(d=>d.id===a.department_id)}
+   else throw E('Bad request');
+   if(!targetDept)throw E('Department or roster record not found.',404);
+   if(targetDept.branch_id!==null&&targetDept.branch_id!==B)throw E('You can only manage duty rosters in your own branch or centre.',403);
+   const isHead=targetDept.head_person_id===pe.id,isAsst=targetDept.assistant_person_id===pe.id;
+   if(!isHead&&!isAsst)throw E('Only the Department Head or Assistant Department Head can manage this duty roster.',403);
+   const roleTitle=isHead?'Department Head':'Assistant Head';
+   const assignedBy=`${me.full_name} (${roleTitle})`;
+   const deptAllowedIds=new Set([...(targetDept.member_ids||[]),...(targetDept.head_person_id?[targetDept.head_person_id]:[]),...(targetDept.assistant_person_id?[targetDept.assistant_person_id]:[])].map(Number).filter(Boolean));
+   const allowedPerson=pid=>{const x=db.people.find(y=>y.id===pid);return x&&(x.branch_id===B||deptAllowedIds.has(x.id))?x:null};
+   if(b.a==='roster_save'){
+    const dt=String(b.duty_date||'').trim();if(!okDate(dt))throw E('Choose a valid duty date.');
+    const tm=String(b.start_time||'09:00').slice(0,5);if(!/^\d{2}:\d{2}$/.test(tm))throw E('Enter a valid start time (HH:MM).');
+    const tType=['event','program','service','custom'].includes(b.target_type)?b.target_type:'custom';
+    const tId=b.target_id?+b.target_id:null;
+    const dayLabel=String(b.day_label||'').trim().slice(0,120)||'Scheduled Duty';
+    const lead=allowedPerson(+b.lead_person_id);
+    if(!lead){
+     if(db.people.some(x=>x.id===+b.lead_person_id))throw E('You can only assign a Duty Lead from your own branch or department.',403);
+     throw E('Choose the Person in Charge for this duty day.');
+    }
+    const rawTasks=Array.isArray(b.tasks)?b.tasks:[];
+    const cleanTasks=[];
+    for(const t of rawTasks){
+     const pid=+t.person_id;if(!pid)continue;
+     const tPe=allowedPerson(pid);
+     if(!tPe){
+      if(db.people.some(x=>x.id===pid))throw E('You can only assign tasks to members of your own branch or department.',403);
+      continue;
+     }
+     const title=String(t.task_title||'').trim().slice(0,200);if(!title)continue;
+     const rep=String(t.reporting_time||'').trim().slice(0,5);
+     if(rep&&!/^\d{2}:\d{2}$/.test(rep))throw E('Enter a valid arrival time (HH:MM) or leave it blank.');
+     cleanTasks.push({id:t.id?+t.id:nid(),person_id:tPe.id,task_title:title,reporting_time:rep});
+    }
+    if(!cleanTasks.length)throw E('Add at least one member duty assignment for this day.');
+    const notes=String(b.notes||'').trim().slice(0,400);
+    const ex=(b.id?db.rosters.find(r=>r.id===+b.id&&r.department_id===targetDept.id):null)||db.rosters.find(r=>r.department_id===targetDept.id&&r.duty_date===dt&&r.target_type===tType&&Number(r.target_id||0)===Number(tId||0));
+    if(ex){
+     Object.assign(ex,{duty_date:dt,day_label:dayLabel,target_type:tType,target_id:tId,start_time:tm,lead_person_id:lead.id,assigned_by:assignedBy,assigned_by_role:roleTitle,notes,tasks:cleanTasks});
+     memAudit('dept_roster_updated_by_lead',`${targetDept.name} · ${dt} (${dayLabel}) · Lead: ${lead.full_name} · ${cleanTasks.length} task(s) · by ${assignedBy}`);
+     return{ok:true,id:ex.id,roster:hydrateRoster(ex),department:hydrateDept(targetDept),message:`Duty roster updated for ${formatDateDDMMYYYY(dt)} (${assignedBy}).`};
+    }
+    const row={id:nid(),department_id:targetDept.id,branch_id:targetDept.branch_id,duty_date:dt,day_label:dayLabel,target_type:tType,target_id:tId,start_time:tm,lead_person_id:lead.id,assigned_by:assignedBy,assigned_by_role:roleTitle,notes,tasks:cleanTasks};
+    db.rosters.push(row);
+    memAudit('dept_roster_updated_by_lead',`${targetDept.name} · ${dt} (${dayLabel}) · Lead: ${lead.full_name} · ${cleanTasks.length} task(s) · by ${assignedBy}`);
+    return{ok:true,id:row.id,roster:hydrateRoster(row),department:hydrateDept(targetDept),message:`Duty roster saved for ${formatDateDDMMYYYY(dt)} (${assignedBy}).`};
+   }
+   if(b.a==='roster_copy'){
+    const src=db.rosters.find(r=>r.id===+b.source_id&&r.department_id===targetDept.id);if(!src)throw E('Source roster not found.',404);
+    const dt=String(b.target_date||'').trim();if(!okDate(dt))throw E('Choose a valid target date.');
+    const tm=String(b.start_time||src.start_time||'09:00').slice(0,5);if(!/^\d{2}:\d{2}$/.test(tm))throw E('Enter a valid start time (HH:MM).');
+    const tType=b.target_type&&['event','program','service','custom'].includes(b.target_type)?b.target_type:'custom';
+    const tId=b.target_id?+b.target_id:null;
+    const dayLabel=String(b.day_label||src.day_label||'Scheduled Duty').trim().slice(0,120);
+    const clonedTasks=(src.tasks||[]).map(t=>({...t,id:nid()}));
+    const ex=db.rosters.find(r=>r.department_id===targetDept.id&&r.duty_date===dt&&r.target_type===tType&&Number(r.target_id||0)===Number(tId||0));
+    if(ex){
+     Object.assign(ex,{day_label:dayLabel,start_time:tm,lead_person_id:src.lead_person_id,assigned_by:assignedBy,assigned_by_role:roleTitle,notes:src.notes||'',tasks:clonedTasks});
+     memAudit('dept_roster_updated_by_lead',`Copied ${targetDept.name}: ${src.duty_date} -> ${dt} · by ${assignedBy}`);
+     return{ok:true,id:ex.id,roster:hydrateRoster(ex),message:`Roster copied to ${formatDateDDMMYYYY(dt)} (${assignedBy}).`};
+    }
+    const copy={id:nid(),department_id:targetDept.id,branch_id:targetDept.branch_id,duty_date:dt,day_label:dayLabel,target_type:tType,target_id:tId,start_time:tm,lead_person_id:src.lead_person_id,assigned_by:assignedBy,assigned_by_role:roleTitle,notes:src.notes||'',tasks:clonedTasks};
+    db.rosters.push(copy);
+    memAudit('dept_roster_updated_by_lead',`Copied ${targetDept.name}: ${src.duty_date} -> ${dt} · by ${assignedBy}`);
+    return{ok:true,id:copy.id,roster:hydrateRoster(copy),message:`Roster copied to ${formatDateDDMMYYYY(dt)} (${assignedBy}).`};
+   }
+   if(b.a==='roster_delete'){
+    const r=db.rosters.find(x=>x.id===+b.id&&x.department_id===targetDept.id);if(!r)throw E('Roster not found.',404);
+    db.rosters=db.rosters.filter(x=>x!==r);
+    memAudit('dept_roster_updated_by_lead',`Deleted ${targetDept.name} · ${r.duty_date} (${r.day_label}) · by ${assignedBy}`);
+    return{ok:true,message:'Duty roster day removed.'};
+   }
+   if(b.a==='simulate_sms'||b.a==='trigger_sms'){
+    const a=db.duty_assignments.find(x=>x.id===+b.id&&x.department_id===targetDept.id);
+    if(!a)throw E('Duty assignment not found.',404);
+    const res=dispatchAssignment(a,{simulated:b.a==='simulate_sms',by:assignedBy});
+    memAudit('dept_roster_updated_by_lead',`SMS ${b.a==='simulate_sms'?'preview':'dispatch'} for ${targetDept.name} · ${res.dispatch.target_title} · by ${assignedBy}`);
+    return{ok:true,preview:res,message:`${b.a==='simulate_sms'?'Previewed':'Sent'} ${res.dispatch.cadence_kind==='urgent_30m'?'Final 30-Min Alert':'2-Day Reminder'} for ${res.dispatch.department_name} (${res.dispatch.recipients_count} recipients).`};
+   }
+  }
   if(p==='/api/member/profile'&&post){
    if(!feats['member.menu.account'])throw E('Account settings are currently disabled.',403);
    const nextCc=b.country_code?validCountry(b.country_code,cc):cc;
@@ -1249,9 +1449,10 @@ async function route(p,q,b,post){
     const cleanTasks=(Array.isArray(b.tasks)?b.tasks:[]).map(t=>{const pe=db.people.find(x=>x.id===+t.person_id),title=String(t.task_title||'').trim().slice(0,200),rep=String(t.reporting_time||'').trim().slice(0,5);if(!pe||!title)return null;if(rep&&!/^\d{2}:\d{2}$/.test(rep))throw E('Enter a valid arrival time (HH:MM) or leave it blank.');return{id:t.id?+t.id:nid(),person_id:pe.id,task_title:title,reporting_time:rep}}).filter(Boolean);
     if(!cleanTasks.length)throw E('Add at least one member duty assignment for this day.');
     const notes=String(b.notes||'').trim().slice(0,400);
+    const adminAssignedBy=`${me.full_name} (Secretary)`;
     const ex=(b.id?db.rosters.find(r=>r.id===+b.id&&r.department_id===dept.id):null)||db.rosters.find(r=>r.department_id===dept.id&&r.duty_date===dt&&r.target_type===tType&&Number(r.target_id||0)===Number(tId||0));
-    if(ex){const leadChanged=ex.lead_person_id!==lead.id;Object.assign(ex,{duty_date:dt,day_label:dayLabel,target_type:tType,target_id:tId,start_time:tm,lead_person_id:lead.id,notes,tasks:cleanTasks});audit('roster_saved',`${dept.name} · ${dt} (${dayLabel}) · Lead: ${lead.full_name} · ${cleanTasks.length} task(s)`);if(leadChanged)audit('duty_lead_updated',`${dept.name} · ${dt}: ${lead.full_name}`);return{ok:true,id:ex.id,roster:hydrateRoster(ex),message:`Duty roster updated for ${formatDateDDMMYYYY(dt)}.`}}
-    const row={id:nid(),department_id:dept.id,branch_id:dept.branch_id,duty_date:dt,day_label:dayLabel,target_type:tType,target_id:tId,start_time:tm,lead_person_id:lead.id,notes,tasks:cleanTasks};
+    if(ex){const leadChanged=ex.lead_person_id!==lead.id;Object.assign(ex,{duty_date:dt,day_label:dayLabel,target_type:tType,target_id:tId,start_time:tm,lead_person_id:lead.id,assigned_by:adminAssignedBy,assigned_by_role:'Secretary',notes,tasks:cleanTasks});audit('roster_saved',`${dept.name} · ${dt} (${dayLabel}) · Lead: ${lead.full_name} · ${cleanTasks.length} task(s)`);if(leadChanged)audit('duty_lead_updated',`${dept.name} · ${dt}: ${lead.full_name}`);return{ok:true,id:ex.id,roster:hydrateRoster(ex),message:`Duty roster updated for ${formatDateDDMMYYYY(dt)}.`}}
+    const row={id:nid(),department_id:dept.id,branch_id:dept.branch_id,duty_date:dt,day_label:dayLabel,target_type:tType,target_id:tId,start_time:tm,lead_person_id:lead.id,assigned_by:adminAssignedBy,assigned_by_role:'Secretary',notes,tasks:cleanTasks};
     db.rosters.push(row);audit('roster_saved',`${dept.name} · ${dt} (${dayLabel}) · Lead: ${lead.full_name} · ${cleanTasks.length} task(s)`);audit('duty_lead_updated',`${dept.name} · ${dt}: ${lead.full_name}`);
     return{ok:true,id:row.id,roster:hydrateRoster(row),message:`Duty roster saved for ${formatDateDDMMYYYY(dt)}.`}}
    if(b.a==='roster_copy'){
@@ -1259,9 +1460,10 @@ async function route(p,q,b,post){
     const dt=String(b.target_date||'').trim();if(!okDate(dt))throw E('Choose a valid target date.');
     const tm=String(b.start_time||src.start_time||'09:00').slice(0,5);if(!/^\d{2}:\d{2}$/.test(tm))throw E('Enter a valid start time (HH:MM).');
     const tType=b.target_type&&['event','program','service','custom'].includes(b.target_type)?b.target_type:'custom',tId=b.target_id?+b.target_id:null,dayLabel=String(b.day_label||src.day_label||'Scheduled Duty').trim().slice(0,120),clonedTasks=(src.tasks||[]).map(t=>({...t,id:nid()}));
+    const adminAssignedBy=`${me.full_name} (Secretary)`;
     const ex=db.rosters.find(r=>r.department_id===dept.id&&r.duty_date===dt&&r.target_type===tType&&Number(r.target_id||0)===Number(tId||0));
-    if(ex){Object.assign(ex,{day_label:dayLabel,start_time:tm,lead_person_id:src.lead_person_id,notes:src.notes||'',tasks:clonedTasks});audit('roster_copied',`${dept.name}: ${src.duty_date} -> ${dt} (${clonedTasks.length} task(s))`);return{ok:true,id:ex.id,roster:hydrateRoster(ex),message:`Roster copied to ${formatDateDDMMYYYY(dt)}.`}}
-    const copy={id:nid(),department_id:dept.id,branch_id:dept.branch_id,duty_date:dt,day_label:dayLabel,target_type:tType,target_id:tId,start_time:tm,lead_person_id:src.lead_person_id,notes:src.notes||'',tasks:clonedTasks};
+    if(ex){Object.assign(ex,{day_label:dayLabel,start_time:tm,lead_person_id:src.lead_person_id,assigned_by:adminAssignedBy,assigned_by_role:'Secretary',notes:src.notes||'',tasks:clonedTasks});audit('roster_copied',`${dept.name}: ${src.duty_date} -> ${dt} (${clonedTasks.length} task(s))`);return{ok:true,id:ex.id,roster:hydrateRoster(ex),message:`Roster copied to ${formatDateDDMMYYYY(dt)}.`}}
+    const copy={id:nid(),department_id:dept.id,branch_id:dept.branch_id,duty_date:dt,day_label:dayLabel,target_type:tType,target_id:tId,start_time:tm,lead_person_id:src.lead_person_id,assigned_by:adminAssignedBy,assigned_by_role:'Secretary',notes:src.notes||'',tasks:clonedTasks};
     db.rosters.push(copy);audit('roster_copied',`${dept.name}: ${src.duty_date} -> ${dt} (${clonedTasks.length} task(s))`);return{ok:true,id:copy.id,roster:hydrateRoster(copy),message:`Roster copied to ${formatDateDDMMYYYY(dt)}.`}}
    if(b.a==='roster_delete'){const r=db.rosters.find(x=>x.id===+b.id),dept=r&&db.departments.find(d=>d.id===r.department_id);if(!r||!dept||!visDept(dept))throw E('Roster not found.',404);db.rosters=db.rosters.filter(x=>x!==r);audit('roster_deleted',`${dept.name} · ${r.duty_date} (${r.day_label})`);return{ok:true,message:'Duty roster day removed.'}}
    if(b.a==='assign_duty'){const dept=db.departments.find(x=>x.id===+b.department_id);if(!dept||!visDept(dept))throw E('Department not found.',404);
@@ -1387,7 +1589,7 @@ async function route(p,q,b,post){
    };
    if(b.a==='add'){const n=String(b.name||'').trim();if(!n)throw E('Enter a name.');if(db.branches.some(x=>x.name.toUpperCase()===n.toUpperCase()&&x.kind===kind))throw E('That church already exists.');
     const{cc,cur,lang,momo}=resolveIntlFields(null);
-    const u={id:nid(),name:n,kind,parent_id:par,is_main:false,country_code:cc,currency_code:cur,default_lang:lang,momo_number:momo,code:genUnitCode(n,db.branches)};
+    const u={id:nid(),name:n,kind,parent_id:par,is_main:kind==='center'&&!db.branches.some(x=>x.is_main),country_code:cc,currency_code:cur,default_lang:lang,momo_number:momo,code:genUnitCode(n,db.branches)};
     db.branches.push(u);audit('admin_add_unit',`${labelOf(u)} [${cc} · ${cur}]`);return{ok:true,message:labelOf(u)+' added.'}}
    const f=db.branches.find(x=>x.id===+b.id);if(!f)throw E('Not found',404);if(par&&kids(f.id).includes(par))throw E('A unit cannot sit under itself or under one of its own fellowships.');
    const{cc,cur,lang,momo}=resolveIntlFields(f);
@@ -1580,15 +1782,17 @@ async function route(p,q,b,post){
     }).filter(Boolean);
     if(!cleanTasks.length)throw E('Add at least one member duty assignment for this day.');
     const notes=String(b.notes||'').trim().slice(0,400);
+    const roleLabel=isDev?'Developer':(isSuper?'Super Admin':'Branch Admin');
+    const adminAssignedBy=`${me.full_name} (${roleLabel})`;
     const ex=(b.id?db.rosters.find(r=>r.id===+b.id&&r.department_id===dept.id):null)||db.rosters.find(r=>r.department_id===dept.id&&r.duty_date===dt&&r.target_type===tType&&Number(r.target_id||0)===Number(tId||0));
     if(ex){
      const leadChanged=ex.lead_person_id!==lead.id;
-     Object.assign(ex,{duty_date:dt,day_label:dayLabel,target_type:tType,target_id:tId,start_time:tm,lead_person_id:lead.id,notes,tasks:cleanTasks});
+     Object.assign(ex,{duty_date:dt,day_label:dayLabel,target_type:tType,target_id:tId,start_time:tm,lead_person_id:lead.id,assigned_by:adminAssignedBy,assigned_by_role:roleLabel,notes,tasks:cleanTasks});
      audit('roster_saved',`${dept.name} · ${dt} (${dayLabel}) · Lead: ${lead.full_name} · ${cleanTasks.length} task(s)`);
      if(leadChanged)audit('duty_lead_updated',`${dept.name} · ${dt}: ${lead.full_name}`);
      return{ok:true,id:ex.id,roster:hydrateRoster(ex),message:`Duty roster updated for ${formatDateDDMMYYYY(dt)}.`};
     }
-    const row={id:nid(),department_id:dept.id,branch_id:dept.branch_id,duty_date:dt,day_label:dayLabel,target_type:tType,target_id:tId,start_time:tm,lead_person_id:lead.id,notes,tasks:cleanTasks};
+    const row={id:nid(),department_id:dept.id,branch_id:dept.branch_id,duty_date:dt,day_label:dayLabel,target_type:tType,target_id:tId,start_time:tm,lead_person_id:lead.id,assigned_by:adminAssignedBy,assigned_by_role:roleLabel,notes,tasks:cleanTasks};
     db.rosters.push(row);
     audit('roster_saved',`${dept.name} · ${dt} (${dayLabel}) · Lead: ${lead.full_name} · ${cleanTasks.length} task(s)`);
     audit('duty_lead_updated',`${dept.name} · ${dt}: ${lead.full_name}`);
@@ -1604,13 +1808,15 @@ async function route(p,q,b,post){
     const tId=b.target_id?+b.target_id:null;
     const dayLabel=String(b.day_label||src.day_label||'Scheduled Duty').trim().slice(0,120);
     const clonedTasks=(src.tasks||[]).map(t=>({...t,id:nid()}));
+    const roleLabel=isDev?'Developer':(isSuper?'Super Admin':'Branch Admin');
+    const adminAssignedBy=`${me.full_name} (${roleLabel})`;
     const ex=db.rosters.find(r=>r.department_id===dept.id&&r.duty_date===dt&&r.target_type===tType&&Number(r.target_id||0)===Number(tId||0));
     if(ex){
-     Object.assign(ex,{day_label:dayLabel,start_time:tm,lead_person_id:src.lead_person_id,notes:src.notes||'',tasks:clonedTasks});
+     Object.assign(ex,{day_label:dayLabel,start_time:tm,lead_person_id:src.lead_person_id,assigned_by:adminAssignedBy,assigned_by_role:roleLabel,notes:src.notes||'',tasks:clonedTasks});
      audit('roster_copied',`${dept.name}: ${src.duty_date} -> ${dt} (${clonedTasks.length} task(s))`);
      return{ok:true,id:ex.id,roster:hydrateRoster(ex),message:`Roster copied to ${formatDateDDMMYYYY(dt)}.`};
     }
-    const copy={id:nid(),department_id:dept.id,branch_id:dept.branch_id,duty_date:dt,day_label:dayLabel,target_type:tType,target_id:tId,start_time:tm,lead_person_id:src.lead_person_id,notes:src.notes||'',tasks:clonedTasks};
+    const copy={id:nid(),department_id:dept.id,branch_id:dept.branch_id,duty_date:dt,day_label:dayLabel,target_type:tType,target_id:tId,start_time:tm,lead_person_id:src.lead_person_id,assigned_by:adminAssignedBy,assigned_by_role:roleLabel,notes:src.notes||'',tasks:clonedTasks};
     db.rosters.push(copy);
     audit('roster_copied',`${dept.name}: ${src.duty_date} -> ${dt} (${clonedTasks.length} task(s))`);
     return{ok:true,id:copy.id,roster:hydrateRoster(copy),message:`Roster copied to ${formatDateDDMMYYYY(dt)}.`};
