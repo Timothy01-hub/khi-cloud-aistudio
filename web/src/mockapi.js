@@ -94,8 +94,8 @@ const db={
  extra_settings:{},
  intl:{...DEFAULT_INTL},
 dept_sms_settings:{enabled:true,dispatchTime:'09:00'},
- members:[{id:1,branch_id:1,full_name:'Grace Phiri',phone:'+260971234567',email:'grace.phiri@khi.local',country_code:'ZM',preferred_language:'en',must_change:false},{id:2,branch_id:1,full_name:'Peter Mwansa',phone:'+260961234567',email:'peter.mwansa@khi.local',country_code:'ZM',preferred_language:'en',must_change:false},{id:3,branch_id:2,full_name:'Mary Tembo',phone:'+260951234567',email:'mary.tembo@khi.local',country_code:'ZM',preferred_language:'en',must_change:false},{id:4,branch_id:4,full_name:'Thabo Mokoena',phone:'+27821000004',email:'thabo.mokoena@khi.local',country_code:'ZA',preferred_language:'en',must_change:false},{id:5,branch_id:1,full_name:'Jean-Luc Kabongo',phone:'+243812345678',email:'jeanluc.kabongo@khi.local',country_code:'CD',preferred_language:'fr',must_change:false},{id:6,branch_id:1,full_name:'Beatriz Sitoe',phone:'+258842345678',email:'beatriz.sitoe@khi.local',country_code:'MZ',preferred_language:'pt',must_change:false}],
- people:[{id:1,branch_id:1,full_name:'Grace Phiri',address:'Plot 12, Kabulonga',phone:'+260971234567',email:'grace.phiri@khi.local',kind:'member',member_id:1,country_code:'ZM',preferred_language:'en',notes:''},{id:2,branch_id:1,full_name:'Peter Mwansa',address:'House 4, Roma',phone:'+260961234567',email:'peter.mwansa@khi.local',kind:'member',member_id:2,country_code:'ZM',preferred_language:'en',notes:''},{id:3,branch_id:2,full_name:'Mary Tembo',address:'Nipa, Lusaka',phone:'+260951234567',email:'mary.tembo@khi.local',kind:'member',member_id:3,country_code:'ZM',preferred_language:'en',notes:''},{id:4,branch_id:1,full_name:'John Banda',address:'Chilenje, Lusaka',phone:null,email:'john.banda@khi.local',kind:'visitor',member_id:null,country_code:'ZM',preferred_language:'en',notes:''},{id:5,branch_id:1,full_name:'Ruth Chanda',address:'Woodlands, Lusaka',phone:'+260977000111',email:'ruth.chanda@khi.local',kind:'visitor',member_id:null,country_code:'ZM',preferred_language:'en',notes:''},{id:6,branch_id:4,full_name:'Thabo Mokoena',address:'Sandton, Johannesburg',phone:'+27821000004',email:'thabo.mokoena@khi.local',kind:'member',member_id:4,country_code:'ZA',preferred_language:'en',notes:''},{id:7,branch_id:1,full_name:'Jean-Luc Kabongo',address:'Gombe, Kinshasa',phone:'+243812345678',email:'jeanluc.kabongo@khi.local',kind:'member',member_id:5,country_code:'CD',preferred_language:'fr',notes:''},{id:8,branch_id:1,full_name:'Beatriz Sitoe',address:'Polana, Maputo',phone:'+258842345678',email:'beatriz.sitoe@khi.local',kind:'member',member_id:6,country_code:'MZ',preferred_language:'pt',notes:''},{id:9,branch_id:2,full_name:'Samuel Phiri',address:'NIPA Campus, Lusaka',phone:'+260978222333',email:'samuel.phiri@khi.local',kind:'member',member_id:null,country_code:'ZM',preferred_language:'en',notes:''},{id:10,branch_id:2,full_name:'Victor Banda',address:'Olympia, Lusaka',phone:'+260978333444',email:'victor.banda@khi.local',kind:'member',member_id:null,country_code:'ZM',preferred_language:'en',notes:''}],
+ members:[{id:1,branch_id:1,full_name:'Grace Phiri',phone:'+260971234567',email:'grace.phiri@khi.local',country_code:'ZM',preferred_language:'en',must_change:false},{id:2,branch_id:1,full_name:'Peter Mwansa',phone:'+260961234567',email:'peter.mwansa@khi.local',country_code:'ZM',preferred_language:'en',must_change:false},{id:3,branch_id:2,full_name:'Mary Tembo',phone:'+260951234567',email:'mary.tembo@khi.local',country_code:'ZM',preferred_language:'en',must_change:false},{id:4,branch_id:4,full_name:'Thabo Mokoena',phone:'+27821000004',email:'thabo.mokoena@khi.local',country_code:'ZA',preferred_language:'en',must_change:false},{id:5,branch_id:1,full_name:'Jean-Luc Kabongo',phone:'+243812345678',email:'jeanluc.kabongo@khi.local',country_code:'CD',preferred_language:'fr',must_change:false},{id:6,branch_id:1,full_name:'Beatriz Sitoe',phone:'+258842345678',email:'beatriz.sitoe@khi.local',country_code:'MZ',preferred_language:'pt',must_change:false},{id:7,branch_id:1,full_name:'Sarah Banda',phone:'+260979111222',email:'sarah.banda@khi.local',country_code:'ZM',preferred_language:'en',must_change:false}],
+ people:[{id:1,branch_id:1,full_name:'Grace Phiri',address:'Plot 12, Kabulonga',phone:'+260971234567',email:'grace.phiri@khi.local',kind:'member',member_id:1,country_code:'ZM',preferred_language:'en',notes:''},{id:2,branch_id:1,full_name:'Peter Mwansa',address:'House 4, Roma',phone:'+260961234567',email:'peter.mwansa@khi.local',kind:'member',member_id:2,country_code:'ZM',preferred_language:'en',notes:''},{id:3,branch_id:2,full_name:'Mary Tembo',address:'Nipa, Lusaka',phone:'+260951234567',email:'mary.tembo@khi.local',kind:'member',member_id:3,country_code:'ZM',preferred_language:'en',notes:''},{id:4,branch_id:1,full_name:'John Banda',address:'Chilenje, Lusaka',phone:null,email:'john.banda@khi.local',kind:'visitor',member_id:null,country_code:'ZM',preferred_language:'en',notes:''},{id:5,branch_id:1,full_name:'Ruth Chanda',address:'Woodlands, Lusaka',phone:'+260977000111',email:'ruth.chanda@khi.local',kind:'visitor',member_id:null,country_code:'ZM',preferred_language:'en',notes:''},{id:6,branch_id:4,full_name:'Thabo Mokoena',address:'Sandton, Johannesburg',phone:'+27821000004',email:'thabo.mokoena@khi.local',kind:'member',member_id:4,country_code:'ZA',preferred_language:'en',notes:''},{id:7,branch_id:1,full_name:'Jean-Luc Kabongo',address:'Gombe, Kinshasa',phone:'+243812345678',email:'jeanluc.kabongo@khi.local',kind:'member',member_id:5,country_code:'CD',preferred_language:'fr',notes:''},{id:8,branch_id:1,full_name:'Beatriz Sitoe',address:'Polana, Maputo',phone:'+258842345678',email:'beatriz.sitoe@khi.local',kind:'member',member_id:6,country_code:'MZ',preferred_language:'pt',notes:''},{id:9,branch_id:2,full_name:'Samuel Phiri',address:'NIPA Campus, Lusaka',phone:'+260978222333',email:'samuel.phiri@khi.local',kind:'member',member_id:null,country_code:'ZM',preferred_language:'en',notes:''},{id:10,branch_id:2,full_name:'Victor Banda',address:'Olympia, Lusaka',phone:'+260978333444',email:'victor.banda@khi.local',kind:'member',member_id:null,country_code:'ZM',preferred_language:'en',notes:''},{id:11,branch_id:1,full_name:'Sarah Banda',address:'Kamwala, Lusaka',phone:'+260979111222',email:'sarah.banda@khi.local',kind:'member',member_id:7,country_code:'ZM',preferred_language:'en',notes:''}],
  programs:[{id:1,branch_id:null,title:'Church Building Project',description:'Help us complete the new auditorium roof.',start_date:plus(5),start_time:'10:00',deadline:plus(60),location:'KHI City Centre, Lusaka',banner:null,lat:-15.4167,lng:28.2833,active:true},{id:2,branch_id:1,title:'Youth Camp 2026',description:'Annual youth camp for ages 13-25.',start_date:plus(14),start_time:'08:00',deadline:plus(30),location:null,banner:null,lat:null,lng:null,active:true}],
  pledges:[{id:1,member_id:1,program_id:1,amount:500},{id:2,member_id:2,program_id:1,amount:1000},{id:3,member_id:3,program_id:1,amount:300}],
  payments:[],
@@ -106,17 +106,17 @@ dept_sms_settings:{enabled:true,dispatchTime:'09:00'},
  approvals:[],
  threshold:500,
  events:[{id:1,branch_id:null,title:'Sunday Revival Service',event_date:plus(4),event_time:'09:00',location:'KHI City Centre, Lusaka',description:'Come expecting a move of God.',banner:null,lat:-15.4167,lng:28.2833},{id:2,branch_id:1,title:'Prayer Night',event_date:D0(),event_time:'18:00',location:'Main hall',description:'All welcome.',banner:null,lat:null,lng:null},{id:3,branch_id:1,title:'Annual Prayer & Fasting Week',event_date:plus(1),event_time:'18:00',location:'KHI City Centre Auditorium',description:'Evening corporate prayer & fasting session.',banner:null,lat:-15.4167,lng:28.2833}],
- services:[{id:1,branch_id:1,service_date:D0(),service_time:'09:00',service_type:'Sunday Service',is_open:true},{id:2,branch_id:1,service_date:plus(3),service_time:'09:00',service_type:'Sunday Service',is_open:true}],
+ services:[{id:1,branch_id:1,service_date:D0(),service_time:'09:00',service_type:'Sunday Service',is_open:true},{id:2,branch_id:1,service_date:plus(3),service_time:'09:00',service_type:'Sunday Service',is_open:true},{id:3,branch_id:2,service_date:plus(3),service_time:'09:00',service_type:'Sunday Service',is_open:true}],
  attendance:[{service_id:1,person_id:2,via:'secretary'}],
  departments:[
-  {id:1,branch_id:1,name:'Protocol & Ushering',head_person_id:1,assistant_person_id:2,member_ids:[1,4],standard_duties:'Welcome guests, seat congregation, collect offerings, and assist Apostle Felix Mwamba.',sms_status:'active',created_by:'system'},
+  {id:1,branch_id:1,name:'Protocol & Ushering',head_person_id:5,assistant_person_id:2,member_ids:[2,4,5],standard_duties:'Welcome guests, seat congregation, collect offerings, and assist Apostle Felix Mwamba.',sms_status:'active',created_by:'system'},
   {id:2,branch_id:1,name:'Media & Sound',head_person_id:2,assistant_person_id:5,member_ids:[2,5],standard_duties:'Sound check, microphones, livestream setup, and recording.',sms_status:'active',created_by:'system'},
-  {id:3,branch_id:1,name:'Praise & Worship',head_person_id:7,assistant_person_id:8,member_ids:[1,7,8],standard_duties:'Vocal warm-up, instrument tuning, and leading praise & worship.',sms_status:'active',created_by:'system'},
-  {id:4,branch_id:1,name:'Intercessory & Prayer',head_person_id:1,assistant_person_id:2,member_ids:[1,2],standard_duties:'Pre-service prayer altar coverage and spiritual intercession.',sms_status:'active',created_by:'system'},
-  {id:5,branch_id:1,name:'Finance & Treasury',head_person_id:2,assistant_person_id:1,member_ids:[2],standard_duties:'Count offerings, verify mobile money sheets, and prepare treasury envelopes.',sms_status:'active',created_by:'system'},
+  {id:3,branch_id:1,name:'Praise & Worship',head_person_id:7,assistant_person_id:8,member_ids:[7,8],standard_duties:'Vocal warm-up, instrument tuning, and leading praise & worship.',sms_status:'active',created_by:'system'},
+  {id:4,branch_id:1,name:'Intercessory & Prayer',head_person_id:5,assistant_person_id:7,member_ids:[5,7],standard_duties:'Pre-service prayer altar coverage and spiritual intercession.',sms_status:'active',created_by:'system'},
+  {id:5,branch_id:1,name:'Finance & Treasury',head_person_id:2,assistant_person_id:8,member_ids:[2,8],standard_duties:'Count offerings, verify mobile money sheets, and prepare treasury envelopes.',sms_status:'active',created_by:'system'},
   {id:6,branch_id:1,name:'Hospitality & Welfare',head_person_id:5,assistant_person_id:4,member_ids:[5,4],standard_duties:'Prepare communion elements, guest refreshments, and welfare follow-up.',sms_status:'active',created_by:'system'},
-  {id:7,branch_id:1,name:'Child Ministries',head_person_id:1,assistant_person_id:2,member_ids:[1,2,3,5],standard_duties:"Sunday School teaching, children's check-in & safety, age-group classes (Toddlers, Juniors, Pre-Teens), and child welfare during services and events.",sms_status:'active',created_by:'system'},
-  {id:8,branch_id:2,name:'Protocol & Ushering',head_person_id:9,assistant_person_id:10,member_ids:[3,9,10],standard_duties:'Welcome NIPA students & visitors, seat congregation, collect offerings, and coordinate fellowship order.',sms_status:'active',created_by:'system'},
+  {id:7,branch_id:1,name:'Child Ministries',head_person_id:1,assistant_person_id:2,member_ids:[1,2,3,5,11],standard_duties:"Sunday School teaching, children's check-in & safety, age-group classes (Toddlers, Juniors, Pre-Teens), and child welfare during services and events.",sms_status:'active',created_by:'system'},
+  {id:8,branch_id:2,name:'Protocol & Ushering',head_person_id:9,assistant_person_id:10,member_ids:[9,10],standard_duties:'Welcome NIPA students & visitors, seat congregation, collect offerings, and coordinate fellowship order.',sms_status:'active',created_by:'system'},
   {id:9,branch_id:2,name:'Child Ministries',head_person_id:9,assistant_person_id:10,member_ids:[3,9,10],standard_duties:"Fellowship Sunday School teaching, children's check-in & safety, and age-group care during services.",sms_status:'active',created_by:'system'}
  ],
  duty_assignments:[
@@ -129,21 +129,21 @@ dept_sms_settings:{enabled:true,dispatchTime:'09:00'},
   {id:7,department_id:7,target_type:'event',target_id:1,custom_duties:'Sunday School age-group classes, parent security check-in tags, and child safety.',sms_enabled:true,last_two_day_sent_at:null,two_day_count:0,urgent_30m_sent:false,urgent_30m_sent_at:null,created_by:'superadmin:super'}
  ],
  rosters:[
-  {id:1,department_id:7,branch_id:1,duty_date:plus(4),day_label:'Sunday Revival Service',target_type:'event',target_id:1,start_time:'08:30',lead_person_id:1,notes:'Full age-group classes & parent check-in tags.',tasks:[
+  {id:1,department_id:7,branch_id:1,duty_date:plus(4),day_label:'Sunday Revival Service',target_type:'event',target_id:1,start_time:'08:30',lead_person_id:1,assigned_by:'Grace Phiri (Department Head)',notes:'Full age-group classes & parent check-in tags.',tasks:[
    {id:1,person_id:1,task_title:'Check-in Desk & Parent Security Tags',reporting_time:'08:00'},
    {id:2,person_id:3,task_title:'Juniors Class (Ages 6–9) Bible Lesson',reporting_time:'08:30'},
    {id:3,person_id:5,task_title:'Toddlers Care & Snacks',reporting_time:'08:15'}
   ]},
-  {id:2,department_id:7,branch_id:1,duty_date:plus(1),day_label:'Annual Prayer & Fasting Week',target_type:'event',target_id:3,start_time:'17:30',lead_person_id:3,notes:'Evening children prayer watch.',tasks:[
-   {id:4,person_id:3,task_title:"Children's Prayer Supervision",reporting_time:'17:15'},
-   {id:5,person_id:1,task_title:'Check-in & Safe Sign-out',reporting_time:'17:15'}
+  {id:2,department_id:7,branch_id:1,duty_date:plus(1),day_label:'Annual Prayer & Fasting Week',target_type:'event',target_id:3,start_time:'17:30',lead_person_id:5,assigned_by:'Grace Phiri (Department Head)',notes:'Evening children prayer watch.',tasks:[
+   {id:4,person_id:5,task_title:"Children's Prayer Supervision",reporting_time:'17:15'},
+   {id:5,person_id:11,task_title:'Check-in & Safe Sign-out',reporting_time:'17:15'}
   ]},
-  {id:3,department_id:1,branch_id:1,duty_date:plus(4),day_label:'Sunday Revival Service',target_type:'event',target_id:1,start_time:'09:00',lead_person_id:1,notes:'VIP & main sanctuary protocol.',tasks:[
-   {id:6,person_id:1,task_title:'VIP Entrance & Apostle Escort',reporting_time:'08:00'},
+  {id:3,department_id:1,branch_id:1,duty_date:plus(4),day_label:'Sunday Revival Service',target_type:'event',target_id:1,start_time:'09:00',lead_person_id:5,notes:'VIP & main sanctuary protocol.',tasks:[
+   {id:6,person_id:5,task_title:'VIP Entrance & Apostle Escort',reporting_time:'08:00'},
    {id:7,person_id:4,task_title:'Main Sanctuary Ushering & Offering Baskets',reporting_time:'08:15'}
   ]},
-  {id:4,department_id:1,branch_id:1,duty_date:plus(1),day_label:'Annual Prayer & Fasting Week',target_type:'event',target_id:3,start_time:'18:00',lead_person_id:1,notes:'Evening prayer hall doors.',tasks:[
-   {id:8,person_id:1,task_title:'Sanctuary Doors & Altar Protocol',reporting_time:'17:15'},
+  {id:4,department_id:1,branch_id:1,duty_date:plus(1),day_label:'Annual Prayer & Fasting Week',target_type:'event',target_id:3,start_time:'18:00',lead_person_id:5,notes:'Evening prayer hall doors.',tasks:[
+   {id:8,person_id:5,task_title:'Sanctuary Doors & Altar Protocol',reporting_time:'17:15'},
    {id:9,person_id:4,task_title:'Evening Prayer Seating & Greeting',reporting_time:'17:15'}
   ]},
   {id:5,department_id:2,branch_id:1,duty_date:plus(4),day_label:'Sunday Revival Service',target_type:'event',target_id:1,start_time:'09:00',lead_person_id:2,notes:'Sunday broadcast & audio.',tasks:[
@@ -154,22 +154,21 @@ dept_sms_settings:{enabled:true,dispatchTime:'09:00'},
    {id:12,person_id:2,task_title:'Altar Microphones & Recording',reporting_time:'17:15'},
    {id:13,person_id:5,task_title:'Livestream Feed & Lyrics',reporting_time:'17:15'}
   ]},
-  {id:7,department_id:3,branch_id:1,duty_date:plus(4),day_label:'Sunday Revival Service',target_type:'event',target_id:1,start_time:'09:00',lead_person_id:7,assigned_by:'Grace Phiri (Department Head)',notes:'Revival praise & altar worship.',tasks:[
+  {id:7,department_id:3,branch_id:1,duty_date:plus(4),day_label:'Sunday Revival Service',target_type:'event',target_id:1,start_time:'09:00',lead_person_id:7,assigned_by:'Jean-Luc Kabongo (Department Head)',notes:'Revival praise & altar worship.',tasks:[
    {id:14,person_id:7,task_title:'Lead Praise & Worship Vocals',reporting_time:'07:45'},
-   {id:15,person_id:8,task_title:'Keyboard & Choir Harmony',reporting_time:'08:00'},
-   {id:35,person_id:1,task_title:'Altar Response Backing Vocals',reporting_time:'08:15'}
+   {id:15,person_id:8,task_title:'Keyboard & Choir Harmony',reporting_time:'08:00'}
   ]},
   {id:8,department_id:3,branch_id:1,duty_date:plus(1),day_label:'Annual Prayer & Fasting Week',target_type:'event',target_id:3,start_time:'18:00',lead_person_id:8,assigned_by:'Jean-Luc Kabongo (Department Head)',notes:'Soaking worship session.',tasks:[
    {id:16,person_id:8,task_title:'Soaking Prayer & Worship Lead',reporting_time:'17:30'},
    {id:17,person_id:7,task_title:'Acoustic & Harmony Lead',reporting_time:'17:30'}
   ]},
-  {id:9,department_id:4,branch_id:1,duty_date:D0(),day_label:'Prayer Night',target_type:'event',target_id:2,start_time:'18:00',lead_person_id:1,notes:'Altar intercession before Prayer Night.',tasks:[
-   {id:18,person_id:1,task_title:'Pre-Service Altar Watch',reporting_time:'17:15'},
-   {id:19,person_id:2,task_title:'Pastoral & Branch Intercession',reporting_time:'17:30'}
+  {id:9,department_id:4,branch_id:1,duty_date:D0(),day_label:'Prayer Night',target_type:'event',target_id:2,start_time:'18:00',lead_person_id:5,notes:'Altar intercession before Prayer Night.',tasks:[
+   {id:18,person_id:5,task_title:'Pre-Service Altar Watch',reporting_time:'17:15'},
+   {id:19,person_id:7,task_title:'Pastoral & Branch Intercession',reporting_time:'17:30'}
   ]},
-  {id:10,department_id:4,branch_id:1,duty_date:plus(4),day_label:'Sunday Revival Service',target_type:'event',target_id:1,start_time:'09:00',lead_person_id:2,notes:'Sunday morning prayer cover.',tasks:[
-   {id:20,person_id:2,task_title:'Morning Intercession Lead',reporting_time:'07:30'},
-   {id:21,person_id:1,task_title:'Altar Ministry Support',reporting_time:'08:15'}
+  {id:10,department_id:4,branch_id:1,duty_date:plus(4),day_label:'Sunday Revival Service',target_type:'event',target_id:1,start_time:'09:00',lead_person_id:7,notes:'Sunday morning prayer cover.',tasks:[
+   {id:20,person_id:7,task_title:'Morning Intercession Lead',reporting_time:'07:30'},
+   {id:21,person_id:5,task_title:'Altar Ministry Support',reporting_time:'08:15'}
   ]},
   {id:11,department_id:5,branch_id:1,duty_date:plus(4),day_label:'Sunday Revival Service',target_type:'event',target_id:1,start_time:'09:00',lead_person_id:2,notes:'Offering count & reconciliation.',tasks:[
    {id:22,person_id:2,task_title:'Main Offering Count & MoMo Reconciliation',reporting_time:'11:00'}
@@ -185,11 +184,11 @@ dept_sms_settings:{enabled:true,dispatchTime:'09:00'},
    {id:26,person_id:5,task_title:'Pastoral Water & Prayer Care Station',reporting_time:'17:30'}
   ]},
   {id:15,department_id:8,branch_id:2,duty_date:plus(4),day_label:'Sunday Revival Service',target_type:'event',target_id:1,start_time:'09:00',lead_person_id:9,assigned_by:'Samuel Phiri (Department Head)',notes:'NIPA fellowship protocol team.',tasks:[
-   {id:27,person_id:3,task_title:'NIPA Gate Welcome & Offering Count Assist',reporting_time:'08:30'},
+   {id:27,person_id:10,task_title:'NIPA Gate Welcome & Offering Count Assist',reporting_time:'08:30'},
    {id:31,person_id:9,task_title:'NIPA Sanctuary Order & Protocol Lead',reporting_time:'08:15'}
   ]},
   {id:16,department_id:8,branch_id:2,duty_date:plus(1),day_label:'Midweek NIPA Fellowship',target_type:'custom',target_id:null,start_time:'17:30',lead_person_id:10,assigned_by:'Victor Banda (Assistant Head)',notes:'Fellowship room setup.',tasks:[
-   {id:28,person_id:3,task_title:'Fellowship Seating & Hospitality',reporting_time:'17:00'},
+   {id:28,person_id:9,task_title:'Fellowship Seating & Hospitality',reporting_time:'17:00'},
    {id:32,person_id:10,task_title:'Ushering Briefing & Visitor Desk',reporting_time:'16:45'}
   ]},
   {id:17,department_id:9,branch_id:2,duty_date:plus(4),day_label:'Sunday Revival Service',target_type:'event',target_id:1,start_time:'09:00',lead_person_id:9,assigned_by:'Samuel Phiri (Department Head)',notes:'NIPA children corner.',tasks:[
@@ -752,11 +751,11 @@ function makeDeptHelpers({tag,audit,unitScope}){
   const recMap=new Map(hDept.recipients.map(r=>[r.person_id,r]));
   if(roster){
    if(roster.lead_person_id&&!recMap.has(roster.lead_person_id)){
-    const lr=personRec(roster.lead_person_id,cc,dept.head_person_id);if(lr)recMap.set(lr.person_id,lr);
+    const lr=personRec(roster.lead_person_id,cc,dept.head_person_id,dept.assistant_person_id);if(lr)recMap.set(lr.person_id,lr);
    }
    for(const t of roster.tasks||[]){
     if(t.person_id&&!recMap.has(t.person_id)){
-     const tr=personRec(t.person_id,cc,dept.head_person_id);if(tr)recMap.set(tr.person_id,tr);
+     const tr=personRec(t.person_id,cc,dept.head_person_id,dept.assistant_person_id);if(tr)recMap.set(tr.person_id,tr);
     }
    }
   }
@@ -765,6 +764,10 @@ function makeDeptHelpers({tag,audit,unitScope}){
    ...a,
    department_name:dept.name,
    department_status:dept.sms_status,
+   head_person_id:dept.head_person_id||null,
+   head_name:hDept.head_name||'Unassigned',
+   assistant_person_id:dept.assistant_person_id||null,
+   assistant_name:hDept.assistant_name||'Unassigned',
    branch_id:branchId,
    branch_label:branchId?bn(branchId):'Church-Wide',
    country_code:cc,
@@ -806,19 +809,31 @@ function makeDeptHelpers({tag,audit,unitScope}){
   const kind=opts.forceKind||ha.dueNowKind||ha.nextKind||'two_day';
   const smsMasterOn=featureEnabled('feature.sms',ha.branch_id??unitScope);
   const roster=ha.roster;
+  const hasExplicitLead=!!(roster&&roster.lead_person_id);
+  const isDefaultFallback=!hasExplicitLead&&!!(ha.head_person_id||ha.assistant_person_id);
+  const defaultLeadNames=[
+   ha.head_person_id&&ha.head_name&&ha.head_name!=='Unassigned'?`${ha.head_name} (Head)`:'',
+   ha.assistant_person_id&&ha.assistant_name&&ha.assistant_name!=='Unassigned'?`${ha.assistant_name} (Assistant)`:''
+  ].filter(Boolean).join(' & ');
+  const effectiveLeadName=hasExplicitLead?(roster.lead_name||''):defaultLeadNames;
   const teamSummary=roster?.tasks?.length?roster.tasks.map(t=>`${t.full_name} (${t.task_title})`).join('; '):'';
   const deliveries=[];
   let smsSent=0,emailFallback=0;
   for(const rec of ha.recipients){
-   const isLead=!!(roster&&roster.lead_person_id&&rec.person_id===roster.lead_person_id);
+   const isExplicitLead=!!(hasExplicitLead&&rec.person_id===roster.lead_person_id);
+   const isDefaultHead=!!(!hasExplicitLead&&ha.head_person_id&&rec.person_id===ha.head_person_id);
+   const isDefaultAsst=!!(!hasExplicitLead&&ha.assistant_person_id&&rec.person_id===ha.assistant_person_id);
+   const isLead=isExplicitLead||isDefaultHead||isDefaultAsst;
+   const defaultLeadRole=isDefaultHead?'head':(isDefaultAsst?'assistant':'');
    const taskRow=roster?.tasks?.find(t=>t.person_id===rec.person_id)||null;
    const recLang=validLang(rec.preferred_language,ha.lang);
    const msg=formatDutySms({
     lang:recLang,kind,memberName:rec.full_name,departmentName:ha.department_name,eventTitle:ha.target_title,
     dateStr:ha.start_date,timeStr:roster?.start_time||ha.start_time,venue:ha.venue,customDuties:ha.custom_duties,
-    isLead,leadName:roster?.lead_name||'',teamSummary:isLead?teamSummary:'',taskTitle:taskRow?.task_title||'',reportingTime:taskRow?.reporting_time||''
+    isLead,isDefaultFallback,defaultLeadRole,
+    leadName:effectiveLeadName,teamSummary:isLead?teamSummary:'',taskTitle:taskRow?.task_title||'',reportingTime:taskRow?.reporting_time||''
    });
-   const roleLabel=isLead?'Duty Lead in Charge':(taskRow?'Assigned Duty':'Department Member');
+   const roleLabel=isExplicitLead?'Duty Lead in Charge':isDefaultHead?'Default Lead (Department Head)':isDefaultAsst?'Default Lead (Assistant Head)':(taskRow?'Assigned Duty':'Department Member');
    const taskLabel=taskRow?.task_title||(isLead?'Lead oversight':ha.custom_duties);
    if(rec.phone&&smsMasterOn){
     const sr=mockSendSms({to:rec.phone,message:msg,kind:'duty_'+kind,branch_id:ha.branch_id,by:tag});
@@ -831,7 +846,7 @@ function makeDeptHelpers({tag,audit,unitScope}){
    }
    if(rec.member_id)notify(rec.member_id,msg);
   }
-  const sampleMsg=deliveries.find(d=>d.lang===ha.lang)?.message||formatDutySms({lang:ha.lang,kind,memberName:deliveries[0]?.name||'Team',departmentName:ha.department_name,eventTitle:ha.target_title,dateStr:ha.start_date,timeStr:roster?.start_time||ha.start_time,venue:ha.venue,customDuties:ha.custom_duties,leadName:roster?.lead_name||'',teamSummary});
+  const sampleMsg=deliveries.find(d=>d.lang===ha.lang)?.message||formatDutySms({lang:ha.lang,kind,memberName:deliveries[0]?.name||'Team',departmentName:ha.department_name,eventTitle:ha.target_title,dateStr:ha.start_date,timeStr:roster?.start_time||ha.start_time,venue:ha.venue,customDuties:ha.custom_duties,isDefaultFallback,leadName:effectiveLeadName,teamSummary});
   if(kind==='urgent_30m'){a.urgent_30m_sent=true;a.urgent_30m_sent_at=new Date().toISOString()}
   else{a.last_two_day_sent_at=new Date().toISOString();a.two_day_count=(a.two_day_count||0)+1}
   const disp={id:nid(),assignment_id:a.id,department_id:a.department_id,department_name:ha.department_name,target_title:ha.target_title,branch_id:ha.branch_id,cadence_kind:kind,lang:ha.lang,message:sampleMsg,recipients_count:ha.recipients.length,sms_sent:smsSent,email_fallback:emailFallback,simulated:!!opts.simulated,dispatched_by:tag,created_at:new Date().toISOString()};
@@ -868,13 +883,13 @@ async function route(p,q,b,post){
    const m=db.members.find(x=>x.id===1)||db.members.find(x=>{const pe=db.people.find(y=>y.member_id===x.id);return pe&&db.departments.some(d=>d.head_person_id===pe.id||d.assistant_person_id===pe.id)})||db.members[0];
    if(!m)throw E('Department Head member account not found.',404);
    S.m=m.id;
-   return{ok:true,role:'dept_head',redirect:'/member/home?p=departments',label:`${m.full_name} (Department Head)`};
+   return{ok:true,role:'dept_head',redirect:'/member/home?p=departments',label:`${m.full_name} (Child Ministries Head)`};
   }
   if(roleKey==='dept_member'){
    const m=db.members.find(x=>x.id===3)||db.members.find(x=>{const pe=db.people.find(y=>y.member_id===x.id);return pe&&!db.departments.some(d=>d.head_person_id===pe.id||d.assistant_person_id===pe.id)})||db.members[0];
    if(!m)throw E('Department Member account not found.',404);
    S.m=m.id;
-   return{ok:true,role:'dept_member',redirect:'/member/home?p=departments',label:`${m.full_name} (Department Member)`};
+   return{ok:true,role:'dept_member',redirect:'/member/home?p=departments',label:`${m.full_name} (Child Ministries Member)`};
   }
   throw E('Choose a valid preview role.');
  }
@@ -936,11 +951,16 @@ async function route(p,q,b,post){
   const progs=()=>db.programs.filter(g=>g.active&&(g.branch_id===null||g.branch_id===B)&&(!g.deadline||g.deadline>=D)),unread=()=>feats['member.menu.alerts']?db.notifications.filter(n=>n.member_id===me.id&&!n.is_read).length:0;
   const activeEngagements=()=>feats['feature.engagement_banns']===false?[]:db.engagements.filter(e=>e.status==='active'&&(e.branch_id===null||inSc(kids(e.branch_id),B))).sort((a,c)=>String(c.announcement_date||'').localeCompare(String(a.announcement_date||''))||c.id-a.id).map(e=>({id:e.id,branch_id:e.branch_id,branch_label:e.branch_id?bn(e.branch_id):'Church-Wide',groom_name:e.groom_name,bride_name:e.bride_name,announcement_date:e.announcement_date,banns_days:e.banns_days,notice_text:e.notice_text}));
   const memberDepts=()=>{
-   const deptMatch=d=>(d.branch_id===B||d.branch_id===null)&&(
-    (pe&&(d.head_person_id===pe.id||d.assistant_person_id===pe.id||(d.member_ids||[]).includes(pe.id)))||
-    (pe&&(db.rosters||[]).some(r=>r.department_id===d.id&&(r.lead_person_id===pe.id||(r.tasks||[]).some(t=>t.person_id===pe.id))))||
-    (me.department&&String(d.name||'').toLowerCase().includes(String(me.department).trim().toLowerCase()))
-   );
+   const deptMatch=d=>{
+    if(d.branch_id!==null&&d.branch_id!==B)return false;
+    if(pe&&(d.head_person_id===pe.id||d.assistant_person_id===pe.id||(d.member_ids||[]).includes(pe.id)))return true;
+    if(pe&&(db.rosters||[]).some(r=>r.department_id===d.id&&(r.lead_person_id===pe.id||(r.tasks||[]).some(t=>t.person_id===pe.id))))return true;
+    if(me.department){
+     const reg=String(me.department).trim().toLowerCase(),dn=String(d.name||'').trim().toLowerCase();
+     return dn===reg||dn.includes(reg);
+    }
+    return false;
+   };
    return db.departments.filter(deptMatch);
   };
   if(p==='/api/member/count')return{unread:unread()};
@@ -958,25 +978,76 @@ async function route(p,q,b,post){
   if(p==='/api/member/departments'){
    const{hydrateDept,hydrateAssignment}=makeDeptHelpers({tag:'member:'+me.id,audit:(a,d)=>log('member:'+me.id,a,d),unitScope:B});
    const myRawDepts=memberDepts();
+   const branchEvents=db.events.filter(e=>(e.branch_id===B||e.branch_id===null)&&String(e.event_date||'')>=D);
+   const branchPrograms=db.programs.filter(g=>g.active!==false&&(g.branch_id===B||g.branch_id===null)&&(!g.deadline||String(g.deadline)>=D));
+   const branchServices=db.services.filter(s=>s.branch_id===B&&String(s.service_date||'')>=D);
    const depts=myRawDepts.map(d=>{
     const hd=hydrateDept(d);
     const isHead=!!(pe&&d.head_person_id===pe.id);
     const isAsst=!!(pe&&d.assistant_person_id===pe.id);
-    return{...hd,my_role:isHead?'head':(isAsst?'assistant':'member'),is_head:isHead,is_assistant:isAsst,can_manage_roster:isHead||isAsst};
+    const canManage=isHead||isAsst;
+    const defaultHead=hd.head_name&&hd.head_name!=='Unassigned'?`${hd.head_name} (Head)`:'';
+    const defaultAsst=hd.assistant_name&&hd.assistant_name!=='Unassigned'?`${hd.assistant_name} (Assistant)`:'';
+    const defaultLeadSummary=[defaultHead,defaultAsst].filter(Boolean).join(' & ')||'Department Leadership';
+    const schedMap=new Map();
+    for(const r of (hd.rosters||[])){
+     const hasExp=!!r.lead_person_id;
+     const key=(r.target_type&&r.target_type!=='custom'&&r.target_id)?`${r.target_type}:${r.target_id}`:`roster:${r.id}`;
+     schedMap.set(key,{
+      id:key,roster_id:r.id,target_type:r.target_type||'custom',target_id:r.target_id||null,
+      title:r.day_label||'Scheduled Duty',duty_date:r.duty_date,duty_date_fmt:r.duty_date_fmt||formatDateDDMMYYYY(r.duty_date),
+      day_short:r.day_short||formatShortDayDate(r.duty_date),start_time:r.start_time||'09:00',
+      has_explicit_lead:hasExp,effective_lead_mode:hasExp?'assigned':'default_leaders',
+      assigned_lead_person_id:hasExp?r.lead_person_id:null,assigned_lead_name:hasExp?r.lead_name:null,
+      assigned_by:hasExp?(r.assigned_by||'Church Administration'):null,
+      default_lead_summary:defaultLeadSummary,default_head_name:hd.head_name||'Unassigned',default_assistant_name:hd.assistant_name||'Unassigned',
+      tasks:(r.tasks||[]).map(tk=>({id:tk.id,person_id:tk.person_id||null,full_name:tk.full_name,task_title:tk.task_title,reporting_time:tk.reporting_time||''}))
+     });
+    }
+    const pushFallbackTarget=(tp,tid,title,date,time,venue)=>{
+     if(!date||String(date)<D)return;
+     const key=`${tp}:${tid}`;
+     if(schedMap.has(key))return;
+     schedMap.set(key,{
+      id:key,roster_id:null,target_type:tp,target_id:tid,title,duty_date:date,
+      duty_date_fmt:formatDateDDMMYYYY(date),day_short:formatShortDayDate(date),start_time:time||'09:00',venue:venue||'',
+      has_explicit_lead:false,effective_lead_mode:'default_leaders',
+      assigned_lead_person_id:null,assigned_lead_name:null,assigned_by:null,
+      default_lead_summary:defaultLeadSummary,default_head_name:hd.head_name||'Unassigned',default_assistant_name:hd.assistant_name||'Unassigned',
+      tasks:[]
+     });
+    };
+    for(const ev of branchEvents)pushFallbackTarget('event',ev.id,ev.title,ev.event_date,ev.event_time,ev.location);
+    for(const pr of branchPrograms)pushFallbackTarget('program',pr.id,pr.title,pr.start_date||pr.deadline||D,pr.start_time,pr.location);
+    for(const sv of branchServices)pushFallbackTarget('service',sv.id,`${sv.service_type} (${bn(B)})`,sv.service_date,sv.service_time,bn(B));
+    const duty_schedule=[...schedMap.values()].sort((x,y)=>String(x.duty_date||'').localeCompare(String(y.duty_date||''))||String(x.start_time||'').localeCompare(String(y.start_time||'')));
+    const safeFellow=(hd.fellow_members||[]).map(fm=>({
+     person_id:fm.person_id,full_name:fm.full_name,is_head:!!fm.is_head,is_assistant:!!fm.is_assistant,
+     role:fm.is_head?'Department Head':(fm.is_assistant?'Assistant Head':'Department Member'),
+     country_code:fm.country_code,preferred_language:fm.preferred_language,branch_label:fm.branch_label,
+     ...(canManage?{phone:fm.phone,email:fm.email}:{})
+    }));
+    const safeRosters=(hd.rosters||[]).map(r=>({
+     ...r,
+     lead_phone:canManage?r.lead_phone:null,lead_raw_phone:null,lead_email:null,
+     tasks:(r.tasks||[]).map(tk=>({id:tk.id,person_id:tk.person_id||null,full_name:tk.full_name,task_title:tk.task_title,reporting_time:tk.reporting_time||''}))
+    }));
+    return{...hd,fellow_members:safeFellow,recipients:canManage?hd.recipients:safeFellow,rosters:safeRosters,duty_schedule,my_role:isHead?'head':(isAsst?'assistant':'member'),is_head:isHead,is_assistant:isAsst,can_manage_roster:canManage};
    });
    const deptIds=new Set(depts.map(d=>d.id));
+   const canManageAny=depts.some(d=>d.can_manage_roster);
    const allowedPersonIds=new Set();
-   for(const d of depts){for(const rec of d.recipients||[]){if(rec.person_id)allowedPersonIds.add(rec.person_id)}}
-   const scopedPeople=db.people.filter(x=>x.branch_id===B||allowedPersonIds.has(x.id)).map(x=>({id:x.id,full_name:x.full_name,branch_id:x.branch_id,bn:bn(x.branch_id),phone:x.phone||'',email:x.email||'',country_code:validCountry(x.country_code,branchCountry(x.branch_id)),preferred_language:personLang(x)}));
-   const targets=[
+   for(const d of depts){for(const rec of d.fellow_members||[]){if(rec.person_id)allowedPersonIds.add(rec.person_id)}}
+   const scopedPeople=canManageAny?db.people.filter(x=>x.branch_id===B||allowedPersonIds.has(x.id)).map(x=>({id:x.id,full_name:x.full_name,branch_id:x.branch_id,bn:bn(x.branch_id),phone:x.phone||'',country_code:validCountry(x.country_code,branchCountry(x.branch_id)),preferred_language:personLang(x)})):[];
+   const targets=canManageAny?[
     ...db.events.filter(e=>e.branch_id===B||e.branch_id===null).map(e=>({target_type:'event',target_id:e.id,title:e.title,start_date:e.event_date,start_time:e.event_time||'09:00',branch_id:e.branch_id})),
     ...db.programs.filter(g=>g.branch_id===B||g.branch_id===null).map(g=>({target_type:'program',target_id:g.id,title:g.title,start_date:g.start_date||g.deadline||D,start_time:g.start_time||'09:00',branch_id:g.branch_id})),
     ...db.services.filter(s=>s.branch_id===B).map(s=>({target_type:'service',target_id:s.id,title:`${s.service_type} (${bn(B)})`,start_date:s.service_date,start_time:s.service_time||'09:00',branch_id:s.branch_id}))
-   ];
-   const schedules=db.duty_assignments.filter(a=>deptIds.has(a.department_id)).map(a=>hydrateAssignment(a)).filter(Boolean);
+   ]:[];
+   const schedules=db.duty_assignments.filter(a=>deptIds.has(a.department_id)).map(a=>hydrateAssignment(a)).filter(Boolean).map(s=>canManageAny?s:{...s,recipients:undefined});
    const dispatches=db.dept_dispatches.filter(x=>x.department_id&&deptIds.has(x.department_id)).slice(0,30);
    return{
-    me:{id:me.id,person_id:pe?.id||null,name:me.full_name,branch_id:B,branch:bn(B),country_code:cc,preferred_language:lang,can_manage_any:depts.some(d=>d.can_manage_roster)},
+    me:{id:me.id,person_id:pe?.id||null,name:me.full_name,branch_id:B,branch:bn(B),country_code:cc,preferred_language:lang,can_manage_any:canManageAny},
     today:D,
     departments:depts,
     targets,

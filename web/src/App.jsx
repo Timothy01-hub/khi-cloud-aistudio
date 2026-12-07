@@ -181,7 +181,7 @@ export function HomeView({d,tab,msg,alerts,giving,stmtYear,onYearChange,openRece
   show('member.menu.events')&&{key:'events',label:t('m_events','Events'),active:tab==='events',onClick:()=>go('events')},
   show('member.menu.pledges')&&{key:'pledges',label:t('m_pledges','Pledges'),active:tab==='pledges',onClick:()=>go('pledges')},
   show('feature.receipts')&&{key:'giving',label:t('m_giving','Giving'),active:tab==='giving',onClick:()=>go('giving')},
-  (d.me?.dept_count>0||tab==='departments')&&{key:'departments',label:t('m_departments','My Departments'),active:tab==='departments',onClick:()=>go('departments')},
+   (show('feature.departments')||d.me?.dept_count>0||tab==='departments')&&{key:'departments',label:t('m_departments','My Departments'),active:tab==='departments',onClick:()=>go('departments')},
   show('member.menu.alerts')&&{key:'alerts',label:<>{t('m_alerts','Alerts')} <span className="badge" id="bc">{d.unread}</span></>,active:tab==='alerts',onClick:()=>go('alerts')},
   show('member.menu.account')&&{key:'account',label:t('m_account','Account'),active:tab==='account',onClick:()=>go('account')},
   show('member.menu.about')&&{key:'about',label:t('m_about','About us'),active:tab==='about',onClick:()=>go('about')}

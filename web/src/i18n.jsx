@@ -311,9 +311,15 @@ const BASE_EN={
  dept_head_powers_badge:'Department Roster Management Unlocked',
  trigger_dept_sms:'Trigger 2-Day / 30-Min SMS',
  preview_as_role:'Preview As Role…',
- no_dept_assigned:'You are not currently assigned to any department.',
+ no_dept_assigned:'You are not currently assigned to a ministry department. Contact your Branch Admin or Department Head to be added.',
  preview_member_view:'Preview Member View',
- back_to_admin_view:'Back to Admin View'
+ back_to_admin_view:'Back to Admin View',
+ event_duty_schedule:'Event & Service Duty Leadership Schedule',
+ assigned_event_lead:'Assigned Event Lead',
+ default_leader_fallback_lbl:'Event Lead (Default — Department Leadership)',
+ default_leader_badge:'Default: Led by Department Leaders',
+ dept_team_roster:'Department Team Roster',
+ assign_lead_tasks_btn:'Assign Lead & Tasks'
 };
 
 const DICT={
@@ -612,9 +618,15 @@ const DICT={
   dept_head_powers_badge:'Amaka ya Kutantikila Imilimo Yaisulwa',
   trigger_dept_sms:'Tuma SMS ya Nshiku 2 / Mamineti 30',
   preview_as_role:'Mona Nga Umuntu Umbi…',
-  no_dept_assigned:'Tamuli mu ciputulwa cili conse pali ino nshita.',
+  no_dept_assigned:'Tamuli mu ciputulwa ca mulimo wa mapepo pali ino nshita. Landeni na Branch Admin nangu Umukalamba wa Ciputulwa ukuti amubikemo.',
   preview_member_view:'Mona Ifyo Abasambi Bamona',
-  back_to_admin_view:'Bwelela ku Bakalamba'
+  back_to_admin_view:'Bwelela ku Bakalamba',
+  event_duty_schedule:'Ututeko twa Butungulushi bwa Milimo ya Fyakucita ne Mapepo',
+  assigned_event_lead:'Intungulushi Yasalwa pa Mulimo',
+  default_leader_fallback_lbl:'Intungulushi (Ciyobelo — Intungulushi sha Ciputulwa)',
+  default_leader_badge:'Ciyobelo: Ciletungululwa ne Ntungulushi sha Ciputulwa',
+  dept_team_roster:'Umutande wa Bena Ibumba lya Ciputulwa',
+  assign_lead_tasks_btn:'Sala Intungulushi ne Milimo'
  },
  ny:{
   app_title:'KINGDOM HERALDS INTERNATIONAL CHURCH',
@@ -910,9 +922,15 @@ const DICT={
   dept_head_powers_badge:'Kukonza Ndandanda ya Dipatimenti Kwatsegulidwa',
   trigger_dept_sms:'Tumizani SMS ya Masiku 2 / Mphindi 30',
   preview_as_role:'Onani Monga Wina…',
-  no_dept_assigned:'Simunalembedwe mu dipatimenti iliyonse pakali pano.',
+  no_dept_assigned:'Simunalembedwe mu dipatimenti ya utumiki pakali pano. Lankhulani ndi Admin wa Nthambi kapena Mtsogoleri wa Dipatimenti kuti akuyikeni.',
   preview_member_view:'Onani Zomwe Mamembala Amaona',
-  back_to_admin_view:'Bwererani kwa Oyang’anira'
+  back_to_admin_view:'Bwererani kwa Oyang’anira',
+  event_duty_schedule:'Ndandanda ya Utsogoleri wa Ntchito za Zochitika ndi Mapemphero',
+  assigned_event_lead:'Mtsogoleri Wosankhidwa wa Chochitika',
+  default_leader_fallback_lbl:'Mtsogoleri (Mwachizolowezi — Utsogoleri wa Dipatimenti)',
+  default_leader_badge:'Mwachizolowezi: Zikutsogoleredwa ndi Atsogoleri a Dipatimenti',
+  dept_team_roster:'Mndandanda wa Gulu la Dipatimenti',
+  assign_lead_tasks_btn:'Sankhani Mtsogoleri & Ntchito'
  },
  fr:{
   app_title:'KINGDOM HERALDS INTERNATIONAL CHURCH',
@@ -1208,9 +1226,15 @@ const DICT={
   dept_head_powers_badge:'Gestion du Planning Débloquée',
   trigger_dept_sms:'Envoyer SMS (2 Jours / 30 Min)',
   preview_as_role:'Aperçu en tant que…',
-  no_dept_assigned:'Vous n’êtes affecté à aucun département pour le moment.',
+  no_dept_assigned:'Vous n’êtes actuellement affecté à aucun département de ministère. Contactez votre Admin de Branche ou Responsable de Département pour être ajouté.',
   preview_member_view:'Aperçu Vue Membre',
-  back_to_admin_view:'Retour à la Vue Admin'
+  back_to_admin_view:'Retour à la Vue Admin',
+  event_duty_schedule:'Calendrier de Direction des Événements et Cultes',
+  assigned_event_lead:'Responsable d’Événement Assigné',
+  default_leader_fallback_lbl:'Responsable (Par Défaut — Direction du Département)',
+  default_leader_badge:'Par défaut : Dirigé par les Responsables du Département',
+  dept_team_roster:'Liste de l’Équipe du Département',
+  assign_lead_tasks_btn:'Assigner Responsable & Tâches'
  },
  pt:{
   app_title:'KINGDOM HERALDS INTERNATIONAL CHURCH',
@@ -1506,9 +1530,15 @@ const DICT={
   dept_head_powers_badge:'Gestão de Escala Desbloqueada',
   trigger_dept_sms:'Enviar SMS (2 Dias / 30 Min)',
   preview_as_role:'Pré-visualizar Perfil…',
-  no_dept_assigned:'Ainda não está associado a nenhum departamento.',
+  no_dept_assigned:'Ainda não está associado a nenhum departamento de ministério. Contacte o seu Admin da Filial ou Líder do Departamento para ser adicionado.',
   preview_member_view:'Pré-visualizar Vista de Membro',
-  back_to_admin_view:'Voltar à Vista Admin'
+  back_to_admin_view:'Voltar à Vista Admin',
+  event_duty_schedule:'Calendário de Liderança em Eventos e Cultos',
+  assigned_event_lead:'Líder de Evento Designado',
+  default_leader_fallback_lbl:'Líder (Padrão — Liderança do Departamento)',
+  default_leader_badge:'Padrão: Liderado pelos Líderes do Departamento',
+  dept_team_roster:'Lista da Equipa do Departamento',
+  assign_lead_tasks_btn:'Designar Líder e Tarefas'
  },
  sw:{
   app_title:'KINGDOM HERALDS INTERNATIONAL CHURCH',
@@ -1804,9 +1834,15 @@ const DICT={
   dept_head_powers_badge:'Usimamizi wa Ratiba Umefunguliwa',
   trigger_dept_sms:'Tuma SMS ya Siku 2 / Dakika 30',
   preview_as_role:'Tazama Kama…',
-  no_dept_assigned:'Hujapangiwa idara yoyote kwa sasa.',
+  no_dept_assigned:'Hujapangiwa idara yoyote ya huduma kwa sasa. Wasiliana na Msimamizi wa Tawi au Mkuu wa Idara ili uongezwe.',
   preview_member_view:'Hakiki Mwonekano wa Muumini',
-  back_to_admin_view:'Rudi kwa Msimamizi'
+  back_to_admin_view:'Rudi kwa Msimamizi',
+  event_duty_schedule:'Ratiba ya Uongozi wa Zamu za Matukio na Ibada',
+  assigned_event_lead:'Kiongozi Aliyepangwa wa Tukio',
+  default_leader_fallback_lbl:'Kiongozi (Chaguo-msingi — Uongozi wa Idara)',
+  default_leader_badge:'Chaguo-msingi: Inaongozwa na Viongozi wa Idara',
+  dept_team_roster:'Orodha ya Timu ya Idara',
+  assign_lead_tasks_btn:'Panga Kiongozi & Majukumu'
  },
  es:{
   app_title:'KINGDOM HERALDS INTERNATIONAL CHURCH',
@@ -2102,9 +2138,15 @@ const DICT={
   dept_head_powers_badge:'Gestión de Turnos Desbloqueada',
   trigger_dept_sms:'Enviar SMS (2 Días / 30 Min)',
   preview_as_role:'Vista previa como…',
-  no_dept_assigned:'Actualmente no estás asignado a ningún departamento.',
+  no_dept_assigned:'Actualmente no estás asignado a ningún departamento de ministerio. Contacta con tu Admin de Sucursal o Líder de Departamento para que te añadan.',
   preview_member_view:'Vista Previa de Miembro',
-  back_to_admin_view:'Volver a Vista Admin'
+  back_to_admin_view:'Volver a Vista Admin',
+  event_duty_schedule:'Calendario de Liderazgo de Eventos y Cultos',
+  assigned_event_lead:'Líder de Evento Asignado',
+  default_leader_fallback_lbl:'Líder (Predeterminado — Liderazgo del Departamento)',
+  default_leader_badge:'Predeterminado: Dirigido por los Líderes del Departamento',
+  dept_team_roster:'Lista del Equipo del Departamento',
+  assign_lead_tasks_btn:'Asignar Líder y Tareas'
  },
  ar:{
   app_title:'كنيسة كينغدوم هيرالدز الدولية',
@@ -2400,9 +2442,15 @@ const DICT={
   dept_head_powers_badge:'صلاحية إدارة جدول القسم مفعلة',
   trigger_dept_sms:'إرسال تذكير SMS (يومان / 30 دقيقة)',
   preview_as_role:'معاينة بدور…',
-  no_dept_assigned:'أنت غير مسجل في أي قسم حالياً.',
+  no_dept_assigned:'أنت غير مسجل حالياً في أي قسم خدمة. تواصل مع مشرف الفرع أو رئيس القسم لإضافتك.',
   preview_member_view:'معاينة عرض العضو',
-  back_to_admin_view:'العودة إلى عرض المشرف'
+  back_to_admin_view:'العودة إلى عرض المشرف',
+  event_duty_schedule:'جدول قيادة الفعاليات والخدمات',
+  assigned_event_lead:'قائد الفعالية المُعيّن',
+  default_leader_fallback_lbl:'قائد الفعالية (افتراضي — قيادة القسم)',
+  default_leader_badge:'افتراضي: بقيادة قادة القسم',
+  dept_team_roster:'قائمة فريق القسم',
+  assign_lead_tasks_btn:'تعيين القائد والمهام'
  },
  zh:{
   app_title:'王国使者国际教会 (KINGDOM HERALDS)',
@@ -2698,9 +2746,15 @@ const DICT={
   dept_head_powers_badge:'已解锁部门排班管理权限',
   trigger_dept_sms:'触发 2天 / 30分钟 短信提醒',
   preview_as_role:'切换角色预览…',
-  no_dept_assigned:'您目前尚未加入任何教会部门。',
+  no_dept_assigned:'您目前尚未加入任何事工部门。请联系您的分会管理员或部门主管将您添加进去。',
   preview_member_view:'预览会友视图',
-  back_to_admin_view:'返回管理员视图'
+  back_to_admin_view:'返回管理员视图',
+  event_duty_schedule:'活动与聚会值班领导日程表',
+  assigned_event_lead:'已指派活动负责人',
+  default_leader_fallback_lbl:'活动负责人（默认 — 部门领导层）',
+  default_leader_badge:'默认：由部门领导负责',
+  dept_team_roster:'部门团队名单',
+  assign_lead_tasks_btn:'指派负责人与分工'
  },
  hi:{
   app_title:'किंगडम हेराल्ड्स इंटरनेशनल चर्च',
@@ -2996,9 +3050,15 @@ const DICT={
   dept_head_powers_badge:'विभाग रोस्टर प्रबंधन अनलॉक',
   trigger_dept_sms:'2-दिन / 30-मिनट SMS भेजें',
   preview_as_role:'भूमिका के रूप में देखें…',
-  no_dept_assigned:'आप वर्तमान में किसी भी विभाग से जुड़े नहीं हैं।',
+  no_dept_assigned:'आप वर्तमान में किसी भी सेवा विभाग में नियुक्त नहीं हैं। जोड़े जाने के लिए अपने शाखा एडमिन या विभाग प्रमुख से संपर्क करें।',
   preview_member_view:'सदस्य दृश्य पूर्वावलोकन',
-  back_to_admin_view:'एडमिन दृश्य पर लौटें'
+  back_to_admin_view:'एडमिन दृश्य पर लौटें',
+  event_duty_schedule:'कार्यक्रम और आराधना सेवा नेतृत्व अनुसूची',
+  assigned_event_lead:'नियुक्त कार्यक्रम प्रमुख',
+  default_leader_fallback_lbl:'कार्यक्रम प्रमुख (डिफ़ॉल्ट — विभाग नेतृत्व)',
+  default_leader_badge:'डिफ़ॉल्ट: विभाग प्रमुखों द्वारा संचालित',
+  dept_team_roster:'विभाग टीम रोस्टर',
+  assign_lead_tasks_btn:'प्रमुख और कार्य सौंपें'
  }
 };
 

@@ -615,8 +615,8 @@ function OnlineGivingModalInner({onClose,endpoint='/api/member/online-giving',un
 const DEMO_ROLES=[
  {role:'super',title:'Apostle Felix Mwamba (Super Admin)',sub:'Mother System · All Units'},
  {role:'admin',title:'Branch Admin (KHI City Centre)',sub:'Centre & Child Branches'},
- {role:'dept_head',title:'Department Head (Grace Phiri)',sub:'Member App · Manage Dept Roster'},
- {role:'dept_member',title:'Department Member (Mary Tembo)',sub:'Member App · View Dept & Tasks'}
+ {role:'dept_head',title:'Grace Phiri (Child Ministries Head)',sub:'KHI City Centre · Manage Child Ministries'},
+ {role:'dept_member',title:'Mary Tembo (Child Ministries Member)',sub:'NIPA Fellowship · Child Ministries Only'}
 ];
 
 export function RoleSwitcher({demo}){
@@ -734,6 +734,24 @@ export function MyDepartmentsView({previewData=null,onClosePreview=null}){
   });
  };
 
+ const openAssignForItem=(dept,item)=>{
+  const fallbackPid=item.assigned_lead_person_id?String(item.assigned_lead_person_id):(dept.head_person_id?String(dept.head_person_id):(people[0]?String(people[0].id):''));
+  setActiveDeptId(dept.id);
+  setCopyRosterId(null);
+  setForm({
+   id:item.roster_id||null,
+   department_id:dept.id,
+   duty_date:item.duty_date||todayStr,
+   start_time:item.start_time||'09:00',
+   day_label:item.title||'',
+   target_type:item.target_type||'custom',
+   target_id:item.target_id?String(item.target_id):'',
+   lead_person_id:fallbackPid,
+   notes:'',
+   tasks:(item.tasks&&item.tasks.length)?item.tasks.map(tk=>({id:tk.id,person_id:tk.person_id?String(tk.person_id):'',task_title:tk.task_title||'',reporting_time:tk.reporting_time||''})):[{person_id:fallbackPid,task_title:'',reporting_time:'08:00'}]
+  });
+ };
+
  const startEditForm=(dept,r)=>{
   setActiveDeptId(dept.id);
   setCopyRosterId(null);
@@ -815,8 +833,22 @@ export function MyDepartmentsView({previewData=null,onClosePreview=null}){
    const nr=dept.next_roster||rosters[0]||null;
    const fellow=dept.fellow_members||dept.recipients||[];
    const deptScheds=schedules.filter(s=>s.department_id===dept.id);
+   const defaultLeadSummary=[
+    dept.head_name&&dept.head_name!=='Unassigned'?`${dept.head_name} (Head)`:'',
+    dept.assistant_name&&dept.assistant_name!=='Unassigned'?`${dept.assistant_name} (Assistant)`:''
+   ].filter(Boolean).join(' & ')||'Department Leadership';
+   const schedList=Array.isArray(dept.duty_schedule)?dept.duty_schedule:rosters.map(r=>({
+    id:`roster:${r.id}`,roster_id:r.id,target_type:r.target_type||'custom',target_id:r.target_id||null,
+    title:r.day_label||'Scheduled Duty',duty_date:r.duty_date,duty_date_fmt:r.duty_date_fmt||formatDateDDMMYYYY(r.duty_date),
+    day_short:r.day_short||formatShortDayDate(r.duty_date),start_time:r.start_time||'09:00',
+    has_explicit_lead:!!r.lead_person_id,effective_lead_mode:r.lead_person_id?'assigned':'default_leaders',
+    assigned_lead_person_id:r.lead_person_id||null,assigned_lead_name:r.lead_name||null,assigned_by:r.assigned_by||null,
+    default_lead_summary:defaultLeadSummary,tasks:r.tasks||[]
+   }));
+   const nextItem=schedList.find(s=>String(s.duty_date||'')>=todayStr)||schedList[0]||null;
    const nrMyTasks=nr&&myPersonId?(nr.tasks||[]).filter(tk=>tk.person_id===myPersonId):[];
    const nrIsMyLead=!!(nr&&myPersonId&&nr.lead_person_id===myPersonId);
+   const nextIsDefaultFallback=!!(nextItem&&!nextItem.has_explicit_lead);
    const roleBadge=dept.is_head?t('dept_head_role','DEPARTMENT HEAD'):dept.is_assistant?t('dept_asst_role','ASSISTANT HEAD'):t('member','Member');
    return <div key={dept.id} className="card dept-member-card">
     <div style={{display:'flex',justifyContent:'space-between',alignItems:'flex-start',gap:'.6rem',flexWrap:'wrap',marginBottom:'.65rem'}}>
@@ -836,32 +868,20 @@ export function MyDepartmentsView({previewData=null,onClosePreview=null}){
     </div>
     {dept.standard_duties&&<p className="muted" style={{margin:'0 0 .7rem 0'}}>{dept.standard_duties}</p>}
 
+    {/* 1. Department Leadership Card */}
     <h4 style={{margin:'.4rem 0'}}>{t('dept_dir_title','Department Leadership Directory')}</h4>
     <div className="grid">
      {renderLeaderCard(`👑 ${t('dept_head_role','DEPARTMENT HEAD')}`,'head',dept.head_name,dept.head_phone,dept.head_email,dept.head_country_code,dept.head_preferred_language,dept.head_branch_label,`h-${dept.id}`)}
      {renderLeaderCard(`🛡️ ${t('dept_asst_role','ASSISTANT HEAD')}`,'assistant',dept.assistant_name,dept.assistant_phone,dept.assistant_email,dept.assistant_country_code,dept.assistant_preferred_language,dept.assistant_branch_label,`a-${dept.id}`)}
     </div>
 
-    <div style={{margin:'.75rem 0'}}>
-     <div style={{fontWeight:700,fontSize:'.9rem',marginBottom:'.35rem'}}>{t('dept_fellow_members','Fellow Department Members')} ({fellow.length})</div>
-     {!fellow.length?<p className="muted" style={{margin:0}}>No members listed yet.</p>:
-     <div style={{display:'flex',gap:'.4rem',flexWrap:'wrap'}}>
-      {fellow.map(fm=><div key={fm.person_id||fm.full_name} style={{padding:'.32rem .55rem',borderRadius:8,border:'1px solid var(--line)',background:'rgba(255,255,255,0.04)',fontSize:'.82rem',display:'inline-flex',alignItems:'center',gap:'.35rem',flexWrap:'wrap'}}>
-       <b>{fm.full_name}</b>
-       {fm.is_head&&<span className="tag head">{t('dept_head_badge','HEAD')}</span>}
-       {fm.is_assistant&&<span className="tag assistant">{t('dept_assistant_badge','ASSISTANT')}</span>}
-       {fm.phone&&<><DialBadge phone={fm.phone} countryCode={fm.country_code||'ZM'}/> <span className="mono">{formatPhoneDisplay(fm.phone,fm.country_code||'ZM')}</span></>}
-       <FlagLangBadge countryCode={fm.country_code||'ZM'} lang={fm.preferred_language||'en'}/>
-      </div>)}
-     </div>}
-    </div>
-
+    {/* 2. Event & Service Duty Leadership Schedule (With Automatic Default Leader Fallback) */}
     <div className="duty-highlight-card">
      <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',gap:'.4rem',flexWrap:'wrap',marginBottom:'.3rem'}}>
       <b>📅 {t('who_in_charge_today','Who Is In Charge Today / This Week')}</b>
-      {nr&&<span className="curr-tag">{nr.day_short||formatShortDayDate(nr.duty_date)} · {nr.start_time||'09:00'}</span>}
+      {(nr||nextItem)&&<span className="curr-tag">{(nr||nextItem).day_short||formatShortDayDate((nr||nextItem).duty_date)} · {(nr||nextItem).start_time||'09:00'}</span>}
      </div>
-     {!nr?<p className="muted" style={{margin:0}}>{t('roster_no_duties','No day-by-day roster scheduled yet.')}</p>:<>
+     {!(nr||nextItem)?<p className="muted" style={{margin:0}}>{t('roster_no_duties','No day-by-day roster scheduled yet.')}</p>:nr?<>
       <div style={{fontSize:'.92rem',marginBottom:'.25rem'}}>
        {nr.day_label&&<b>{nr.day_label} · </b>}
        <span className="tag digital">{t('roster_lead_badge','IN CHARGE')}</span>{' '}
@@ -875,47 +895,68 @@ export function MyDepartmentsView({previewData=null,onClosePreview=null}){
         :<span>{t('roster_in_charge','In Charge (Duty Lead)')}</span>}
       </div>}
       {nr.assigned_by&&<div className="muted" style={{fontSize:'.78rem'}}>{t('assigned_by_lbl','Assigned by')}: <b>{nr.assigned_by}</b></div>}
+     </>:<>
+      <div style={{fontSize:'.92rem',marginBottom:'.25rem',display:'flex',alignItems:'center',gap:'.4rem',flexWrap:'wrap'}}>
+       <b>{nextItem.title}</b>
+       {nextIsDefaultFallback&&<span className="tag fallback">{t('default_leader_badge','Default: Led by Department Leaders')}</span>}
+      </div>
+      <div style={{fontSize:'.88rem'}}>
+       <span className="muted">{t('default_leader_fallback_lbl','Event Lead (Default — Department Leadership)')}:</span> <b>{nextItem.default_lead_summary||defaultLeadSummary}</b>
+      </div>
      </>}
     </div>
 
-    <h4 style={{margin:'.75rem 0 .4rem 0'}}>{t('my_duty_schedule','Upcoming Duty Schedule')} ({rosters.length})</h4>
-    {!rosters.length?<p className="muted">{t('roster_no_duties','No day-by-day roster scheduled yet.')}</p>:
+    <h4 style={{margin:'.75rem 0 .4rem 0'}}>{t('event_duty_schedule','Event & Service Duty Leadership Schedule')} ({schedList.length})</h4>
+    {!schedList.length?<p className="muted">{t('roster_no_duties','No day-by-day roster scheduled yet.')}</p>:
     <div style={{display:'grid',gap:'.6rem'}}>
-     {rosters.map(r=>{
-      const rMyTasks=myPersonId?(r.tasks||[]).filter(tk=>tk.person_id===myPersonId):[];
-      const rIsMyLead=!!(myPersonId&&r.lead_person_id===myPersonId);
-      return <div key={r.id} style={{border:'1px solid var(--line)',borderRadius:10,padding:'.65rem',background:'rgba(11,8,53,0.55)'}}>
+     {schedList.map(item=>{
+      const r=item.roster_id?rosters.find(x=>x.id===item.roster_id):null;
+      const rMyTasks=myPersonId?(item.tasks||[]).filter(tk=>tk.person_id===myPersonId):[];
+      const rIsMyLead=!!(myPersonId&&((item.has_explicit_lead&&item.assigned_lead_person_id===myPersonId)||(!item.has_explicit_lead&&(dept.head_person_id===myPersonId||dept.assistant_person_id===myPersonId))));
+      return <div key={item.id} className={!item.has_explicit_lead?'duty-fallback-row':''} style={{border:'1px solid var(--line)',borderRadius:10,padding:'.65rem',background:'rgba(11,8,53,0.55)'}}>
        <div style={{display:'flex',justifyContent:'space-between',alignItems:'flex-start',gap:'.5rem',flexWrap:'wrap'}}>
         <div>
-         <b>{r.day_short||formatShortDayDate(r.duty_date)}</b> <span className="muted">({r.duty_date_fmt||formatDateDDMMYYYY(r.duty_date)}) · {r.start_time||'09:00'}</span>
-         {r.day_label&&<div style={{fontWeight:700,marginTop:'.12rem'}}>{r.day_label}</div>}
+         <b>{item.day_short||formatShortDayDate(item.duty_date)}</b> <span className="muted">({item.duty_date_fmt||formatDateDDMMYYYY(item.duty_date)}) · {item.start_time||'09:00'}</span>
+         {item.title&&<div style={{fontWeight:700,marginTop:'.12rem',display:'flex',alignItems:'center',gap:'.4rem',flexWrap:'wrap'}}>
+          <span>{item.title}</span>
+          {!item.has_explicit_lead&&<span className="tag fallback">{t('default_leader_badge','Default: Led by Department Leaders')}</span>}
+         </div>}
         </div>
         {canManage&&<div style={{display:'flex',gap:'.3rem',flexWrap:'wrap'}}>
-         <button type="button" className="ghost" style={smallBtn} onClick={()=>startEditForm(dept,r)}>{t('edit','Edit')}</button>
-         <button type="button" className="ghost" style={smallBtn} onClick={()=>{setCopyRosterId(r.id);setCopyData({target_date:r.duty_date,start_time:r.start_time||'09:00',day_label:r.day_label||''})}}>{t('roster_copy_btn','Copy Roster to Another Date')}</button>
-         <button type="button" className="danger" style={smallBtn} onClick={()=>window.confirm('Remove this duty roster day?')&&actRoster({a:'roster_delete',id:r.id})}>×</button>
+         {r?<>
+          <button type="button" className="ghost" style={smallBtn} onClick={()=>startEditForm(dept,r)}>{t('edit','Edit')}</button>
+          <button type="button" className="ghost" style={smallBtn} onClick={()=>{setCopyRosterId(r.id);setCopyData({target_date:r.duty_date,start_time:r.start_time||'09:00',day_label:r.day_label||''})}}>{t('roster_copy_btn','Copy Roster to Another Date')}</button>
+          <button type="button" className="danger" style={smallBtn} onClick={()=>window.confirm('Remove this duty roster day?')&&actRoster({a:'roster_delete',id:r.id})}>×</button>
+         </>:<button type="button" className="ghost" style={smallBtn} onClick={()=>openAssignForItem(dept,item)}>{t('assign_lead_tasks_btn','Assign Lead & Tasks')}</button>}
         </div>}
        </div>
-       <p style={{margin:'.35rem 0 .25rem 0',fontSize:'.88rem'}}>
-        <span className="tag digital">{t('roster_lead_badge','IN CHARGE')}</span>{' '}
-        <span className="muted">{t('roster_in_charge','In Charge (Duty Lead)')}:</span> <b>{r.lead_name}</b>
-        {r.lead_phone&&<span className="mono muted" style={{fontSize:'.8rem'}}> · {formatPhoneDisplay(r.lead_phone,r.lead_country_code||'ZM')}</span>}
-       </p>
+       {item.has_explicit_lead?<>
+        <p style={{margin:'.35rem 0 .25rem 0',fontSize:'.88rem'}}>
+         <span className="tag digital">{t('roster_lead_badge','IN CHARGE')}</span>{' '}
+         <span className="muted">{t('assigned_event_lead','Assigned Event Lead')}:</span> <b>{item.assigned_lead_name}</b>
+         {r?.lead_phone&&<span className="mono muted" style={{fontSize:'.8rem'}}> · {formatPhoneDisplay(r.lead_phone,r.lead_country_code||'ZM')}</span>}
+        </p>
+       </>:<>
+        <p style={{margin:'.35rem 0 .25rem 0',fontSize:'.88rem'}}>
+         <span className="tag fallback">{t('default_leader_badge','Default: Led by Department Leaders')}</span>{' '}
+         <span className="muted">{t('default_leader_fallback_lbl','Event Lead (Default — Department Leadership)')}:</span> <b>{item.default_lead_summary||defaultLeadSummary}</b>
+        </p>
+       </>}
        {(rMyTasks.length>0||rIsMyLead)&&<div className="my-task-pill" style={{fontSize:'.86rem'}}>
         <b>⭐ {t('my_assigned_task','My Assigned Task')}:</b>{' '}
         {rMyTasks.length>0
          ?rMyTasks.map((tk,i)=><span key={i}>{i>0?', ':''}{tk.task_title}{tk.reporting_time?` (${tk.reporting_time})`:''}</span>)
-         :<span>{t('roster_in_charge','In Charge (Duty Lead)')}</span>}
+         :<span>{item.has_explicit_lead?t('roster_in_charge','In Charge (Duty Lead)'):t('default_leader_badge','Default: Led by Department Leaders')}</span>}
        </div>}
-       <div style={{display:'grid',gap:'.2rem',paddingLeft:'.55rem',borderLeft:'2px solid rgba(56,189,248,0.4)'}}>
+       {(item.tasks||[]).length>0&&<div style={{display:'grid',gap:'.2rem',paddingLeft:'.55rem',borderLeft:'2px solid rgba(56,189,248,0.4)'}}>
         <span className="muted" style={{fontSize:'.78rem'}}>{t('team_task_breakdown','Team Task Breakdown')}:</span>
-        {(r.tasks||[]).map(tk=><div key={tk.id||tk.person_id+tk.task_title} style={{fontSize:'.84rem'}}>
+        {item.tasks.map(tk=><div key={tk.id||tk.person_id+tk.task_title} style={{fontSize:'.84rem'}}>
          <b>{tk.full_name}</b> → {tk.task_title}
          {tk.reporting_time&&<span className="curr-tag" style={{marginLeft:'.35rem'}}>{tk.reporting_time}</span>}
         </div>)}
-       </div>
-       {r.assigned_by&&<div className="muted" style={{fontSize:'.76rem',marginTop:'.35rem'}}>{t('assigned_by_lbl','Assigned by')}: <b>{r.assigned_by}</b></div>}
-       {canManage&&copyRosterId===r.id&&<form onSubmit={async e=>{e.preventDefault();const res=await actRoster({a:'roster_copy',source_id:r.id,target_date:copyData.target_date,start_time:copyData.start_time,day_label:copyData.day_label});if(res)setCopyRosterId(null)}} style={{marginTop:'.55rem',paddingTop:'.5rem',borderTop:'1px solid var(--line)',display:'grid',gap:'.4rem'}}>
+       </div>}
+       {item.has_explicit_lead&&item.assigned_by&&<div className="muted" style={{fontSize:'.76rem',marginTop:'.35rem'}}>{t('assigned_by_lbl','Assigned by')}: <b>{item.assigned_by}</b></div>}
+       {canManage&&r&&copyRosterId===r.id&&<form onSubmit={async e=>{e.preventDefault();const res=await actRoster({a:'roster_copy',source_id:r.id,target_date:copyData.target_date,start_time:copyData.start_time,day_label:copyData.day_label});if(res)setCopyRosterId(null)}} style={{marginTop:'.55rem',paddingTop:'.5rem',borderTop:'1px solid var(--line)',display:'grid',gap:'.4rem'}}>
         <b style={{fontSize:'.85rem'}}>{t('roster_copy_btn','Copy Roster to Another Date')}</b>
         <div className="grid">
          <input type="date" aria-label="Copy Target Date" value={copyData.target_date} onChange={e=>setCopyData({...copyData,target_date:e.target.value})} required/>
@@ -930,6 +971,24 @@ export function MyDepartmentsView({previewData=null,onClosePreview=null}){
       </div>;
      })}
     </div>}
+
+    {/* 3. Department Team Roster (Own Department Only — Least Privilege) */}
+    <div style={{margin:'.85rem 0 .25rem 0'}}>
+     <div style={{fontWeight:700,fontSize:'.92rem',marginBottom:'.35rem'}}>
+      👥 {t('dept_team_roster','Department Team Roster')} <span className="muted" style={{fontWeight:500}}>· {t('dept_fellow_members','Fellow Department Members')} ({fellow.length})</span>
+     </div>
+     {!fellow.length?<p className="muted" style={{margin:0}}>No members listed yet.</p>:
+     <div style={{display:'flex',gap:'.4rem',flexWrap:'wrap'}}>
+      {fellow.map(fm=><div key={fm.person_id||fm.full_name} style={{padding:'.32rem .55rem',borderRadius:8,border:'1px solid var(--line)',background:'rgba(255,255,255,0.04)',fontSize:'.82rem',display:'inline-flex',alignItems:'center',gap:'.35rem',flexWrap:'wrap'}}>
+       <b>{fm.full_name}</b>
+       {fm.is_head&&<span className="tag head">{t('dept_head_badge','HEAD')}</span>}
+       {fm.is_assistant&&<span className="tag assistant">{t('dept_assistant_badge','ASSISTANT')}</span>}
+       {!fm.is_head&&!fm.is_assistant&&<span className="tag digital">{t('member','Member')}</span>}
+       {canManage&&fm.phone&&<><DialBadge phone={fm.phone} countryCode={fm.country_code||'ZM'}/> <span className="mono">{formatPhoneDisplay(fm.phone,fm.country_code||'ZM')}</span></>}
+       <FlagLangBadge countryCode={fm.country_code||'ZM'} lang={fm.preferred_language||'en'}/>
+      </div>)}
+     </div>}
+    </div>
 
     {canManage&&activeDeptId===dept.id&&form&&<form onSubmit={async e=>{
      e.preventDefault();

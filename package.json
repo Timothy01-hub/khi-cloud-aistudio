@@ -8,7 +8,7 @@
   "ui": "vite",
   "build": "vite build",
   "deploy": "vite build && wrangler deploy",
-  "test": "node test/smoke.mjs && node test/render.mjs && node test/staff.mjs && node test/mock.mjs && node test/preview.mjs && node test/dev-ui.mjs && node test/v2.mjs && node test/v3.mjs && node test/v4.mjs && node test/v5-intl.mjs && node test/v6-departments.mjs && node test/v7-rosters.mjs && node test/v8-governance.mjs && node test/v9-global-i18n.mjs && node test/v10-delegation.mjs && node test/v11-future-modules.mjs && node test/v12-dept-leadership.mjs",
+  "test": "node test/smoke.mjs && node test/render.mjs && node test/staff.mjs && node test/mock.mjs && node test/preview.mjs && node test/dev-ui.mjs && node test/v2.mjs && node test/v3.mjs && node test/v4.mjs && node test/v5-intl.mjs && node test/v6-departments.mjs && node test/v7-rosters.mjs && node test/v8-governance.mjs && node test/v9-global-i18n.mjs && node test/v10-delegation.mjs && node test/v11-future-modules.mjs && node test/v12-dept-leadership.mjs && node test/v13-dept-isolation.mjs",
   "preview": "node scripts/build-preview.mjs",
   "test:sql": "node test/sql.mjs && node test/sql-dev.mjs && node test/sql-v8.mjs && node test/sql-v9.mjs && node test/sql-v10.mjs && node test/sql-v11.mjs && node test/sql-v12.mjs && node test/sql-v13.mjs"
  },

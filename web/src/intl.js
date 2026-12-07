@@ -595,6 +595,8 @@ export function formatDutySms({
  venue = 'Church Auditorium',
  customDuties = '',
  isLead = false,
+ isDefaultFallback = false,
+ defaultLeadRole = '',
  leadName = '',
  teamSummary = '',
  taskTitle = '',
@@ -617,6 +619,48 @@ export function formatDutySms({
  if (isLead) {
   const ownEn = task ? ` Your duty: ${task}.` : '';
   const teamEn = team ? ` Team: ${team}.` : '';
+  if (isDefaultFallback) {
+   const isAsst = defaultLeadRole === 'assistant';
+   const roleByLang = {
+    en: isAsst ? 'Assistant Department Head' : 'Department Head',
+    bem: isAsst ? 'Umwina Wa Bubili Ku Ciputulwa' : 'Umukalamba Wa Ciputulwa',
+    ny: isAsst ? 'Wachiwiri Wa Mtsogoleri Wa Dipatimenti' : 'Mtsogoleri Wa Dipatimenti',
+    fr: isAsst ? 'Responsable Adjoint du Département' : 'Responsable du Département',
+    pt: isAsst ? 'Líder Adjunto do Departamento' : 'Líder do Departamento',
+    sw: isAsst ? 'Kiongozi Msaidizi wa Idara' : 'Kiongozi wa Idara',
+    es: isAsst ? 'Subjefe de Departamento' : 'Jefe de Departamento',
+    ar: isAsst ? 'نائب رئيس القسم' : 'رئيس القسم',
+    zh: isAsst ? '部门副领袖' : '部门领袖',
+    hi: isAsst ? 'सहायक विभाग प्रमुख' : 'विभाग प्रमुख'
+   };
+   const rTitle = roleByLang[l] || roleByLang.en;
+   if (kind === 'urgent_30m') {
+    switch (l) {
+     case 'bem': return `[KHI URGENT - 30 MINS] Shalom ${mem} (DEFAULT DUTY LEAD — ${rTitle}), ${dept} pa "${title}" iletampa mu ma miniti 30 (${tm}) pa ${vn}.${task ? ` Umulimo wenu: ${task}.` : ''}${team ? ` Ibumba: ${team}.` : ''}`;
+     case 'ny':  return `[KHI URGENT - 30 MINS] Shalom ${mem} (MTSOGOLERI WOYANG'ANIRA — ${rTitle}), ${dept} pa "${title}" ikuyamba m'mphindi 30 (${tm}) pa ${vn}.${task ? ` Ntchito yanu: ${task}.` : ''}${team ? ` Gulu: ${team}.` : ''}`;
+     case 'fr':  return `[KHI URGENT - 30 MIN] Shalom ${mem} (RESPONSABLE PAR DÉFAUT — ${rTitle}), ${dept} pour "${title}" commence dans 30 min (${tm}) à ${vn}.${task ? ` Votre tâche : ${task}.` : ''}${team ? ` Équipe : ${team}.` : ''}`;
+     case 'pt':  return `[KHI URGENTE - 30 MIN] Shalom ${mem} (LÍDER PADRÃO — ${rTitle}), ${dept} em "${title}" começa em 30 min (${tm}) em ${vn}.${task ? ` Sua tarefa: ${task}.` : ''}${team ? ` Equipa: ${team}.` : ''}`;
+     case 'sw':  return `[KHI HARAKA - DAKIKA 30] Shalom ${mem} (KIONGOZI WA KAWAIDA — ${rTitle}), ${dept} kwa "${title}" inaanza baada ya dakika 30 (${tm}) katika ${vn}.${task ? ` Jukumu lako: ${task}.` : ''}${team ? ` Timu: ${team}.` : ''}`;
+     case 'es':  return `[KHI URGENTE - 30 MIN] Shalom ${mem} (RESPONSABLE POR DEFECTO — ${rTitle}), ${dept} para "${title}" comienza en 30 min (${tm}) en ${vn}.${task ? ` Su tarea: ${task}.` : ''}${team ? ` Equipo: ${team}.` : ''}`;
+     case 'ar':  return `[KHI عاجل - 30 دقيقة] شالوم ${mem} (المسؤول الافتراضي — ${rTitle})، ${dept} لفعالية "${title}" يبدأ خلال 30 دقيقة (${tm}) في ${vn}.${task ? ` مهمتك: ${task}.` : ''}${team ? ` الفريق: ${team}.` : ''}`;
+     case 'zh':  return `[KHI 紧急 - 30分钟] 平安 ${mem}（默认负责人 — ${rTitle}），「${title}」的 ${dept} 将于30分钟后（${tm}）在 ${vn} 开始。${task ? `您的职责：${task}。` : ''}${team ? `团队：${team}。` : ''}`;
+     case 'hi':  return `[KHI आवश्यक - 30 मिनट] शालोम ${mem} (डिफ़ॉल्ट प्रभारी — ${rTitle}), "${title}" के लिए ${dept} 30 मिनट में (${tm}) ${vn} पर शुरू होगा।${task ? ` आपका कार्य: ${task}।` : ''}${team ? ` टीम: ${team}।` : ''}`;
+     default:    return `[KHI URGENT - 30 MINS] Shalom ${mem} (DEFAULT DUTY LEAD — ${rTitle}), ${dept} for "${title}" starts in 30 mins (${tm}) at ${vn}. Leading by default (Department Leadership).${ownEn}${teamEn}`;
+    }
+   }
+   switch (l) {
+    case 'bem': return `[KHI] Shalom ${mem}, ukukumbushako umulimo (${rTitle} — Default Duty Lead) ku ${dept} pa ${dayDt} pali ${tm} (${vn}) — "${title}".${task ? ` Umulimo wenu: ${task}.` : ''}${team ? ` Ibumba: ${team}.` : ''}`;
+    case 'ny':  return `[KHI] Shalom ${mem}, monga ${rTitle} ndinu WOYANG'ANIRA (Default — Department Leadership) wa ${dept} pa ${dayDt} nthawi ya ${tm} (${vn}) — "${title}".${task ? ` Ntchito yanu: ${task}.` : ''}${team ? ` Gulu: ${team}.` : ''}`;
+    case 'fr':  return `[KHI] Shalom ${mem}, en tant que ${rTitle} vous êtes RESPONSABLE PAR DÉFAUT pour ${dept} le ${dayDt} à ${tm} (${vn}) — "${title}".${task ? ` Votre tâche : ${task}.` : ''}${team ? ` Équipe : ${team}.` : ''}`;
+    case 'pt':  return `[KHI] Shalom ${mem}, como ${rTitle} é o RESPONSÁVEL PADRÃO de ${dept} em ${dayDt} às ${tm} (${vn}) — "${title}".${task ? ` Sua tarefa: ${task}.` : ''}${team ? ` Equipa: ${team}.` : ''}`;
+    case 'sw':  return `[KHI] Shalom ${mem}, kama ${rTitle} wewe ni KIONGOZI WA KAWAIDA wa ${dept} tarehe ${dayDt} saa ${tm} (${vn}) — "${title}".${task ? ` Jukumu lako: ${task}.` : ''}${team ? ` Timu: ${team}.` : ''}`;
+    case 'es':  return `[KHI] Shalom ${mem}, como ${rTitle} usted es RESPONSABLE POR DEFECTO de ${dept} el ${dayDt} a las ${tm} (${vn}) — "${title}".${task ? ` Su tarea: ${task}.` : ''}${team ? ` Equipo: ${team}.` : ''}`;
+    case 'ar':  return `[KHI] شالوم ${mem}، بصفتك ${rTitle} فأنت المسؤول الافتراضي لقسم ${dept} بتاريخ ${dayDt} الساعة ${tm} (${vn}) — "${title}".${task ? ` مهمتك: ${task}.` : ''}${team ? ` الفريق: ${team}.` : ''}`;
+    case 'zh':  return `[KHI] 平安 ${mem}，作为${rTitle}，您是 ${dayDt} ${tm}（${vn}）「${title}」${dept} 的默认负责人（部门领袖默认带队）。${task ? `您的职责：${task}。` : ''}${team ? `团队：${team}。` : ''}`;
+    case 'hi':  return `[KHI] शालोम ${mem}, ${rTitle} के रूप में आप ${dayDt} को ${tm} (${vn}) — "${title}" के लिए ${dept} के डिफ़ॉल्ट प्रभारी हैं।${task ? ` आपका कार्य: ${task}।` : ''}${team ? ` टीम: ${team}।` : ''}`;
+    default:    return `[KHI] Shalom ${mem}, as ${rTitle} you are DUTY LEAD IN CHARGE (Default — Department Leadership) for ${dept} on ${dayDt} at ${tm} (${vn}) — "${title}".${ownEn}${teamEn}`;
+   }
+  }
   if (kind === 'urgent_30m') {
    switch (l) {
     case 'bem': return `[KHI URGENT - 30 MINS] Shalom ${mem} (UMUKALAMBA WA BUSHIKE), ${dept} pa "${title}" iletampa mu ma miniti 30 (${tm}) pa ${vn}.${task ? ` Umulimo wenu: ${task}.` : ''}${team ? ` Ibumba: ${team}.` : ''}`;
@@ -645,62 +689,81 @@ export function formatDutySms({
   }
  }
 
+ const leadTag = isDefaultFallback ? 'Default: Led by Department Leaders' : '';
  if (task) {
-  const leadEn = lead ? ` Lead in charge: ${lead}.` : '';
+  const leadEn = lead ? (isDefaultFallback ? ` Default Leads (Department Leadership): ${lead}.` : ` Lead in charge: ${lead}.`) : '';
+  const leadBem = lead ? (isDefaultFallback ? ` Abakalamba (Default): ${lead}.` : ` Umukalamba: ${lead}.`) : '';
+  const leadNy = lead ? (isDefaultFallback ? ` Atsogoleri (Default): ${lead}.` : ` Woyang'anira: ${lead}.`) : '';
+  const leadFr = lead ? (isDefaultFallback ? ` Responsables par défaut : ${lead}.` : ` Responsable : ${lead}.`) : '';
+  const leadPt = lead ? (isDefaultFallback ? ` Líderes padrão: ${lead}.` : ` Responsável: ${lead}.`) : '';
+  const leadSw = lead ? (isDefaultFallback ? ` Viongozi wa kawaida: ${lead}.` : ` Kiongozi: ${lead}.`) : '';
+  const leadEs = lead ? (isDefaultFallback ? ` Líderes por defecto: ${lead}.` : ` Responsable: ${lead}.`) : '';
+  const leadAr = lead ? (isDefaultFallback ? ` القادة الافتراضيون: ${lead}.` : ` المسؤول: ${lead}.`) : '';
+  const leadZh = lead ? (isDefaultFallback ? `默认负责人（部门领袖）：${lead}。` : `负责人：${lead}。`) : '';
+  const leadHi = lead ? (isDefaultFallback ? `डिफ़ॉल्ट प्रभारी (विभाग नेतृत्व): ${lead}।` : `प्रभारी: ${lead}।`) : '';
   if (kind === 'urgent_30m') {
    switch (l) {
-    case 'bem': return `[KHI URGENT - 30 MINS] Shalom ${mem}, "${title}" iletampa mu ma miniti 30 (${tm}) pa ${vn}.${lead ? ` Umukalamba: ${lead}.` : ''} Umulimo wenu ku ${dept}: ${task}.`;
-    case 'ny':  return `[KHI URGENT - 30 MINS] Shalom ${mem}, "${title}" ikuyamba m'mphindi 30 (${tm}) pa ${vn}.${lead ? ` Woyang'anira: ${lead}.` : ''} Ntchito yanu mu ${dept}: ${task}.`;
-    case 'fr':  return `[KHI URGENT - 30 MIN] Shalom ${mem}, "${title}" commence dans 30 min (${tm}) à ${vn}.${lead ? ` Responsable : ${lead}.` : ''} Votre tâche (${dept}) : ${task}.`;
-    case 'pt':  return `[KHI URGENTE - 30 MIN] Shalom ${mem}, "${title}" começa em 30 min (${tm}) em ${vn}.${lead ? ` Responsável: ${lead}.` : ''} Sua tarefa (${dept}): ${task}.`;
-    case 'sw':  return `[KHI HARAKA - DAKIKA 30] Shalom ${mem}, "${title}" inaanza baada ya dakika 30 (${tm}) katika ${vn}.${lead ? ` Kiongozi: ${lead}.` : ''} Jukumu lako (${dept}): ${task}.`;
-    case 'es':  return `[KHI URGENTE - 30 MIN] Shalom ${mem}, "${title}" comienza en 30 min (${tm}) en ${vn}.${lead ? ` Responsable: ${lead}.` : ''} Su tarea (${dept}): ${task}.`;
-    case 'ar':  return `[KHI عاجل - 30 دقيقة] شالوم ${mem}، "${title}" يبدأ خلال 30 دقيقة (${tm}) في ${vn}.${lead ? ` المسؤول: ${lead}.` : ''} مهمتك (${dept}): ${task}.`;
-    case 'zh':  return `[KHI 紧急 - 30分钟] 平安 ${mem}，「${title}」将于30分钟后（${tm}）在 ${vn} 开始。${lead ? `负责人：${lead}。` : ''}您的 ${dept} 职责：${task}。`;
-    case 'hi':  return `[KHI आवश्यक - 30 मिनट] शालोम ${mem}, "${title}" 30 मिनट में (${tm}) ${vn} पर शुरू होगा।${lead ? ` प्रभारी: ${lead}।` : ''} आपका ${dept} कार्य: ${task}।`;
+    case 'bem': return `[KHI URGENT - 30 MINS] Shalom ${mem}, "${title}" iletampa mu ma miniti 30 (${tm}) pa ${vn}.${leadBem} Umulimo wenu ku ${dept}: ${task}.`;
+    case 'ny':  return `[KHI URGENT - 30 MINS] Shalom ${mem}, "${title}" ikuyamba m'mphindi 30 (${tm}) pa ${vn}.${leadNy} Ntchito yanu mu ${dept}: ${task}.`;
+    case 'fr':  return `[KHI URGENT - 30 MIN] Shalom ${mem}, "${title}" commence dans 30 min (${tm}) à ${vn}.${leadFr} Votre tâche (${dept}) : ${task}.`;
+    case 'pt':  return `[KHI URGENTE - 30 MIN] Shalom ${mem}, "${title}" começa em 30 min (${tm}) em ${vn}.${leadPt} Sua tarefa (${dept}): ${task}.`;
+    case 'sw':  return `[KHI HARAKA - DAKIKA 30] Shalom ${mem}, "${title}" inaanza baada ya dakika 30 (${tm}) katika ${vn}.${leadSw} Jukumu lako (${dept}): ${task}.`;
+    case 'es':  return `[KHI URGENTE - 30 MIN] Shalom ${mem}, "${title}" comienza en 30 min (${tm}) en ${vn}.${leadEs} Su tarea (${dept}): ${task}.`;
+    case 'ar':  return `[KHI عاجل - 30 دقيقة] شالوم ${mem}، "${title}" يبدأ خلال 30 دقيقة (${tm}) في ${vn}.${leadAr} مهمتك (${dept}): ${task}.`;
+    case 'zh':  return `[KHI 紧急 - 30分钟] 平安 ${mem}，「${title}」将于30分钟后（${tm}）在 ${vn} 开始。${leadZh}您的 ${dept} 职责：${task}。`;
+    case 'hi':  return `[KHI आवश्यक - 30 मिनट] शालोम ${mem}, "${title}" 30 मिनट में (${tm}) ${vn} पर शुरू होगा।${leadHi} आपका ${dept} कार्य: ${task}।`;
     default:    return `[KHI URGENT - 30 MINS] Shalom ${mem}, "${title}" starts in 30 mins (${tm}) at ${vn}.${leadEn} Your ${dept} duty: ${task}.`;
    }
   }
   switch (l) {
-   case 'bem': return `[KHI] Shalom ${mem}, ukukumbushako umulimo wa ${dept} pa ${dayDt} pali ${tm} (${vn}).${lead ? ` Umukalamba: ${lead}.` : ''} Umulimo wenu: ${task}.${rep ? ` Fikeni pali ${rep}.` : ''}`;
-   case 'ny':  return `[KHI] Shalom ${mem}, chikumbutso cha ntchito ya ${dept} pa ${dayDt} nthawi ya ${tm} (${vn}).${lead ? ` Woyang'anira: ${lead}.` : ''} Ntchito yanu: ${task}.${rep ? ` Fikani pa ${rep}.` : ''}`;
-   case 'fr':  return `[KHI] Shalom ${mem}, rappel pour ${dept} le ${dayDt} à ${tm} (${vn}).${lead ? ` Responsable : ${lead}.` : ''} Votre tâche : ${task}.${rep ? ` Arrivée à ${rep}.` : ''}`;
-   case 'pt':  return `[KHI] Shalom ${mem}, lembrete de ${dept} em ${dayDt} às ${tm} (${vn}).${lead ? ` Responsável: ${lead}.` : ''} Sua tarefa: ${task}.${rep ? ` Chegada às ${rep}.` : ''}`;
-   case 'sw':  return `[KHI] Shalom ${mem}, ukumbusho wa ${dept} tarehe ${dayDt} saa ${tm} (${vn}).${lead ? ` Kiongozi: ${lead}.` : ''} Jukumu lako: ${task}.${rep ? ` Fika saa ${rep}.` : ''}`;
-   case 'es':  return `[KHI] Shalom ${mem}, recordatorio de ${dept} el ${dayDt} a las ${tm} (${vn}).${lead ? ` Responsable: ${lead}.` : ''} Su tarea: ${task}.${rep ? ` Llegada ${rep}.` : ''}`;
-   case 'ar':  return `[KHI] شالوم ${mem}، تذكير لقسم ${dept} بتاريخ ${dayDt} الساعة ${tm} (${vn}).${lead ? ` المسؤول: ${lead}.` : ''} مهمتك: ${task}.${rep ? ` الحضور الساعة ${rep}.` : ''}`;
-   case 'zh':  return `[KHI] 平安 ${mem}，提醒您于 ${dayDt} ${rep || tm}（${vn}）参加 ${dept} 服事。${lead ? `负责人：${lead}。` : ''}您的职责：${task}。`;
-   case 'hi':  return `[KHI] शालोम ${mem}, ${dayDt} को ${rep || tm} (${vn}) पर ${dept} सेवा अनुस्मारक।${lead ? ` प्रभारी: ${lead}।` : ''} आपका कार्य: ${task}।`;
+   case 'bem': return `[KHI] Shalom ${mem}, ukukumbushako umulimo wa ${dept} pa ${dayDt} pali ${tm} (${vn}).${leadBem} Umulimo wenu: ${task}.${rep ? ` Fikeni pali ${rep}.` : ''}`;
+   case 'ny':  return `[KHI] Shalom ${mem}, chikumbutso cha ntchito ya ${dept} pa ${dayDt} nthawi ya ${tm} (${vn}).${leadNy} Ntchito yanu: ${task}.${rep ? ` Fikani pa ${rep}.` : ''}`;
+   case 'fr':  return `[KHI] Shalom ${mem}, rappel pour ${dept} le ${dayDt} à ${tm} (${vn}).${leadFr} Votre tâche : ${task}.${rep ? ` Arrivée à ${rep}.` : ''}`;
+   case 'pt':  return `[KHI] Shalom ${mem}, lembrete de ${dept} em ${dayDt} às ${tm} (${vn}).${leadPt} Sua tarefa: ${task}.${rep ? ` Chegada às ${rep}.` : ''}`;
+   case 'sw':  return `[KHI] Shalom ${mem}, ukumbusho wa ${dept} tarehe ${dayDt} saa ${tm} (${vn}).${leadSw} Jukumu lako: ${task}.${rep ? ` Fika saa ${rep}.` : ''}`;
+   case 'es':  return `[KHI] Shalom ${mem}, recordatorio de ${dept} el ${dayDt} a las ${tm} (${vn}).${leadEs} Su tarea: ${task}.${rep ? ` Llegada ${rep}.` : ''}`;
+   case 'ar':  return `[KHI] شالوم ${mem}، تذكير لقسم ${dept} بتاريخ ${dayDt} الساعة ${tm} (${vn}).${leadAr} مهمتك: ${task}.${rep ? ` الحضور الساعة ${rep}.` : ''}`;
+   case 'zh':  return `[KHI] 平安 ${mem}，提醒您于 ${dayDt} ${rep || tm}（${vn}）参加 ${dept} 服事。${leadZh}您的职责：${task}。`;
+   case 'hi':  return `[KHI] शालोम ${mem}, ${dayDt} को ${rep || tm} (${vn}) पर ${dept} सेवा अनुस्मारक।${leadHi} आपका कार्य: ${task}।`;
    default:    return `[KHI] Shalom ${mem}, reminder for ${dept} on ${dayDt} at ${rep || tm} (${vn}).${leadEn} Your duty: ${task}.${rep && rep !== tm ? ` Service starts ${tm}.` : ''}`;
   }
  }
 
- const leadSuffix = lead ? ` Lead in charge: ${lead}.` : '';
+ const leadSuffix = lead ? (isDefaultFallback ? ` Default Leads (Department Leadership): ${lead}.` : ` Lead in charge: ${lead}.`) : '';
+ const genBem = lead ? (isDefaultFallback ? ` Abakalamba (Default): ${lead}.` : ` Umukalamba: ${lead}.`) : '';
+ const genNy = lead ? (isDefaultFallback ? ` Atsogoleri (Default): ${lead}.` : ` Woyang'anira: ${lead}.`) : '';
+ const genFr = lead ? (isDefaultFallback ? ` Responsables par défaut : ${lead}.` : ` Responsable : ${lead}.`) : '';
+ const genPt = lead ? (isDefaultFallback ? ` Líderes padrão: ${lead}.` : ` Responsável: ${lead}.`) : '';
+ const genSw = lead ? (isDefaultFallback ? ` Viongozi wa kawaida: ${lead}.` : ` Kiongozi: ${lead}.`) : '';
+ const genEs = lead ? (isDefaultFallback ? ` Líderes por defecto: ${lead}.` : ` Responsable: ${lead}.`) : '';
+ const genAr = lead ? (isDefaultFallback ? ` القادة الافتراضيون: ${lead}.` : ` المسؤول: ${lead}.`) : '';
+ const genZh = lead ? (isDefaultFallback ? `默认负责人（部门领袖）：${lead}。` : `负责人：${lead}。`) : '';
+ const genHi = lead ? (isDefaultFallback ? `डिफ़ॉल्ट प्रभारी (विभाग नेतृत्व): ${lead}।` : `प्रभारी: ${lead}।`) : '';
  if (kind === 'urgent_30m') {
   switch (l) {
-   case 'bem': return `[KHI URGENT - 30 MINS] Shalom ${mem}, "${title}" iletampa mu ma miniti 30 (${tm}) pa ${vn}. Mukale mu cifulo cenu ku ${dept}: ${duty}.${lead ? ` Umukalamba: ${lead}.` : ''}`;
-   case 'ny':  return `[KHI URGENT - 30 MINS] Shalom ${mem}, "${title}" ikuyamba m'mphindi 30 (${tm}) pa ${vn}. Khalani m'malo mwanu mu ${dept}: ${duty}.${lead ? ` Woyang'anira: ${lead}.` : ''}`;
-   case 'fr':  return `[KHI URGENT - 30 MIN] Shalom ${mem}, "${title}" commence dans 30 min (${tm}) à ${vn}. Veuillez prendre poste pour ${dept} : ${duty}.${lead ? ` Responsable : ${lead}.` : ''}`;
-   case 'pt':  return `[KHI URGENTE - 30 MIN] Shalom ${mem}, "${title}" começa em 30 min (${tm}) em ${vn}. Esteja a postos para ${dept}: ${duty}.${lead ? ` Responsável: ${lead}.` : ''}`;
-   case 'sw':  return `[KHI HARAKA - DAKIKA 30] Shalom ${mem}, "${title}" inaanza baada ya dakika 30 (${tm}) katika ${vn}. Tafadhali kaa tayari kwa ${dept}: ${duty}.${lead ? ` Kiongozi: ${lead}.` : ''}`;
-   case 'es':  return `[KHI URGENTE - 30 MIN] Shalom ${mem}, "${title}" comienza en 30 min (${tm}) en ${vn}. Por favor esté en su puesto para ${dept}: ${duty}.${lead ? ` Responsable: ${lead}.` : ''}`;
-   case 'ar':  return `[KHI عاجل - 30 دقيقة] شالوم ${mem}، "${title}" يبدأ خلال 30 دقيقة (${tm}) في ${vn}. يرجى التواجد لخدمة ${dept}: ${duty}.${lead ? ` المسؤول: ${lead}.` : ''}`;
-   case 'zh':  return `[KHI 紧急 - 30分钟] 平安 ${mem}，「${title}」将于30分钟后（${tm}）在 ${vn} 开始。请就位服事 ${dept}：${duty}。${lead ? `负责人：${lead}。` : ''}`;
-   case 'hi':  return `[KHI आवश्यक - 30 मिनट] शालोम ${mem}, "${title}" 30 मिनट में (${tm}) ${vn} पर शुरू होगा। कृपया ${dept} के लिए तैयार रहें: ${duty}।${lead ? ` प्रभारी: ${lead}।` : ''}`;
+   case 'bem': return `[KHI URGENT - 30 MINS] Shalom ${mem}, "${title}" iletampa mu ma miniti 30 (${tm}) pa ${vn}. Mukale mu cifulo cenu ku ${dept}: ${duty}.${genBem}`;
+   case 'ny':  return `[KHI URGENT - 30 MINS] Shalom ${mem}, "${title}" ikuyamba m'mphindi 30 (${tm}) pa ${vn}. Khalani m'malo mwanu mu ${dept}: ${duty}.${genNy}`;
+   case 'fr':  return `[KHI URGENT - 30 MIN] Shalom ${mem}, "${title}" commence dans 30 min (${tm}) à ${vn}. Veuillez prendre poste pour ${dept} : ${duty}.${genFr}`;
+   case 'pt':  return `[KHI URGENTE - 30 MIN] Shalom ${mem}, "${title}" começa em 30 min (${tm}) em ${vn}. Esteja a postos para ${dept}: ${duty}.${genPt}`;
+   case 'sw':  return `[KHI HARAKA - DAKIKA 30] Shalom ${mem}, "${title}" inaanza baada ya dakika 30 (${tm}) katika ${vn}. Tafadhali kaa tayari kwa ${dept}: ${duty}.${genSw}`;
+   case 'es':  return `[KHI URGENTE - 30 MIN] Shalom ${mem}, "${title}" comienza en 30 min (${tm}) en ${vn}. Por favor esté en su puesto para ${dept}: ${duty}.${genEs}`;
+   case 'ar':  return `[KHI عاجل - 30 دقيقة] شالوم ${mem}، "${title}" يبدأ خلال 30 دقيقة (${tm}) في ${vn}. يرجى التواجد لخدمة ${dept}: ${duty}.${genAr}`;
+   case 'zh':  return `[KHI 紧急 - 30分钟] 平安 ${mem}，「${title}」将于30分钟后（${tm}）在 ${vn} 开始。请就位服事 ${dept}：${duty}。${genZh}`;
+   case 'hi':  return `[KHI आवश्यक - 30 मिनट] शालोम ${mem}, "${title}" 30 मिनट में (${tm}) ${vn} पर शुरू होगा। कृपया ${dept} के लिए तैयार रहें: ${duty}।${genHi}`;
    default:    return `[KHI URGENT - 30 MINS] Shalom ${mem}, "${title}" starts in 30 mins (${tm}) at ${vn}. Please be in position for ${dept}: ${duty}.${leadSuffix}`;
   }
  }
 
  switch (l) {
-  case 'bem': return `[KHI] Shalom ${mem}, ukukumbushako umulimo wa ${dept} pa "${title}" ubushiku bwa ${dt} pali ${tm} (${vn}). Umulimo: ${duty}.${lead ? ` Umukalamba: ${lead}.` : ''}`;
-  case 'ny':  return `[KHI] Shalom ${mem}, chikumbutso cha ntchito ya ${dept} pa "${title}" pa ${dt} nthawi ya ${tm} (${vn}). Ntchito: ${duty}.${lead ? ` Woyang'anira: ${lead}.` : ''}`;
-  case 'fr':  return `[KHI] Shalom ${mem}, rappel de service pour ${dept} lors de "${title}" le ${dt} à ${tm} (${vn}). Tâche : ${duty}.${lead ? ` Responsable : ${lead}.` : ''}`;
-  case 'pt':  return `[KHI] Shalom ${mem}, lembrete de serviço de ${dept} em "${title}" no dia ${dt} às ${tm} (${vn}). Tarefa: ${duty}.${lead ? ` Responsável: ${lead}.` : ''}`;
-  case 'sw':  return `[KHI] Shalom ${mem}, ukumbusho wa huduma ya ${dept} katika "${title}" tarehe ${dt} saa ${tm} (${vn}). Jukumu: ${duty}.${lead ? ` Kiongozi: ${lead}.` : ''}`;
-  case 'es':  return `[KHI] Shalom ${mem}, recordatorio de servicio para ${dept} en "${title}" el ${dt} a las ${tm} (${vn}). Tarea: ${duty}.${lead ? ` Responsable: ${lead}.` : ''}`;
-  case 'ar':  return `[KHI] شالوم ${mem}، تذكير بخدمة ${dept} في "${title}" بتاريخ ${dt} الساعة ${tm} (${vn}). المهمة: ${duty}.${lead ? ` المسؤول: ${lead}.` : ''}`;
-  case 'zh':  return `[KHI] 平安 ${mem}，提醒您于 ${dt} ${tm}（${vn}）「${title}」参与 ${dept} 服事。职责：${duty}。${lead ? `负责人：${lead}。` : ''}`;
-  case 'hi':  return `[KHI] शालोम ${mem}, ${dt} को ${tm} (${vn}) "${title}" में ${dept} सेवा का अनुस्मारक। कार्य: ${duty}।${lead ? ` प्रभारी: ${lead}।` : ''}`;
+  case 'bem': return `[KHI] Shalom ${mem}, ukukumbushako umulimo wa ${dept} pa "${title}" ubushiku bwa ${dt} pali ${tm} (${vn}). Umulimo: ${duty}.${genBem}`;
+  case 'ny':  return `[KHI] Shalom ${mem}, chikumbutso cha ntchito ya ${dept} pa "${title}" pa ${dt} nthawi ya ${tm} (${vn}). Ntchito: ${duty}.${genNy}`;
+  case 'fr':  return `[KHI] Shalom ${mem}, rappel de service pour ${dept} lors de "${title}" le ${dt} à ${tm} (${vn}). Tâche : ${duty}.${genFr}`;
+  case 'pt':  return `[KHI] Shalom ${mem}, lembrete de serviço de ${dept} em "${title}" no dia ${dt} às ${tm} (${vn}). Tarefa: ${duty}.${genPt}`;
+  case 'sw':  return `[KHI] Shalom ${mem}, ukumbusho wa huduma ya ${dept} katika "${title}" tarehe ${dt} saa ${tm} (${vn}). Jukumu: ${duty}.${genSw}`;
+  case 'es':  return `[KHI] Shalom ${mem}, recordatorio de servicio para ${dept} en "${title}" el ${dt} a las ${tm} (${vn}). Tarea: ${duty}.${genEs}`;
+  case 'ar':  return `[KHI] شالوم ${mem}، تذكير بخدمة ${dept} في "${title}" بتاريخ ${dt} الساعة ${tm} (${vn}). المهمة: ${duty}.${genAr}`;
+  case 'zh':  return `[KHI] 平安 ${mem}，提醒您于 ${dt} ${tm}（${vn}）「${title}」参与 ${dept} 服事。职责：${duty}。${genZh}`;
+  case 'hi':  return `[KHI] शालोम ${mem}, ${dt} को ${tm} (${vn}) "${title}" में ${dept} सेवा का अनुस्मारक। कार्य: ${duty}।${genHi}`;
   default:    return `[KHI] Shalom ${mem}, reminder for ${departmentName} duty at "${title}" on ${dt} at ${tm} (${vn}). Duty: ${duty}.${leadSuffix}`;
  }
 }
