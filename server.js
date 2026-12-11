@@ -5,10 +5,21 @@ import { fileURLToPath } from 'node:url';
 import worker from './src/index.js';
 import { api as mockApi, enableEmptyStart } from './web/src/mockapi.js';
 
+function argVal(flag) {
+  const idx = process.argv.indexOf(flag);
+  if (idx !== -1 && process.argv[idx + 1] && !process.argv[idx + 1].startsWith('-')) return process.argv[idx + 1];
+  const eq = process.argv.find((a) => a.startsWith(`${flag}=`));
+  return eq ? eq.slice(flag.length + 1) : '';
+}
+
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const isProd = process.argv.includes('--prod') || process.env.NODE_ENV === 'production';
-const PORT = Number(process.env.PORT) || 3000;
-const HOST = '0.0.0.0';
+const cliPort = argVal('--port');
+const envPort = process.env.PORT;
+const PORT = cliPort !== ''
+  ? Number(cliPort)
+  : (envPort !== undefined && envPort !== '' && (isProd || envPort !== '8080') ? Number(envPort) : 3000);
+const HOST = argVal('--host') || '0.0.0.0';
 const distDir = path.join(__dirname, 'dist');
 const useSupabase = !!(
   process.env.SUPABASE_URL &&
@@ -90,12 +101,16 @@ export function serveStatic(req, res, rootDir = distDir) {
 }
 
 export async function start() {
-  if (isProd && !useSupabase) {
+  const requireSupabase = process.env.REQUIRE_SUPABASE === 'true';
+  if (isProd && !useSupabase && requireSupabase) {
     console.error('FATAL: Refusing to start in production mode without SUPABASE_URL and SUPABASE_SERVICE_KEY configured.');
     process.exit(1);
   }
+  if (isProd && !useSupabase) {
+    console.warn('WARN: SUPABASE_URL and SUPABASE_SERVICE_KEY not configured; starting in standalone mode.');
+  }
 
-  if (!useSupabase && process.env.KHI_SEED_DEMO !== '1') {
+  if (!useSupabase && process.env.KHI_EMPTY_START === '1') {
     enableEmptyStart(true);
   }
 
@@ -103,7 +118,7 @@ export async function start() {
   if (!isProd) {
     const { createServer } = await import('vite');
     vite = await createServer({
-      server: { middlewareMode: true, hmr: false },
+      server: { middlewareMode: true, hmr: false, ws: false },
       appType: 'spa',
     });
   }
@@ -157,6 +172,14 @@ export async function start() {
       serveStatic(req, res);
     }
   });
+
+  const shutdown = () => {
+    try { server.close(); } catch {}
+    if (vite) Promise.resolve(vite.close()).catch(() => {}).finally(() => process.exit(0));
+    else process.exit(0);
+  };
+  process.once('SIGINT', shutdown);
+  process.once('SIGTERM', shutdown);
 
   server.listen(PORT, HOST, () => {
     console.log(`Server listening on http://${HOST}:${PORT}`);

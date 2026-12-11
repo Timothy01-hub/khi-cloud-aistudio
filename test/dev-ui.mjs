@@ -31,7 +31,7 @@ const {api}=await import('./.out/mock-dev.mjs');
 let m=boot('/member/');
 await m.until(()=>m.t().includes('Member Sign in'));
 m.fill('Phone number','0951234567');m.fill('Password','demo1234');m.submit(m.form('Member Sign in'));
-ok('branding (member): NIPA FELLOWSHIP · KHI CITY CENTRE beside logo',await m.until(()=>m.q('header')?.textContent.includes('NIPA FELLOWSHIP · KHI CITY CENTRE')));
+ok('branding (member): NIPA-MAIN CAMPUS FELLOWSHIP · CITY CENTER beside logo',await m.until(()=>m.q('header')?.textContent.includes('NIPA-MAIN CAMPUS FELLOWSHIP · CITY CENTER')));
 
 const finishOtp=async x=>{await x.until(()=>x.t().includes('Demo verification code:'));const code=x.t().match(/Demo verification code:\s*(\d{6})/)?.[1]||'';x.fill('6-digit verification code',code);x.submit(x.form('Verification'))};
 const staffLogin=async(username,app)=>{const r=await api('/api/staff/login',{username,password:'demo1234',app});if(r?.otp_required)return api('/api/staff/otp',{challenge:r.challenge,code:r.demo_code});return r};
@@ -40,12 +40,12 @@ const devLogin=async(username='timothy')=>{const r=await api('/api/dev/login',{u
 let sc=boot('/secretary/');
 await sc.until(()=>sc.t().includes('Secretary Sign in'));
 sc.fill('Username','nipa1');sc.fill('Password','demo1234');sc.submit(sc.form('Secretary Sign in'));await finishOtp(sc);
-ok('branding (secretary): NIPA FELLOWSHIP · KHI CITY CENTRE beside logo',await sc.until(()=>sc.q('header')?.textContent.includes('NIPA FELLOWSHIP · KHI CITY CENTRE')));
+ok('branding (secretary): NIPA-MAIN CAMPUS FELLOWSHIP · CITY CENTER beside logo',await sc.until(()=>sc.q('header')?.textContent.includes('NIPA-MAIN CAMPUS FELLOWSHIP · CITY CENTER')));
 
 let ad=boot('/admin/');
 await ad.until(()=>ad.t().includes('Admin Sign in'));
 ad.fill('Username','nipaadmin');ad.fill('Password','demo1234');ad.submit(ad.form('Admin Sign in'));await finishOtp(ad);
-ok('branding (admin): NIPA FELLOWSHIP · KHI CITY CENTRE beside logo',await ad.until(()=>ad.q('header')?.textContent.includes('NIPA FELLOWSHIP · KHI CITY CENTRE')));
+ok('branding (admin): NIPA-MAIN CAMPUS FELLOWSHIP · CITY CENTER beside logo',await ad.until(()=>ad.q('header')?.textContent.includes('NIPA-MAIN CAMPUS FELLOWSHIP · CITY CENTER')));
 
 let sa=boot('/superadmin/');
 await sa.until(()=>sa.t().includes('Super Admin Sign in'));
@@ -179,8 +179,8 @@ ok('dev admin: mutations log to dev_audit as developer, never audit_log or Felix
 // Scoped unit_id=2 (NIPA FELLOWSHIP): acts as Admin of NIPA with all privileges, unit scope enforced
 const devUnitMe=await api('/api/admin/me?unit_id=2');
 const UNIT_TABS=['overview','leaders','departments','engagements','accounts','members','events','programs','attendance','reports','assets','audit'];
-ok('dev admin (unit_id=2): returns admin role scoped to NIPA FELLOWSHIP with all 12 unit admin tabs',
- devUnitMe.role==='admin'&&devUnitMe.brand==='NIPA FELLOWSHIP · KHI CITY CENTRE'&&UNIT_TABS.every(x=>devUnitMe.tabs.includes(x))&&!devUnitMe.tabs.includes('units')&&!devUnitMe.tabs.includes('admins')&&!devUnitMe.tabs.includes('profile'));
+ok('dev admin (unit_id=2): returns admin role scoped to NIPA-MAIN CAMPUS FELLOWSHIP with all 12 unit admin tabs',
+ devUnitMe.role==='admin'&&devUnitMe.brand==='NIPA-MAIN CAMPUS FELLOWSHIP · CITY CENTER'&&UNIT_TABS.every(x=>devUnitMe.tabs.includes(x))&&!devUnitMe.tabs.includes('units')&&!devUnitMe.tabs.includes('admins')&&!devUnitMe.tabs.includes('profile'));
 const devUnitOv=await api('/api/admin/overview?unit_id=2');
 ok('dev admin (unit_id=2): overview scoped to NIPA only',devUnitOv.rows.length===1&&devUnitOv.rows[0].id===2);
 const devUnitLd=await api('/api/admin/leaders?unit_id=2');
@@ -207,8 +207,8 @@ dvc.click(dvc.btn('Units'));
 ok('/dev/ UI: Church -> Units tab reuses admin.jsx Units view',await dvc.until(()=>dvc.t().includes('Add a centre, branch or fellowship')));
 const scopeSel=dvc.qa('select').find(s=>[...s.options].some(o=>o.textContent.includes('Whole church (Super Admin)')));
 dvc.set(scopeSel,'2');
-ok('/dev/ UI: switching scope to NIPA FELLOWSHIP acts as unit Admin and hides Super Admin tabs',
- await dvc.until(()=>dvc.t().includes('Acting as Admin of NIPA FELLOWSHIP')&&!dvc.btn('Units')&&!dvc.btn('Admins')&&!!dvc.btn('Leaders')&&!!dvc.btn('Audit log')));
+ok('/dev/ UI: switching scope to NIPA-MAIN CAMPUS FELLOWSHIP acts as unit Admin and hides Super Admin tabs',
+ await dvc.until(()=>dvc.t().includes('Acting as Admin of NIPA-MAIN CAMPUS FELLOWSHIP')&&!dvc.btn('Units')&&!dvc.btn('Admins')&&!!dvc.btn('Leaders')&&!!dvc.btn('Audit log')));
 
 // Re-enable apps & confirm Super Admin and Admin still get 404 on /dev/ and /api/dev/* and cannot escalate via unit_id
 await devLogin('timothy');
@@ -311,7 +311,7 @@ ok('superadmin profile: shows System feature switches summary',await ms.until(()
 /* ---------- 7. Hierarchical Centre -> Branch / Fellowship Grouping ---------- */
 ms.click(ms.btn('Overview'));
 ok('hierarchy overview: renders centre row, Centre Subtotal, and indented child rows',
- await ms.until(()=>!!ms.q('tr.centre-row')&&ms.t().includes('Centre Subtotal:')&&ms.t().includes('↳ Matero Branch')&&ms.t().includes('↳ NIPA FELLOWSHIP')));
+ await ms.until(()=>!!ms.q('tr.centre-row')&&ms.t().includes('Centre Subtotal:')&&ms.t().includes('↳ NIPA- BURMA CAMPUS FELLOWSHIP')&&ms.t().includes('↳ NIPA-MAIN CAMPUS FELLOWSHIP')));
 
 ms.click(ms.btn('Units'));
 await ms.until(()=>!!ms.q('.unit-tree')&&!!ms.q('.unit-children'));
@@ -339,7 +339,7 @@ ok('hierarchy overview: reactively reflects LUSAKA CENTRE and Chilenje Fellowshi
 
 ms.click(ms.btn('Reports'));
 ok('hierarchy reports: shows optgroup dropdown, grouped Centre subtotals, and CHURCH-WIDE TOTAL',
- await ms.until(()=>ms.qa('select optgroup').length>=2&&ms.t().includes('KHI CITY CENTRE Subtotal')&&ms.t().includes('Lusaka Centre Subtotal')&&ms.t().includes('CHURCH-WIDE TOTAL')));
+ await ms.until(()=>ms.qa('select optgroup').length>=2&&ms.t().includes('CITY CENTER Subtotal')&&ms.t().includes('Lusaka Centre Subtotal')&&ms.t().includes('CHURCH-WIDE TOTAL')));
 
 ms.click(ms.btn('Attendance'));
 ok('hierarchy attendance: Fellowship summary groups by Centre with Roll-up and child rows',

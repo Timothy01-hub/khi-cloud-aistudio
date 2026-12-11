@@ -2,7 +2,7 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import {spawnSync} from 'node:child_process';
+import {spawn,spawnSync} from 'node:child_process';
 import {PassThrough} from 'node:stream';
 import w from '../src/index.js';
 import {serveStatic} from '../server.js';
@@ -131,8 +131,19 @@ fs.rmSync(tmpBase,{recursive:true,force:true});
 ok('serveStatic blocks sibling prefix directory traversal (dist-evil)',!travRes.body.includes('TOP_SECRET')&&travRes.body.includes('SPA'));
 ok('serveStatic serves legitimate asset inside dist root',legRes.status===200&&legRes.body.includes('console.log(1)'));
 
-const prodRun=spawnSync(process.execPath,['server.js','--prod'],{env:{...process.env,SUPABASE_URL:'',SUPABASE_SERVICE_KEY:''},encoding:'utf8'});
-ok('server.js --prod exits non-zero when Supabase env is missing',prodRun.status===1&&(prodRun.stderr||'').includes('SUPABASE_URL'));
+const prodStrict=spawnSync(process.execPath,['server.js','--prod'],{env:{...process.env,REQUIRE_SUPABASE:'true',SUPABASE_URL:'',SUPABASE_SERVICE_KEY:''},encoding:'utf8'});
+ok('server.js --prod exits non-zero when REQUIRE_SUPABASE=true and Supabase env is missing',prodStrict.status===1&&(prodStrict.stderr||'').includes('SUPABASE_URL'));
+
+const prodStandalone=await new Promise(resolve=>{
+ const ch=spawn(process.execPath,['server.js','--prod'],{env:{...process.env,PORT:'0',SUPABASE_URL:'',SUPABASE_SERVICE_KEY:''},stdio:['ignore','pipe','pipe']});
+ let out='',err='',done=false;
+ const fin=c=>{if(done)return;done=true;clearTimeout(tm);try{ch.kill('SIGTERM')}catch{}resolve({code:c,out,err})};
+ const tm=setTimeout(()=>fin(-1),6000);
+ ch.stdout.on('data',d=>{out+=d;if(out.includes('Server listening on'))fin(0)});
+ ch.stderr.on('data',d=>{err+=d});
+ ch.on('exit',c=>fin(c));
+});
+ok('server.js --prod boots cleanly in standalone mode when Supabase env is missing',prodStandalone.code===0&&prodStandalone.out.includes('Server listening on'));
 
 await mockApi('/api/demo/empty',{});
 const empBranches=await mockApi('/api/branches');

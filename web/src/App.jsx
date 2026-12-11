@@ -4,6 +4,7 @@ import {api} from './api.js';
 import {allCountryOf,currencyOf,formatPhoneDisplay} from './intl.js';
 import {LangSwitcher,useI18n} from './i18n.jsx';
 import {AppFooter,BrandLogo,CountrySelect,DevPinModal,FlagLangBadge,InternationalPhoneInput,LanguageSelect,MyDepartmentsView,NavMenu,OnlineGivingModal,ReceiptCard,RoleSwitcher,Scroll,UnitOptions,money} from './ui.jsx';
+import {GeoDirections} from './GeoMap.jsx';
 
 const fmt=d=>new Date(d+'T00:00:00Z').toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
 const useLoginBody=()=>useEffect(()=>{document.body.classList.add('login');return()=>document.body.classList.remove('login')},[]);
@@ -98,7 +99,7 @@ export function Privacy(){useLoginBody();return <div className="card login-box" 
 
 export function Blocked(){useLoginBody();return <div className="card login-box"><h2>Access blocked</h2><p>Switch off any VPN or proxy, make sure you are in Zambia, then refresh. If you think this is a mistake, contact the church office.</p></div>}
 
-const Geo=({r,k})=>r.lat==null?null:<><button type="button" className="ghost" data-k={k} data-lat={r.lat} data-lng={r.lng} data-name={r.title} onClick={e=>window.khRoute(e.currentTarget)}>📍 Get directions from my location</button><div className="map" id={'map-'+k} hidden/><p className="muted" id={'info-'+k}/></>;
+const Geo=({r,k})=>r.lat==null?null:<GeoDirections r={r} k={k}/>;
 
 export function About({brand}){const [p,setP]=useState({vision:'To reach all nations for Christ',mission:"Raising true Christians who will impact nations with God's kingdom.",founded:2015,email:'kingdomheralds.info@gmail.com'});
  useEffect(()=>{api('/api/about').then(setP).catch(()=>{})},[]);

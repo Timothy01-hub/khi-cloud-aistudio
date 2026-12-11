@@ -3,7 +3,7 @@ import {useSearchParams} from 'react-router-dom';
 import {api} from './api.js';
 import {ALL_COUNTRIES,ASSET_CATEGORIES,ASSET_CONDITIONS,COUNTRIES,CURRENCIES,DEFAULT_INTL,LANGUAGES,SECRETARY_DELEGABLE,SECRETARY_DELEGABLE_KEYS,allCountryOf,convertAmount,countryOf,currencyOf,formatDateDDMMYYYY,formatEngagementNotice,formatPhoneDisplay,formatShortDayDate,languageOf,phoneMatches} from './intl.js';
 import {useI18n} from './i18n.jsx';
-import {AppFooter,BrandLogo,CountrySelect,DevPinModal,DialBadge,FlagLangBadge,InternationalPhoneInput,LanguageSelect,Loading,Modal,Msg,MyDepartmentsView,NavMenu,OnlineGivingModal,People,Pin,ReceiptCard,RoleSwitcher,Scroll,Stats,UnitBadge,UnitOptions,buildCountryUnitTree,day,deptDisplayName,money,readAttachment,readImage,today,useAct,useData,useLogout,when} from './ui.jsx';
+import {AppFooter,BrandLogo,CountrySelect,DevPinModal,DialBadge,FlagLangBadge,InternationalPhoneInput,LanguageSelect,Loading,Modal,Msg,MyDepartmentsView,NavMenu,OnlineGivingModal,Pagination,People,Pin,ReceiptCard,RoleSwitcher,Scroll,Stats,UnitBadge,UnitOptions,buildCountryUnitTree,day,deptDisplayName,money,readAttachment,readImage,today,useAct,useData,useLogout,when} from './ui.jsx';
 import {Reports} from './reports.jsx';
 
 const small={padding:'.2rem .6rem',width:'auto'};
@@ -266,12 +266,24 @@ function Accounts({unitId=''}){
 
 function Members({unitId='',apiBase='/api/admin',singleUnit=false}){
  const {t}=useI18n();
- const [d,load,err]=useData(uPath(`${apiBase}/members`,unitId)),[msg,setMsg]=useState(''),[q,setQ]=useState(''),[br,setBr]=useState(''),[ccFilter,setCcFilter]=useState('ALL'),[langFilter,setLangFilter]=useState('ALL'),[editing,setEditing]=useState(null),act=useUAct(setMsg,load,unitId);
+ const [d,load,err]=useData(uPath(`${apiBase}/members`,unitId)),[msg,setMsg]=useState(''),[q,setQ]=useState(''),[br,setBr]=useState(''),[ccFilter,setCcFilter]=useState('ALL'),[langFilter,setLangFilter]=useState('ALL'),[deptFilter,setDeptFilter]=useState('ALL'),[page,setPage]=useState(1),[editing,setEditing]=useState(null),act=useUAct(setMsg,load,unitId);
+ useEffect(()=>{setPage(1)},[q,br,ccFilter,langFilter,deptFilter,unitId]);
  if(!d)return <Loading err={err}/>;
  const availCountries=[...new Set([...(d.fellowships||[]),...(d.rows||[])].map(u=>String(u.country_code||'ZM').toUpperCase()))];
  const availLangs=[...new Set((d.rows||[]).map(m=>String(m.preferred_language||'en').toLowerCase()))];
+ const availDeptNames=[...new Set((d.rows||[]).flatMap(m=>Array.isArray(m.department_names)?m.department_names:[]))].sort((a,b)=>a.localeCompare(b));
  const fellowships=ccFilter==='ALL'?d.fellowships:d.fellowships.filter(u=>String(u.country_code||'ZM').toUpperCase()===ccFilter);
- const ql=q.trim().toLowerCase(),rows=d.rows.filter(m=>(ccFilter==='ALL'||String(m.country_code||'ZM').toUpperCase()===ccFilter)&&(langFilter==='ALL'||String(m.preferred_language||'en').toLowerCase()===langFilter)&&(!br||String(m.branch_id)===br)&&(!ql||m.full_name.toLowerCase().includes(ql)||phoneMatches(m.phone,q)));
+ const ql=q.trim().toLowerCase(),rows=(d.rows||[]).filter(m=>{
+  const dNames=Array.isArray(m.department_names)?m.department_names:[];
+  const deptOk=deptFilter==='ALL'
+   ||(deptFilter==='IN_DEPT'&&dNames.length>0)
+   ||(deptFilter==='MERE'&&dNames.length===0)
+   ||(deptFilter.startsWith('dept:')&&dNames.includes(deptFilter.slice(5)));
+  return deptOk&&(ccFilter==='ALL'||String(m.country_code||'ZM').toUpperCase()===ccFilter)&&(langFilter==='ALL'||String(m.preferred_language||'en').toLowerCase()===langFilter)&&(!br||String(m.branch_id)===br)&&(!ql||m.full_name.toLowerCase().includes(ql)||phoneMatches(m.phone,q));
+ });
+ const totalPages=Math.max(1,Math.ceil(rows.length/25));
+ const safePage=Math.min(page,totalPages);
+ const pagedRows=rows.slice((safePage-1)*25,safePage*25);
  const canUnlock=apiBase==='/api/admin';
  const canMove=!singleUnit||(d.fellowships||[]).length>1;
  const saveMember=async e=>{
@@ -298,17 +310,24 @@ function Members({unitId='',apiBase='/api/admin',singleUnit=false}){
    <input placeholder="Search member by name or phone…" value={q} onChange={e=>setQ(e.target.value)}/>
    {availCountries.length>1&&<select aria-label="Country filter" value={ccFilter} onChange={e=>{setCcFilter(e.target.value);setBr('')}}><option value="ALL">{t('all_countries','All Countries')}</option>{availCountries.map(cc=>{const c=allCountryOf(cc);return <option key={cc} value={cc}>{c.flag} {c.name}</option>})}</select>}
    {availLangs.length>1&&<select aria-label="Language filter" value={langFilter} onChange={e=>setLangFilter(e.target.value)}><option value="ALL">{t('all_languages','All Languages')}</option>{availLangs.map(lc=>{const l=languageOf(lc);return <option key={lc} value={lc}>{l.name} ({l.short})</option>})}</select>}
-   {!singleUnit&&<select value={br} onChange={e=>setBr(e.target.value)}><option value="">{t('all_fellowships','All fellowships')}</option><UnitOptions units={fellowships}/></select>}
+   {!singleUnit&&<select aria-label="Fellowship filter" value={br} onChange={e=>setBr(e.target.value)}><option value="">{t('all_fellowships','All fellowships')}</option><UnitOptions units={fellowships}/></select>}
+   <select aria-label="Department filter" value={deptFilter} onChange={e=>setDeptFilter(e.target.value)}>
+    <option value="ALL">All Members (Dept &amp; General)</option>
+    <option value="IN_DEPT">In Departments</option>
+    <option value="MERE">General / Mere Members</option>
+    {availDeptNames.map(dn=><option key={dn} value={`dept:${dn}`}>{dn}</option>)}
+   </select>
   </div></div>
   <Scroll><table><thead><tr><th>{t('hdr_member','Member')}</th><th>{t('hdr_phone','Phone')}</th><th>{canMove?'Fellowship (change if wrong)':t('church','Church')}</th><th className="r">{t('hdr_pledged','Pledged')}</th><th className="r">{t('hdr_paid','Paid')}</th><th/></tr></thead><tbody>
-   {!rows.length?<tr><td colSpan={6} className="muted">No matching members found.</td></tr>:rows.map(m=>{const cc=m.country_code||'ZM';return <tr key={m.id}><td><div style={{display:'flex',alignItems:'center',gap:'.4rem',flexWrap:'wrap'}}><span>{m.full_name}</span><FlagLangBadge countryCode={cc} lang={m.preferred_language||'en'}/>{m.locked&&<span className="badge">LOCKED</span>}</div></td>
+   {!pagedRows.length?<tr><td colSpan={6} className="muted">No matching members found.</td></tr>:pagedRows.map(m=>{const cc=m.country_code||'ZM';const dNames=Array.isArray(m.department_names)?m.department_names:[];return <tr key={m.id}><td><div style={{display:'flex',alignItems:'center',gap:'.4rem',flexWrap:'wrap'}}><span>{m.full_name}</span><FlagLangBadge countryCode={cc} lang={m.preferred_language||'en'}/>{m.locked&&<span className="badge">LOCKED</span>}</div><div className="muted" style={{fontSize:'.75rem'}}>{dNames.length?dNames.join(', '):'General Member'}</div></td>
     <td><span style={{display:'inline-flex',alignItems:'center',gap:'.35rem',flexWrap:'wrap'}}><DialBadge phone={m.phone} countryCode={cc}/><span className="mono">{formatPhoneDisplay(m.phone,cc)}</span></span></td>
     <td>{canMove?<select value={m.branch_id} onChange={e=>act(`${apiBase}/member`,{a:'move',id:m.id,branch:e.target.value})}><UnitOptions units={d.fellowships}/></select>:<span>{m.bn||d.fellowships?.[0]?.name||'—'}</span>}</td>
     <td className="r">{money(m.pledged,m.currency_code||'ZMW')}</td><td className="r">{money(m.paid,m.currency_code||'ZMW')}</td><td style={{display:'flex',gap:'.3rem',flexWrap:'wrap'}}>
      <button type="button" className="ghost" style={small} onClick={()=>setEditing({id:m.id,full_name:m.full_name,phone:m.phone,country_code:cc,preferred_language:m.preferred_language||'en'})}>{t('edit','Edit')}</button>
      <button className="ghost" style={small} onClick={()=>window.confirm('Reset password?')&&act(`${apiBase}/member`,{a:'reset',id:m.id})}>Reset password</button>
      {canUnlock&&m.locked&&<button style={small} onClick={()=>act('/api/admin/unlock',{ident:m.phone})}>Unlock</button>}
-    </td></tr>})}</tbody></table></Scroll></>;
+    </td></tr>})}</tbody></table></Scroll>
+  <Pagination page={safePage} total={rows.length} pageSize={25} onPage={setPage}/></>;
 }
 
 const EXP_CATS=['Utilities','Welfare','Maintenance','Transport','Supplies','Ministry Event','Equipment','Other'];
@@ -559,7 +578,7 @@ function Form({ev,fellowships,departments=[],act,setMsg,canAll,initial=null,onDo
   <input placeholder="Short description" value={v.description} onChange={set('description')}/>
   <select value={effBranch} onChange={set('branch')} required={!canAll}><option value="">{canAll?'All churches':'Choose the church…'}</option><UnitOptions units={fellowships}/></select>
   <DutyAssignmentBuilder departments={departments} value={v.assignments} onChange={assignments=>setV(x=>({...x,assignments}))}/>
-  <label className="muted">Pin the venue on the map {cc==='ZM'?'(Zambia only) ':''}— click the map or type coordinates</label><Pin lat={v.lat} lng={v.lng} countryCode={cc} onPick={(lat,lng)=>setV(x=>({...x,lat,lng}))}/>
+  <label className="muted">Pin the venue on the map {cc==='ZM'?'(Zambia only) ':''}— click the map or type coordinates</label><Pin lat={v.lat} lng={v.lng} countryCode={cc} onPick={(lat,lng)=>setV(x=>({...x,lat,lng}))} onPreset={p=>setV(x=>({...x,lat:p.lat.toFixed(6),lng:p.lng.toFixed(6),location:x.location||p.location}))}/>
   <div className="grid"><input placeholder="Latitude e.g. -15.4167" value={v.lat} onChange={set('lat')}/><input placeholder="Longitude e.g. 28.2833" value={v.lng} onChange={set('lng')}/></div>
   <label className="muted">Banner image (JPG/PNG/WEBP, max 3MB — shown in full to members)</label>
   <input type="file" accept="image/*" key={v.banner?'f1':'f0'} onChange={async e=>{const f=e.target.files[0];if(!f)return;try{const b=await readImage(f);setV(x=>({...x,banner:b}))}catch(x){setMsg('Error: '+x.message)}}}/>
@@ -627,9 +646,11 @@ function Content({which,unitId='',apiBase='/api/admin',singleUnit=false}){
 function AdminAtt({unitId=''}){
  const {t}=useI18n();
  const [sp,setSp]=useSearchParams(),g=k=>sp.get(k)||'',[qq,setQq]=useState(g('q')),[msg,setMsg]=useState(''),[preview,setPreview]=useState(null);
+ const [deptFilter,setDeptFilter]=useState('ALL'),[dirPage,setDirPage]=useState(1);
  const [d,load,err]=useData(uPath(`/api/admin/attendance?branch=${g('branch')}&k=${g('k')}&q=${encodeURIComponent(g('q'))}&svc=${g('svc')}`,unitId));
  const [svcForm,setSvcForm]=useState({branch:'',service_date:today(),service_time:'09:00',service_type:'Sunday Service',department_id:'',custom_duties:'',sms_enabled:true});
  const act=useUAct(setMsg,load,unitId);
+ useEffect(()=>{setDirPage(1)},[g('branch'),g('k'),g('q'),deptFilter,unitId]);
  const set=(o)=>{const n=new URLSearchParams(sp);Object.entries(o).forEach(([k,v])=>v?n.set(k,v):n.delete(k));setSp(n)};if(!d)return <Loading err={err}/>;
  const byCountry=buildCountryUnitTree(d.summary);
  const multiCountry=byCountry.length>1;
@@ -637,6 +658,18 @@ function AdminAtt({unitId=''}){
   const dp=(d.departments||[]).find(x=>String(x.id)===String(did));
   setSvcForm(f=>({...f,department_id:did,custom_duties:dp?.standard_duties||''}));
  };
+ const dirDeptNames=[...new Set((d.people||[]).flatMap(p=>Array.isArray(p.department_names)?p.department_names:[]))].sort((a,b)=>a.localeCompare(b));
+ const filteredPeople=(d.people||[]).filter(p=>{
+  const dNames=Array.isArray(p.department_names)?p.department_names:[];
+  if(deptFilter==='ALL')return true;
+  if(deptFilter==='IN_DEPT')return dNames.length>0;
+  if(deptFilter==='MERE')return dNames.length===0;
+  if(deptFilter.startsWith('dept:'))return dNames.includes(deptFilter.slice(5));
+  return true;
+ });
+ const dirTotalPages=Math.max(1,Math.ceil(filteredPeople.length/25));
+ const safeDirPage=Math.min(dirPage,dirTotalPages);
+ const pagedPeople=filteredPeople.slice((safeDirPage-1)*25,safeDirPage*25);
  return <><Msg m={msg}/><DispatchPreviewBanner preview={preview} onClose={()=>setPreview(null)}/><form className="card noprint" onSubmit={e=>{e.preventDefault();set({q:qq})}}><div className="grid"><select value={g('branch')} onChange={e=>set({branch:e.target.value})}><option value="">{t('all_fellowships','All fellowships')}</option><UnitOptions units={d.fellowships}/></select>
   <select value={g('k')} onChange={e=>set({k:e.target.value})}><option value="">Members &amp; visitors</option><option value="member">Members only</option><option value="visitor">Visitors only</option></select><input value={qq} onChange={e=>setQq(e.target.value)} placeholder="Search name or phone"/></div><button>Filter</button></form>
   <h3>Fellowship summary</h3><Scroll><table><thead><tr><th>{t('church','Church')}</th><th className="r">Members</th><th className="r">Visitors</th><th className="r">Latest service (date · present)</th></tr></thead><tbody>
@@ -676,7 +709,17 @@ function AdminAtt({unitId=''}){
    <button style={{width:'auto'}}>Assign service duty</button>
   </form>}
   {(d.serviceSchedules||[]).length>0&&<DutySchedulePanel schedules={d.serviceSchedules} filterType="service" title="Service Duty SMS Schedule" act={act} onPreview={setPreview}/>}
-  <h3>People directory</h3><People rows={d.people} branch act={r=>r.kind==='visitor'?<button type="button" className="ghost" style={small} onClick={()=>act('/api/admin/attendance',{a:'convert',id:r.id})}>Make member</button>:null}/></>;
+  <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',gap:'.5rem',flexWrap:'wrap',marginTop:'.85rem'}}>
+   <h3 style={{margin:0}}>People directory</h3>
+   <select aria-label="Directory department filter" style={{width:'auto',margin:0}} value={deptFilter} onChange={e=>setDeptFilter(e.target.value)}>
+    <option value="ALL">All Members (Dept &amp; General)</option>
+    <option value="IN_DEPT">In Departments</option>
+    <option value="MERE">General / Mere Members</option>
+    {dirDeptNames.map(dn=><option key={dn} value={`dept:${dn}`}>{dn}</option>)}
+   </select>
+  </div>
+  <People rows={pagedPeople} branch act={r=>r.kind==='visitor'?<button type="button" className="ghost" style={small} onClick={()=>act('/api/admin/attendance',{a:'convert',id:r.id})}>Make member</button>:null}/>
+  <Pagination page={safeDirPage} total={filteredPeople.length} pageSize={25} onPage={setDirPage}/></>;
 }
 
 function Audit({unitId='',apiBase='/api/admin'}){
@@ -696,9 +739,9 @@ const KWORD={center:'Centre',branch:'Branch',fellowship:'Fellowship'};
 const preview=(n,k)=>{const t=n.trim(),u=t.toUpperCase(),w=KWORD[k].toUpperCase();return u.endsWith(w)||(k==='center'&&u.endsWith('CENTER'))?t:t+' '+KWORD[k]};
 const COND=['New','Good','Fair','Poor','Needs repair'];
 
-function UnitEdit({u,all,act,isChild=false,onAddChild}){
+function UnitEdit({u,all,act,isChild=false,onAddChild,adminScoped=false,endpoint='/api/admin/fellowships',isAssignedParent=false}){
  const {t}=useI18n();
- const [v,setV]=useState({name:u.name,kind:u.kind,parent:u.parent_id||'',country_code:u.country_code||'ZM',currency_code:u.currency_code||'ZMW',default_lang:u.default_lang||'en',momo:u.momo_number||''});
+ const [v,setV]=useState({name:u.name,kind:u.kind,parent:u.parent_id||'',country_code:u.country_code||'ZM',currency_code:u.currency_code||'ZMW',default_lang:u.default_lang||'en',momo:u.momo_number||'',is_main:!!u.is_main});
  const set=k=>e=>{const val=e.target.value;setV(x=>({...x,[k]:val}))};
  const onParentChange=e=>{
   const pid=e.target.value;
@@ -715,7 +758,21 @@ function UnitEdit({u,all,act,isChild=false,onAddChild}){
  };
  const cMeta=countryOf(v.country_code);
  const title=preview(v.name||u.name,v.kind);
- return <form className={'card '+(u.kind==='center'?'unit-centre':isChild?'unit-child':'')} onSubmit={e=>{e.preventDefault();act('/api/admin/fellowships',{a:'save',id:u.id,...v})}}>
+ if(adminScoped&&(isAssignedParent||u.kind!=='fellowship')){
+  return <div className={'card '+(u.kind==='center'?'unit-centre':isChild?'unit-child':'')}>
+   <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',gap:'.5rem',flexWrap:'wrap'}}>
+    <div style={{display:'flex',alignItems:'center',gap:'.45rem',flexWrap:'wrap'}}>
+     {isChild&&<span className="muted">↳</span>}
+     <b>{u.kind==='center'?title.toUpperCase():title}</b>
+     <UnitBadge kind={u.kind} isMain={u.is_main} countryCode={u.country_code||'ZM'} currencyCode={u.currency_code||'ZMW'} defaultLang={u.default_lang||'en'}/>
+     {u.momo_number&&<span className="muted">· MoMo: {formatPhoneDisplay(u.momo_number,u.country_code)}</span>}
+    </div>
+    {(u.kind==='center'||u.kind==='branch')&&onAddChild&&<button type="button" className="ghost" style={{width:'auto',margin:0,padding:'.32rem .75rem',fontSize:'.82rem'}} onClick={()=>onAddChild(u.id)}>{t('add_fellowship_btn','+ Add Fellowship')}</button>}
+   </div>
+  </div>;
+ }
+ const parentChoices=adminScoped?all.filter(x=>x.id!==u.id&&['center','branch'].includes(x.kind)):all;
+ return <form className={'card '+(u.kind==='center'?'unit-centre':isChild?'unit-child':'')} onSubmit={e=>{e.preventDefault();act(endpoint,{a:'save',id:u.id,...v})}}>
   <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',gap:'.5rem',flexWrap:'wrap',marginBottom:'.35rem'}}>
    <div style={{display:'flex',alignItems:'center',gap:'.45rem',flexWrap:'wrap'}}>
     {isChild&&<span className="muted">↳</span>}
@@ -723,29 +780,56 @@ function UnitEdit({u,all,act,isChild=false,onAddChild}){
     <UnitBadge kind={u.kind} isMain={u.is_main} countryCode={u.country_code||'ZM'} currencyCode={u.currency_code||'ZMW'} defaultLang={u.default_lang||'en'}/>
     {u.momo_number&&<span className="muted">· MoMo: {formatPhoneDisplay(u.momo_number,u.country_code)}</span>}
    </div>
-   {u.kind==='center'&&onAddChild&&<button type="button" className="ghost" style={{width:'auto',margin:0,padding:'.32rem .75rem',fontSize:'.82rem'}} onClick={()=>onAddChild(u.id)}>{t('add_child_btn','+ Add Fellowship / Branch under this Centre')}</button>}
+   {u.kind==='center'&&onAddChild&&<button type="button" className="ghost" style={{width:'auto',margin:0,padding:'.32rem .75rem',fontSize:'.82rem'}} onClick={()=>onAddChild(u.id)}>{adminScoped?t('add_fellowship_btn','+ Add Fellowship'):t('add_child_btn','+ Add Fellowship / Branch under this Centre')}</button>}
   </div>
   <input value={v.name} onChange={set('name')} required/>
-  <select value={v.kind} onChange={set('kind')}><option value="center">{t('centre','Centre')}</option><option value="branch">{t('branch','Branch')}</option><option value="fellowship">{t('fellowship','Fellowship')}</option></select>
-  <select value={v.parent} onChange={onParentChange}><option value="">{t('no_parent','Stands on its own (no parent)')}</option><UnitOptions units={all} excludeId={u.id}/></select>
-  <div className="grid">
-   <CountrySelect ariaLabel="Country" value={v.country_code} onChange={onCountryChange}/>
-   <select aria-label="Currency" value={v.currency_code} onChange={set('currency_code')} disabled={cMeta.currencies.length<=1}>{cMeta.currencies.map(cur=>{const cm=currencyOf(cur);return <option key={cur} value={cur}>{cm.code} · {cm.symbol} ({cm.name})</option>})}</select>
-   <LanguageSelect ariaLabel="Default Branch Language" value={v.default_lang} onChange={dl=>setV(x=>({...x,default_lang:dl}))}/>
-  </div>
-  <input value={v.momo} onChange={set('momo')} placeholder={`${t('momo_ph','Mobile-money number')} (${cMeta.sampleMomo})`}/><button className="ghost">{t('save_changes','Save changes')}</button></form>;
+  {adminScoped?<>
+   <div style={{display:'flex',alignItems:'center',gap:'.45rem',flexWrap:'wrap',margin:'.25rem 0'}}>
+    <span className="tag physical">{t('fellowship','Fellowship')}</span>
+    <span className="muted" style={{fontSize:'.78rem'}}>{t('centres_superadmin_only','Centres can only be created by Super Admin')}</span>
+   </div>
+   <select aria-label={t('parent_centre_lbl','Parent Centre')} value={v.parent} onChange={onParentChange} disabled={parentChoices.length<=1}>
+    {parentChoices.map(p=><option key={p.id} value={p.id}>{p.label||p.name}</option>)}
+   </select>
+   <div className="grid">
+    <input value={`${cMeta.flag} ${cMeta.name} (${v.currency_code} · ${currencyOf(v.currency_code).symbol})`} disabled aria-label={t('inherited_country_cur','Inherited Country & Currency')}/>
+    <LanguageSelect ariaLabel="Default Branch Language" value={v.default_lang} onChange={dl=>setV(x=>({...x,default_lang:dl}))}/>
+   </div>
+  </>:<>
+   <select value={v.kind} onChange={set('kind')}><option value="center">{t('centre','Centre')}</option><option value="branch">{t('branch','Branch')}</option><option value="fellowship">{t('fellowship','Fellowship')}</option></select>
+   <select value={v.parent} onChange={onParentChange}><option value="">{t('no_parent','Stands on its own (no parent)')}</option><UnitOptions units={all} excludeId={u.id}/></select>
+   <div className="grid">
+    <CountrySelect ariaLabel="Country" value={v.country_code} onChange={onCountryChange}/>
+    <select aria-label="Currency" value={v.currency_code} onChange={set('currency_code')} disabled={cMeta.currencies.length<=1}>{cMeta.currencies.map(cur=>{const cm=currencyOf(cur);return <option key={cur} value={cur}>{cm.code} · {cm.symbol} ({cm.name})</option>})}</select>
+    <LanguageSelect ariaLabel="Default Branch Language" value={v.default_lang} onChange={dl=>setV(x=>({...x,default_lang:dl}))}/>
+   </div>
+   {v.kind==='center'&&<label className="muted" style={{display:'inline-flex',alignItems:'center',gap:'.45rem',margin:'.2rem 0',width:'auto'}}>
+    <input type="checkbox" style={{width:'auto',margin:0}} checked={!!v.is_main} onChange={e=>setV(x=>({...x,is_main:e.target.checked}))}/>
+    <span>Mark as MAIN Centre</span>
+   </label>}
+  </>}
+  <InternationalPhoneInput value={v.momo} countryCode={v.country_code} onChange={val=>setV(x=>({...x,momo:val}))} placeholder={`${t('momo_ph','Mobile-money number')} (${cMeta.sampleMomo})`} ariaLabel={t('momo_ph','Mobile-money number')}/>
+  <button className="ghost">{t('save_changes','Save changes')}</button></form>;
 }
 
-function Units({unitId='',onChange}){
+function Units({unitId='',onChange,adminScoped=false}){
  const {t}=useI18n();
- const [d,load,err]=useData(uPath('/api/admin/fellowships',unitId)),[msg,setMsg]=useState(''),act=useUAct(setMsg,async()=>{await load();onChange?.()},unitId);
- const E0={name:'',kind:'center',parent:'',country_code:'ZM',currency_code:'ZMW',default_lang:'en',momo:''},[v,setV]=useState(E0),formRef=useRef(null),nameRef=useRef(null);
+ const endpoint=adminScoped?'/api/admin/branch-fellowships':'/api/admin/fellowships';
+ const [d,load,err]=useData(uPath(endpoint,unitId)),[msg,setMsg]=useState(''),act=useUAct(setMsg,async()=>{await load();onChange?.()},unitId);
+ const E0={name:'',kind:adminScoped?'fellowship':'center',parent:'',country_code:'ZM',currency_code:'ZMW',default_lang:'en',momo:'',is_main:false},[v,setV]=useState(E0),formRef=useRef(null),nameRef=useRef(null);
+ const unitList=Array.isArray(d)?d:(d?.units||[]);
+ const assignedParent=!Array.isArray(d)?(d?.parentUnit||unitList[0]||null):null;
+ useEffect(()=>{
+  if(adminScoped&&assignedParent){
+   setV(x=>x.parent===String(assignedParent.id)&&x.kind==='fellowship'?x:({...x,kind:'fellowship',parent:String(assignedParent.id),country_code:assignedParent.country_code||'ZM',currency_code:assignedParent.currency_code||countryOf(assignedParent.country_code||'ZM').currency,default_lang:assignedParent.default_lang||'en'}));
+  }
+ },[adminScoped,assignedParent?.id,assignedParent?.country_code,assignedParent?.currency_code,assignedParent?.default_lang]);
  if(!d)return <Loading err={err}/>;
  const set=k=>e=>{const val=e.target.value;setV(x=>({...x,[k]:val}))};
  const onParentChange=e=>{
   const pid=e.target.value;
   if(!pid){setV(x=>({...x,parent:''}));return}
-  const pUnit=d.find(x=>String(x.id)===String(pid));
+  const pUnit=unitList.find(x=>String(x.id)===String(pid));
   if(pUnit){
    const cc=pUnit.country_code||'ZM';
    setV(x=>({...x,parent:pid,country_code:cc,currency_code:pUnit.currency_code||countryOf(cc).currency,default_lang:pUnit.default_lang||x.default_lang||'en'}));
@@ -756,38 +840,68 @@ function Units({unitId='',onChange}){
   setV(x=>({...x,country_code:cc,currency_code:cMeta.currencies.includes(x.currency_code)?x.currency_code:cMeta.currency}));
  };
  const prefillUnder=cid=>{
-  const pUnit=d.find(x=>x.id===cid);
+  const pUnit=unitList.find(x=>x.id===cid)||assignedParent;
   const cc=pUnit?.country_code||'ZM';
   setV({...E0,kind:'fellowship',parent:String(cid),country_code:cc,currency_code:pUnit?.currency_code||countryOf(cc).currency,default_lang:pUnit?.default_lang||'en'});
   formRef.current?.scrollIntoView?.({behavior:'smooth',block:'nearest'});
   nameRef.current?.focus?.();
  };
  const cMeta=countryOf(v.country_code);
- const byCountry=buildCountryUnitTree(d);
- return <><Msg m={msg}/><form ref={formRef} className="card" onSubmit={async e=>{e.preventDefault();const r=await act('/api/admin/fellowships',{a:'add',...v});if(r)setV(E0)}}><h3>{t('add_unit_title','Add a centre, branch or fellowship')}</h3>
-  <input ref={nameRef} placeholder="Name, e.g. Lusaka" value={v.name} onChange={set('name')} required/>
-  <select value={v.kind} onChange={set('kind')}><option value="center">{t('centre','Centre')}</option><option value="branch">{t('branch','Branch')}</option><option value="fellowship">{t('fellowship','Fellowship')}</option></select>
-  <select value={v.parent} onChange={onParentChange}><option value="">{t('no_parent','Stands on its own (no parent)')}</option><UnitOptions units={d}/></select>
-  <div className="grid">
-   <CountrySelect ariaLabel="Country" value={v.country_code} onChange={onCountryChange}/>
-   <select aria-label="Currency" value={v.currency_code} onChange={set('currency_code')} disabled={cMeta.currencies.length<=1}>{cMeta.currencies.map(cur=>{const cm=currencyOf(cur);return <option key={cur} value={cur}>{cm.code} · {cm.symbol} ({cm.name})</option>})}</select>
-   <LanguageSelect ariaLabel="Default Branch Language" value={v.default_lang} onChange={dl=>setV(x=>({...x,default_lang:dl}))}/>
-  </div>
-  <input placeholder={`${t('momo_ph','Mobile-money number')} (optional, e.g. ${cMeta.sampleMomo})`} value={v.momo} onChange={set('momo')}/>
+ const byCountry=buildCountryUnitTree(unitList);
+ const resetAfterAdd=()=>{
+  if(adminScoped&&assignedParent){
+   setV({name:'',kind:'fellowship',parent:String(assignedParent.id),country_code:assignedParent.country_code||'ZM',currency_code:assignedParent.currency_code||countryOf(assignedParent.country_code||'ZM').currency,default_lang:assignedParent.default_lang||'en',momo:'',is_main:false});
+  }else setV(E0);
+ };
+ return <><Msg m={msg}/><form ref={formRef} className="card" onSubmit={async e=>{e.preventDefault();const r=await act(endpoint,{a:'add',...v});if(r)resetAfterAdd()}}>
+  <h3>{adminScoped?t('admin_fellowships_title','Add a fellowship under your assigned Centre'):t('add_unit_title','Add a centre, branch or fellowship')}</h3>
+  <input ref={nameRef} placeholder={adminScoped?'Fellowship name, e.g. UNZA':'Name, e.g. Lusaka'} value={v.name} onChange={set('name')} required/>
+  {adminScoped?<>
+   <div style={{display:'flex',alignItems:'center',gap:'.45rem',flexWrap:'wrap',margin:'.25rem 0'}}>
+    <span className="tag physical">{t('fellowship','Fellowship')}</span>
+    <span className="muted" style={{fontSize:'.78rem'}}>{t('centres_superadmin_only','Centres can only be created by Super Admin')}</span>
+   </div>
+   <label className="muted" style={{margin:'.35rem 0 .15rem 0',display:'block'}}>{t('parent_centre_lbl','Parent Centre')}
+    <select aria-label={t('parent_centre_lbl','Parent Centre')} value={v.parent} onChange={onParentChange} disabled>
+     {assignedParent&&<option value={assignedParent.id}>{assignedParent.label||assignedParent.name}</option>}
+    </select>
+   </label>
+   <div className="grid">
+    <label className="muted" style={{margin:0}}>{t('inherited_country_cur','Inherited Country & Currency')}
+     <input value={`${cMeta.flag} ${cMeta.name} (${v.currency_code} · ${currencyOf(v.currency_code).symbol})`} disabled aria-label={t('inherited_country_cur','Inherited Country & Currency')}/>
+    </label>
+    <label className="muted" style={{margin:0}}>{t('default_lang_lbl','Default Branch Language')}
+     <LanguageSelect ariaLabel="Default Branch Language" value={v.default_lang} onChange={dl=>setV(x=>({...x,default_lang:dl}))}/>
+    </label>
+   </div>
+  </>:<>
+   <select value={v.kind} onChange={set('kind')}><option value="center">{t('centre','Centre')}</option><option value="branch">{t('branch','Branch')}</option><option value="fellowship">{t('fellowship','Fellowship')}</option></select>
+   <select value={v.parent} onChange={onParentChange}><option value="">{t('no_parent','Stands on its own (no parent)')}</option><UnitOptions units={unitList}/></select>
+   <div className="grid">
+    <CountrySelect ariaLabel="Country" value={v.country_code} onChange={onCountryChange}/>
+    <select aria-label="Currency" value={v.currency_code} onChange={set('currency_code')} disabled={cMeta.currencies.length<=1}>{cMeta.currencies.map(cur=>{const cm=currencyOf(cur);return <option key={cur} value={cur}>{cm.code} · {cm.symbol} ({cm.name})</option>})}</select>
+    <LanguageSelect ariaLabel="Default Branch Language" value={v.default_lang} onChange={dl=>setV(x=>({...x,default_lang:dl}))}/>
+   </div>
+  </>}
+  <InternationalPhoneInput value={v.momo} countryCode={v.country_code} onChange={val=>setV(x=>({...x,momo:val}))} placeholder={`${t('momo_ph','Mobile-money number')} (optional, e.g. ${cMeta.sampleMomo})`} ariaLabel={t('momo_ph','Mobile-money number')}/>
+  {!adminScoped&&v.kind==='center'&&<label className="muted" style={{display:'inline-flex',alignItems:'center',gap:'.45rem',margin:'.2rem 0',width:'auto'}}>
+   <input type="checkbox" style={{width:'auto',margin:0}} checked={!!v.is_main} onChange={e=>setV(x=>({...x,is_main:e.target.checked}))}/>
+   <span>Mark as MAIN Centre</span>
+  </label>}
   <p className="muted">It will appear as: <b>{v.name.trim()?preview(v.name,v.kind):'…'}</b> · {cMeta.flag} {v.currency_code} ({currencyOf(v.currency_code).symbol}) · 🌐 {v.default_lang.toUpperCase()}</p>
   <button>{t('add','Add')}</button></form>
   <div className="unit-tree">
    {byCountry.map(({code,country,groups,standalone})=><div key={'uc-'+code} style={{display:'grid',gap:'.75rem'}}>
     <div className="country-hdr"><span>{country.flag} {country.name.toUpperCase()}</span><span className="muted">{code==='ZM'?`${t('headquarters','Headquarters')} · `:''}{country.currency} ({country.symbol}) · {country.dial}</span></div>
     {groups.map(({centre,children})=><div key={'ut-'+centre.id} style={{display:'grid',gap:'.75rem'}}>
-     <UnitEdit key={[centre.id,centre.name,centre.kind,centre.parent_id,centre.country_code,centre.currency_code,centre.default_lang,centre.momo_number].join('|')} u={centre} all={d} act={act} onAddChild={prefillUnder}/>
+     <UnitEdit key={[centre.id,centre.name,centre.kind,centre.parent_id,centre.country_code,centre.currency_code,centre.default_lang,centre.momo_number,centre.is_main].join('|')} u={centre} all={unitList} act={act} onAddChild={prefillUnder} adminScoped={adminScoped} endpoint={endpoint} isAssignedParent={adminScoped&&assignedParent?.id===centre.id}/>
      {children.length>0&&<div className="unit-children">
-      {children.map(ch=><UnitEdit key={[ch.id,ch.name,ch.kind,ch.parent_id,ch.country_code,ch.currency_code,ch.default_lang,ch.momo_number].join('|')} u={ch} all={d} act={act} isChild/>)}
+      {children.map(ch=><UnitEdit key={[ch.id,ch.name,ch.kind,ch.parent_id,ch.country_code,ch.currency_code,ch.default_lang,ch.momo_number].join('|')} u={ch} all={unitList} act={act} isChild adminScoped={adminScoped} endpoint={endpoint}/>)}
      </div>}
     </div>)}
     {standalone.length>0&&<div style={{display:'grid',gap:'.75rem',marginTop:'.35rem'}}>
-     <h3 style={{marginBottom:0}}>{t('standalone_units','Standalone / Unassigned Units')}</h3>
-     {standalone.map(u=><UnitEdit key={[u.id,u.name,u.kind,u.parent_id,u.country_code,u.currency_code,u.default_lang,u.momo_number].join('|')} u={u} all={d} act={act}/>)}
+     {!adminScoped&&<h3 style={{marginBottom:0}}>{t('standalone_units','Standalone / Unassigned Units')}</h3>}
+     {standalone.map(u=><UnitEdit key={[u.id,u.name,u.kind,u.parent_id,u.country_code,u.currency_code,u.default_lang,u.momo_number].join('|')} u={u} all={unitList} act={act} onAddChild={adminScoped&&assignedParent?.id===u.id?prefillUnder:undefined} adminScoped={adminScoped} endpoint={endpoint} isAssignedParent={adminScoped&&assignedParent?.id===u.id} isChild={adminScoped&&assignedParent?.id!==u.id}/>)}
     </div>}
    </div>)}
   </div></>;
@@ -845,10 +959,26 @@ function Admins({unitId=''}){
    <Privs d={d} value={v.privileges} onChange={p=>setV({...v,privileges:p})}/><button>Create admin</button></form>
   <div className="grid">{d.admins.map(a=><AdminCard key={a.id+a.privileges.join()+String(!!a.locked)+(a.email||'')+(a.phone||'')+(a.country_code||'')+(a.preferred_language||'')} a={a} d={d} act={act}/>)}</div></>}
 
-function Leaders({unitId=''}){const [sp,setSp]=useSearchParams(),q=sp.get('q')||'',[qq,setQq]=useState(q),[d,load,err]=useData(uPath('/api/admin/leaders?q='+encodeURIComponent(q),unitId)),[msg,setMsg]=useState(''),act=useUAct(setMsg,load,unitId);if(!d)return <Loading err={err}/>;
+function Leaders({unitId=''}){const {t}=useI18n();const [sp,setSp]=useSearchParams(),q=sp.get('q')||'',[qq,setQq]=useState(q),[br,setBr]=useState(''),[deptFilter,setDeptFilter]=useState('ALL'),[page,setPage]=useState(1),[d,load,err]=useData(uPath('/api/admin/leaders?q='+encodeURIComponent(q),unitId)),[msg,setMsg]=useState(''),act=useUAct(setMsg,load,unitId);useEffect(()=>{setPage(1)},[q,br,deptFilter,unitId]);if(!d)return <Loading err={err}/>;
+ const people=d.people||[];
+ const unitOpts=[...new Map(people.filter(x=>x.branch_id&&x.bn).map(x=>[String(x.branch_id),{id:String(x.branch_id),name:x.bn}])).values()];
+ const deptNames=[...new Set(people.flatMap(p=>Array.isArray(p.department_names)?p.department_names:[]))].sort((a,b)=>a.localeCompare(b));
+ const filtered=people.filter(p=>{
+  const dNames=Array.isArray(p.department_names)?p.department_names:[];
+  const deptOk=deptFilter==='ALL'||(deptFilter==='IN_DEPT'&&dNames.length>0)||(deptFilter==='MERE'&&dNames.length===0)||(deptFilter.startsWith('dept:')&&dNames.includes(deptFilter.slice(5)));
+  return deptOk&&(!br||String(p.branch_id)===br);
+ });
+ const totalPages=Math.max(1,Math.ceil(filtered.length/25));
+ const safePage=Math.min(page,totalPages);
+ const paged=filtered.slice((safePage-1)*25,safePage*25);
  return <><Msg m={msg}/><p className="muted">{d.canAll?'Super Admin can appoint or remove any Leader church-wide. Authorized Centre/Branch Admins may appoint Leaders strictly within their own Centre or Branch.':'You may appoint or remove Leaders strictly within your assigned Centre / Branch ('+(d.scopeName||'your area')+').'}</p>
-  <form className="card" onSubmit={e=>{e.preventDefault();const n=new URLSearchParams(sp);qq?n.set('q',qq):n.delete('q');setSp(n)}}><input value={qq} onChange={e=>setQq(e.target.value)} placeholder="Search anyone by name or phone"/><button>Search</button></form>
-  <People rows={d.people} branch showAppointedBy act={r=>r.kind==='leader'?<button className="ghost" style={small} onClick={()=>window.confirm('Remove Leader status?')&&act('/api/admin/leaders',{id:r.id,make:false})}>Remove Leader</button>:<button style={small} onClick={()=>window.confirm('Make '+r.full_name+' a Leader?')&&act('/api/admin/leaders',{id:r.id,make:true})}>Make Leader</button>}/></>}
+  <form className="card" onSubmit={e=>{e.preventDefault();const n=new URLSearchParams(sp);qq?n.set('q',qq):n.delete('q');setSp(n)}}><div className="grid"><input value={qq} onChange={e=>setQq(e.target.value)} placeholder="Search anyone by name or phone"/>
+   {unitOpts.length>1&&<select aria-label="Fellowship filter" value={br} onChange={e=>setBr(e.target.value)}><option value="">{t('all_fellowships','All fellowships')}</option>{unitOpts.map(u=><option key={u.id} value={u.id}>{u.name}</option>)}</select>}
+   <select aria-label="Leaders department filter" value={deptFilter} onChange={e=>setDeptFilter(e.target.value)}><option value="ALL">All Members (Dept &amp; General)</option><option value="IN_DEPT">In Departments</option><option value="MERE">General / Mere Members</option>{deptNames.map(dn=><option key={dn} value={`dept:${dn}`}>{dn}</option>)}</select>
+  </div><button>Search</button></form>
+  <People rows={paged} branch showAppointedBy act={r=>r.kind==='leader'?<button className="ghost" style={small} onClick={()=>window.confirm('Remove Leader status?')&&act('/api/admin/leaders',{id:r.id,make:false})}>Remove Leader</button>:<button style={small} onClick={()=>window.confirm('Make '+r.full_name+' a Leader?')&&act('/api/admin/leaders',{id:r.id,make:true})}>Make Leader</button>}/>
+  <Pagination page={safePage} total={filtered.length} pageSize={25} onPage={setPage}/></>;
+}
 
 function DeptRosterModal({dept,people=[],targets=[],act,onClose,apiBase='/api/admin'}){
  const {t}=useI18n();
@@ -1005,16 +1135,20 @@ function Departments({unitId='',apiBase='/api/admin',singleUnit=false}){
  const {t}=useI18n();
  const [d,load,err]=useData(uPath(`${apiBase}/departments`,unitId)),[msg,setMsg]=useState(''),[preview,setPreview]=useState(null);
  const [memberPreview,setMemberPreview]=useState(false);
- const [rosterQ,setRosterQ]=useState(''),[editId,setEditId]=useState(null),[rosterDeptId,setRosterDeptId]=useState(null);
+ const [rosterQ,setRosterQ]=useState(''),[rosterPage,setRosterPage]=useState(1),[editId,setEditId]=useState(null),[rosterDeptId,setRosterDeptId]=useState(null);
  const D0={name:'',branch:'',head_person_id:'',assistant_person_id:'',member_ids:[],standard_duties:'',sms_status:'active'};
  const [v,setV]=useState(D0);
  const [dutyForm,setDutyForm]=useState({department_id:'',targetKey:'',custom_duties:'',sms_enabled:true});
  const act=useUAct(setMsg,load,unitId);
+ useEffect(()=>{setRosterPage(1)},[rosterQ,unitId]);
  if(!d)return <Loading err={err}/>;
  const people=d.people||[];
  const peopleMap=new Map(people.map(p=>[p.id,p]));
  const ql=rosterQ.trim().toLowerCase();
  const filteredRoster=people.filter(p=>!ql||p.full_name.toLowerCase().includes(ql)||(p.email||'').toLowerCase().includes(ql)||(p.bn||'').toLowerCase().includes(ql)||phoneMatches(p.phone,rosterQ));
+ const rosterPages=Math.max(1,Math.ceil(filteredRoster.length/25));
+ const safeRosterPage=Math.min(rosterPage,rosterPages);
+ const pagedRoster=filteredRoster.slice((safeRosterPage-1)*25,safeRosterPage*25);
  const selectedPhones=[...new Set([...(v.member_ids||[]),...(v.head_person_id?[+v.head_person_id]:[]),...(v.assistant_person_id?[+v.assistant_person_id]:[])])].filter(id=>peopleMap.get(id)?.phone).length;
  const effBranch=v.branch||(singleUnit&&d.units?.length===1?String(d.units[0].id):'');
  const toggleMember=pid=>{
@@ -1145,8 +1279,8 @@ function Departments({unitId='',apiBase='/api/admin',singleUnit=false}){
      <span className="muted" style={{fontSize:'.82rem'}}>{(v.member_ids||[]).length} selected · {selectedPhones} active SMS number(s)</span>
     </div>
     <input placeholder="Search members to add to department…" value={rosterQ} onChange={e=>setRosterQ(e.target.value)}/>
-    <div style={{maxHeight:170,overflowY:'auto',display:'grid',gap:'.3rem',marginTop:'.35rem'}}>
-     {filteredRoster.map(p=><label key={p.id} style={{display:'flex',alignItems:'center',justifyContent:'space-between',gap:'.5rem',margin:0,padding:'.25rem .4rem',borderRadius:6,background:'rgba(255,255,255,0.03)',cursor:'pointer',flexWrap:'wrap'}}>
+    <div style={{maxHeight:210,overflowY:'auto',display:'grid',gap:'.3rem',marginTop:'.35rem'}}>
+     {pagedRoster.map(p=><label key={p.id} style={{display:'flex',alignItems:'center',justifyContent:'space-between',gap:'.5rem',margin:0,padding:'.25rem .4rem',borderRadius:6,background:'rgba(255,255,255,0.03)',cursor:'pointer',flexWrap:'wrap'}}>
       <span style={{display:'inline-flex',alignItems:'center',gap:'.45rem'}}>
        <input type="checkbox" style={{width:'auto',margin:0}} checked={(v.member_ids||[]).includes(p.id)} onChange={()=>toggleMember(p.id)}/>
        <span>{p.full_name}</span>
@@ -1156,6 +1290,7 @@ function Departments({unitId='',apiBase='/api/admin',singleUnit=false}){
       <span style={{fontSize:'.8rem'}}>{p.phone?<><DialBadge phone={p.phone} countryCode={p.country_code}/> <span className="mono">{formatPhoneDisplay(p.phone,p.country_code)}</span></>:<span className="muted">Email fallback ({p.email||'church office'})</span>}</span>
      </label>)}
     </div>
+    <Pagination page={safeRosterPage} total={filteredRoster.length} pageSize={25} onPage={setRosterPage}/>
    </div>
    <div style={{display:'flex',gap:'.5rem',flexWrap:'wrap'}}>
     <button style={{width:'auto'}}>{editId?t('save_changes','Save changes'):t('dept_add','Add department')}</button>
@@ -1775,9 +1910,9 @@ function Engagements({unitId='',apiBase='/api/admin',singleUnit=false}){
  </>;
 }
 
-export const ADMIN_LABEL={overview:'Overview',units:'Units',admins:'Admins',leaders:'Leaders',departments:'Departments',engagements:'Engagements',accounts:'Accounts',members:'Members',events:'Events',programs:'Programs',announcements:'Announcements',expenses:'Expenses',budgets:'Budgets',approvals:'Approvals',attendance:'Attendance',reports:'Reports',assets:'Assets',audit:'Audit log',profile:'Church profile'};
+export const ADMIN_LABEL={overview:'Overview',units:'Units',fellowships:'Fellowships',admins:'Admins',leaders:'Leaders',departments:'Departments',engagements:'Engagements',accounts:'Accounts',members:'Members',events:'Events',programs:'Programs',announcements:'Announcements',expenses:'Expenses',budgets:'Budgets',approvals:'Approvals',attendance:'Attendance',reports:'Reports',assets:'Assets',audit:'Audit log',profile:'Church profile'};
 export function AdminTabBody({tab,unitId='',onChange}){
- const C={overview:<Overview unitId={unitId}/>,units:<Units unitId={unitId} onChange={onChange}/>,admins:<Admins unitId={unitId}/>,leaders:<Leaders unitId={unitId}/>,departments:<Departments unitId={unitId}/>,engagements:<Engagements unitId={unitId}/>,accounts:<Accounts unitId={unitId}/>,members:<Members unitId={unitId}/>,events:<Content which="events" unitId={unitId}/>,programs:<Content which="programs" unitId={unitId}/>,announcements:<Announcements unitId={unitId}/>,expenses:<Expenses unitId={unitId}/>,budgets:<Budgets unitId={unitId}/>,approvals:<Approvals unitId={unitId}/>,attendance:<AdminAtt unitId={unitId}/>,reports:<Reports base="/api/admin" admin unitId={unitId}/>,assets:<Assets unitId={unitId}/>,audit:<Audit unitId={unitId}/>,profile:<Profile unitId={unitId} onChange={onChange}/>};
+ const C={overview:<Overview unitId={unitId}/>,units:<Units unitId={unitId} onChange={onChange}/>,fellowships:<Units unitId={unitId} onChange={onChange} adminScoped/>,admins:<Admins unitId={unitId}/>,leaders:<Leaders unitId={unitId}/>,departments:<Departments unitId={unitId}/>,engagements:<Engagements unitId={unitId}/>,accounts:<Accounts unitId={unitId}/>,members:<Members unitId={unitId}/>,events:<Content which="events" unitId={unitId}/>,programs:<Content which="programs" unitId={unitId}/>,announcements:<Announcements unitId={unitId}/>,expenses:<Expenses unitId={unitId}/>,budgets:<Budgets unitId={unitId}/>,approvals:<Approvals unitId={unitId}/>,attendance:<AdminAtt unitId={unitId}/>,reports:<Reports base="/api/admin" admin unitId={unitId}/>,assets:<Assets unitId={unitId}/>,audit:<Audit unitId={unitId}/>,profile:<Profile unitId={unitId} onChange={onChange}/>};
  return C[tab]||null;
 }
 export function SecModuleBody({tab}){

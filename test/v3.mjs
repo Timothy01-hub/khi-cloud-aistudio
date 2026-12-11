@@ -96,8 +96,8 @@ await api('/api/admin/expenses',{a:'approve',id:expList.find(x=>x.description===
 await api('/api/admin/expenses',{a:'approve',id:expList.find(x=>x.description==='Hospital visit').id});
 
 const bRep=await api(`/api/admin/report?kind=budgets&from=${YR}-01-01&to=${YR}-12-31&year=${YR}`);
-const uB=bRep.rows.find(r=>r.Branch==='KHI CITY CENTRE'&&r.Category==='Utilities');
-const wB=bRep.rows.find(r=>r.Branch==='KHI CITY CENTRE'&&r.Category==='Welfare');
+const uB=bRep.rows.find(r=>r.Branch==='CITY CENTER'&&r.Category==='Utilities');
+const wB=bRep.rows.find(r=>r.Branch==='CITY CENTER'&&r.Category==='Welfare');
 ok('v3 mock budgets: report shows budget vs actual (approved expenses only), exact 90% OK & >90% WARNING',
  uB?.Budget===1000&&uB?.Actual===900&&uB?.Pct_Used===90&&uB?.Status==='OK'
  &&wB?.Budget===100&&wB?.Actual===95&&wB?.Pct_Used===95&&wB?.Status==='WARNING (>90%)');
@@ -230,7 +230,7 @@ uiSa.click(uiSa.btn('PDF'));
 await uiSa.until(()=>uiSa.w.__downloads.some(x=>x.download.endsWith('.xlsx'))&&uiSa.w.__downloads.some(x=>x.download.endsWith('.pdf')));
 const budDls=uiSa.w.__downloads.map(x=>x.download);
 ok('v3 UI reports: branch-filtered export filename includes branch slug',
- budDls.includes(`KHI-budgets-KHI-CITY-CENTRE-${TODAY}.xlsx`)&&budDls.includes(`KHI-budgets-KHI-CITY-CENTRE-${TODAY}.pdf`));
+ budDls.includes(`KHI-budgets-CITY-CENTER-${TODAY}.xlsx`)&&budDls.includes(`KHI-budgets-CITY-CENTER-${TODAY}.pdf`));
 
 // Verify SheetJS roundtrip produces a real binary .xlsx buffer cleanly
 const wb=XLSX.utils.book_new();

@@ -3,6 +3,7 @@ import {Link,useLocation,useNavigate} from 'react-router-dom';
 import {api} from './api.js';
 import {LANGUAGES,ONLINE_PAYMENT_METHODS,PINNED_COUNTRY_CODES,allCountryOf,computeOnlineGivingFees,countryOf,currencyOf,detectPhoneCountry,fmtMoney,formatDateDDMMYYYY,formatPhoneDisplay,formatShortDayDate,languageOf,orderedCountries,parseE164,validateAttachmentDataUrl,validateE164} from './intl.js';
 import {LangSwitcher,useI18n} from './i18n.jsx';
+import {GeoPicker} from './GeoMap.jsx';
 
 export const deptDisplayName=(name,t)=>String(name||'').trim().toLowerCase()==='child ministries'?t('dept_child_ministries','Child Ministries'):name;
 
@@ -387,13 +388,23 @@ export const readAttachment=file=>new Promise((res,rej)=>{
  r.onerror=()=>rej(new Error('Could not read file.'));
  r.readAsDataURL(file);
 });
-export function Pin({lat,lng,onPick,countryCode='ZM'}){
- useEffect(()=>{const L=window.L;if(!L||!window.khMap||!document.getElementById('pick'))return;
-  const m=window.khMap('pick');let pin;const put=(a,b)=>{pin?pin.setLatLng([a,b]):pin=L.marker([a,b]).addTo(m)};
-  if(lat&&lng)put(+lat,+lng);
-  m.on('click',e=>{const a=e.latlng.lat,b=e.latlng.lng;if(countryCode==='ZM'&&typeof inZ==='function'&&!inZ(a,b)){alert('Please pick a place inside Zambia.');return}put(a,b);onPick(a.toFixed(6),b.toFixed(6))});
-  return()=>m.remove()},[countryCode]);
- return window.L?<div id="pick" className="map"/>:<p className="muted">🗺️ The click-to-pin map appears on the live site. Type the coordinates below instead.</p>}
+export function Pin({lat,lng,onPick,onPreset,countryCode='ZM'}){
+ return <GeoPicker lat={lat} lng={lng} onPick={onPick} onPreset={onPreset} countryCode={countryCode}/>;
+}
+
+export function Pagination({page=1,total=0,pageSize=25,onPage}){
+ const pages=Math.max(1,Math.ceil(total/pageSize));
+ const safe=Math.min(Math.max(1,page),pages);
+ if(total<=pageSize)return null;
+ const from=(safe-1)*pageSize+1,to=Math.min(total,safe*pageSize);
+ return <div className="pagination-bar noprint" role="navigation" aria-label="Pagination">
+  <span className="muted">Showing <b>{from}–{to}</b> of <b>{total}</b> (Page <b>{safe}</b> of <b>{pages}</b>)</span>
+  <div className="pagination-btns">
+   <button type="button" className="ghost" disabled={safe<=1} onClick={()=>onPage?.(safe-1)}>← Prev</button>
+   <button type="button" className="ghost" disabled={safe>=pages} onClick={()=>onPage?.(safe+1)}>Next →</button>
+  </div>
+ </div>;
+}
 
 export function DevPinModal({open,onClose}){
  const {t}=useI18n();
@@ -614,9 +625,9 @@ function OnlineGivingModalInner({onClose,endpoint='/api/member/online-giving',un
 
 const DEMO_ROLES=[
  {role:'super',title:'Apostle Felix Mwamba (Super Admin)',sub:'Mother System · All Units'},
- {role:'admin',title:'Branch Admin (KHI City Centre)',sub:'Centre & Child Branches'},
- {role:'dept_head',title:'Grace Phiri (Child Ministries Head)',sub:'KHI City Centre · Manage Child Ministries'},
- {role:'dept_member',title:'Mary Tembo (Child Ministries Member)',sub:'NIPA Fellowship · Child Ministries Only'}
+ {role:'admin',title:'CITY CENTER Admin (CITY CENTER)',sub:'Centre & Child NIPA Fellowships'},
+ {role:'dept_head',title:'Grace Phiri (Child Ministries Head)',sub:'CITY CENTER · Manage Child Ministries'},
+ {role:'dept_member',title:'Mary Tembo (Child Ministries Member)',sub:'NIPA-MAIN CAMPUS FELLOWSHIP · Child Ministries Only'}
 ];
 
 export function RoleSwitcher({demo}){

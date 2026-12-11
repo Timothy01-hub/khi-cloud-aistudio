@@ -77,7 +77,7 @@ ok('v2 mock expenses: admin in another branch cannot review out-of-scope expense
 await staffLogin('super','superadmin');
 await api('/api/admin/expenses',{a:'reject',id:nipaExp.id,note:'Incomplete receipt'});
 const rep=await api('/api/admin/report?kind=financial&from=2000-01-01&to=2099-12-31');
-const kccFin=rep.rows.find(r=>r.Branch==='KHI CITY CENTRE');
+const kccFin=rep.rows.find(r=>r.Branch==='CITY CENTER');
 const cwFin=rep.rows.find(r=>r.Branch==='CHURCH-WIDE TOTAL');
 ok('v2 mock expenses report: income, approved expenses (not rejected/pending), and balance per branch & church-wide',
  !!kccFin&&kccFin.Approved_Expenses===300&&kccFin.Balance===kccFin.Income-300&&!!cwFin&&cwFin.Approved_Expenses===300);

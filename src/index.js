@@ -21,7 +21,7 @@ const KW={center:'Centre',branch:'Branch',fellowship:'Fellowship'};
 const unitLabel=b=>{if(!b)return'';const k=KW[b.kind]||'Fellowship',n=String(b.name||''),u=n.toUpperCase(),w=k.toUpperCase();return!b.kind||u.endsWith(w)||(b.kind==='center'&&u.endsWith('CENTER'))?n:n+' '+k};
 const normUnit=b=>{if(!b)return b;const cc=b.country_code||'ZM';return{...b,country_code:cc,currency_code:b.currency_code||countryOf(cc).currency,default_lang:b.default_lang||'en',label:unitLabel(b)}};
 const inZambia=(a,b)=>a>=-18.08&&a<=-8.22&&b>=21.99&&b<=33.71;
-const GRANT=[['accounts','Manage secretary accounts'],['members','Manage members (move, reset passwords)'],['events','Post events'],['programs','Manage pledge programs'],['attendance','View attendance'],['reports','View reports and downloads'],['void','Void and edit entries'],['audit','View the audit log'],['assets','Manage church assets (when the feature is on)'],['expenses','Log and review branch expenses'],['announcements','Post branch announcements'],['budgets','Set branch budgets'],['departments','Manage church departments & duty SMS'],['leaders','Promote or demote Leaders (within assigned branch/centre)'],['engagements','Manage engagement banns & confidential inbox']];
+const GRANT=[['accounts','Manage secretary accounts'],['members','Manage members (move, reset passwords)'],['events','Post events'],['programs','Manage pledge programs'],['attendance','View attendance'],['reports','View reports and downloads'],['void','Void and edit entries'],['audit','View the audit log'],['assets','Manage church assets (when the feature is on)'],['expenses','Log and review branch expenses'],['announcements','Post branch announcements'],['budgets','Set branch budgets'],['departments','Manage church departments & duty SMS'],['leaders','Promote or demote Leaders (within assigned branch/centre)'],['engagements','Manage engagement banns & confidential inbox'],['fellowships','Create & manage fellowships under assigned Centre']];
 const BLOCK=[['units','Add or edit centres, branches and fellowships'],['admins','Create admins or change their privileges'],['features','Switch features on or off'],['profile','Edit the vision, mission and church profile']];
 const EXP_CATS=['Utilities','Welfare','Maintenance','Transport','Supplies','Ministry Event','Equipment','Other'];
 const kidsOf=(all,id)=>{const out=[id];for(const b of all)if(b.parent_id===id)out.push(...kidsOf(all,b.id));return out};
@@ -1102,9 +1102,9 @@ async function staffRoute(req,env,p,q,b,ip){
   return json({rows,financial,budgets,fellowships:unitList,intl,me:{branch:br.branch,brand:br.brand,slot:me.slot,privileges:effPrivs,canVoid,canBasicReports,canFullReports,delegated_by_name:delegatedByName},features:{...feats,'feature.exports':fOn('feature.exports'),'feature.budgets':fOn('feature.budgets')}})}
  /* ---- Delegated Branch-Scoped Secretary Endpoints (never touch /api/admin/*) ---- */
  if(p==='/api/staff/members'){needSec('members');if(!fOn('admin.menu.members'))return bad('This feature is currently disabled.',403);
-  const ms=await sb(env,`members?branch_id=eq.${B}&select=id,branch_id,full_name,phone,country_code,preferred_language,pledges(amount,pledge_payments(amount))`);
-  const intl=await getIntl((path,o)=>sb(env,path,o));
-  return json({fellowships:unitList,singleUnit:true,delegatedBy:delegatedByName,intl,rows:(ms||[]).map(m=>({id:m.id,branch_id:m.branch_id,country_code:validCountry(m.country_code,bCc),unit_country_code:bCc,preferred_language:validLang(m.preferred_language,bLang),currency_code:bCur,full_name:m.full_name,phone:m.phone,locked:false,pledged:(m.pledges||[]).reduce((a,x)=>a+ +x.amount,0),paid:(m.pledges||[]).reduce((a,x)=>a+(x.pledge_payments||[]).reduce((s,y)=>s+ +y.amount,0),0)}))})}
+  const [ms,intl,peo,depts]=await Promise.all([sb(env,`members?branch_id=eq.${B}&select=id,branch_id,full_name,phone,country_code,preferred_language,pledges(amount,pledge_payments(amount))`),getIntl((path,o)=>sb(env,path,o)),sb(env,`people?branch_id=eq.${B}&select=id,member_id`).catch(()=>[]),sb(env,'church_departments?select=id,name,head_person_id,assistant_person_id,member_ids').catch(()=>[])]);
+  const dm=sbDeptMeta(depts),pByMem=new Map((peo||[]).filter(x=>x.member_id!=null).map(x=>[x.member_id,x.id]));
+  return json({fellowships:unitList,singleUnit:true,delegatedBy:delegatedByName,intl,rows:(ms||[]).map(m=>{const pid=pByMem.get(m.id),meta=pid?dm.get(pid):null;return{id:m.id,branch_id:m.branch_id,bn:br.branch,country_code:validCountry(m.country_code,bCc),unit_country_code:bCc,preferred_language:validLang(m.preferred_language,bLang),currency_code:bCur,full_name:m.full_name,phone:m.phone,locked:false,department_ids:meta?[...meta.ids]:[],department_names:meta?meta.names:[],pledged:(m.pledges||[]).reduce((a,x)=>a+ +x.amount,0),paid:(m.pledges||[]).reduce((a,x)=>a+(x.pledge_payments||[]).reduce((s,y)=>s+ +y.amount,0),0)}})})}
  if(p==='/api/staff/member'){needSec('members');if(!fOn('admin.menu.members'))return bad('This feature is currently disabled.',403);
   const m=(await sb(env,`members?id=eq.${+b.id||0}&branch_id=eq.${B}`))[0];if(!m)return bad('Not found',404);
   if(b.a==='move'){if(+b.branch!==B)return bad('Secretaries can only manage members inside their assigned branch.',403);return json({ok:true,message:'Member verified in your branch.'})}
@@ -1311,27 +1311,35 @@ async function staffRoute(req,env,p,q,b,ip){
  return bad('Not found',404)}
 
 /* ---- shared Supabase attendance + report helpers ---- */
+function sbDeptMeta(depts){
+ const map=new Map();
+ const add=(pid,d)=>{if(!pid)return;let cur=map.get(pid);if(!cur){cur={ids:new Set(),names:[]};map.set(pid,cur)}if(!cur.ids.has(d.id)){cur.ids.add(d.id);cur.names.push(d.name)}};
+ for(const d of (depts||[])){add(d.head_person_id,d);add(d.assistant_person_id,d);for(const pid of (Array.isArray(d.member_ids)?d.member_ids:[]))add(pid,d)}
+ return map;
+}
 async function sbAttView(env,scopeIds,B,q){
  const inS=scopeIds?`branch_id=in.(${scopeIds.join(',')})`:'';
- const [svs,peo,atts,brs]=await Promise.all([
+ const [svs,peo,atts,brs,depts]=await Promise.all([
   sb(env,`services?${inS?inS+'&':''}order=service_date.desc,id.desc&limit=100`),
-  sb(env,`people?${inS?inS+'&':''}order=full_name.asc&limit=500`),
+  sb(env,`people?${inS?inS+'&':''}order=full_name.asc&limit=1000`),
   sb(env,'attendance?select=service_id,person_id,via'),
-  sb(env,'branches?select=id,name,kind,country_code,default_lang')]);
+  sb(env,'branches?select=id,name,kind,country_code,default_lang'),
+  sb(env,'church_departments?select=id,name,head_person_id,assistant_person_id,member_ids').catch(()=>[])]);
  const bnMap=Object.fromEntries((brs||[]).map(x=>[x.id,unitLabel(x)]));
  const bCcMap=new Map((brs||[]).map(x=>[x.id,x.country_code||'ZM']));
  const bLangMap=new Map((brs||[]).map(x=>[x.id,x.default_lang||'en']));
  const peMap=Object.fromEntries((peo||[]).map(x=>[x.id,x]));
+ const dm=sbDeptMeta(depts);
  const cnt=sid=>{const ps=(atts||[]).filter(a=>a.service_id===sid).map(a=>peMap[a.person_id]).filter(Boolean);return{total:ps.length,members:ps.filter(p=>p.kind!=='visitor').length,visitors:ps.filter(p=>p.kind==='visitor').length}};
  const cur=(svs||[]).find(s=>String(s.id)===String(q.s||q.svc));
  const here=new Set(cur?(atts||[]).filter(a=>a.service_id===cur.id).map(a=>a.person_id):[]);
  const ql=(q.q||'').toLowerCase(),dq=(q.dq||'').toLowerCase(),fk=q.dk||q.k||'';
- const enrichP=p=>{const cc=validCountry(p.country_code,bCcMap.get(p.branch_id)||'ZM');return{...p,bn:bnMap[p.branch_id]||'',country_code:cc,preferred_language:validLang(p.preferred_language,bLangMap.get(p.branch_id)||'en')}};
+ const enrichP=p=>{const cc=validCountry(p.country_code,bCcMap.get(p.branch_id)||'ZM'),meta=dm.get(p.id);return{...p,bn:bnMap[p.branch_id]||'',country_code:cc,preferred_language:validLang(p.preferred_language,bLangMap.get(p.branch_id)||'en'),department_ids:meta?[...meta.ids]:[],department_names:meta?meta.names:[]}};
  const dir=(peo||[]).filter(p=>(!q.branch||q.branch==='0'||String(p.branch_id)===q.branch)&&(!fk||p.kind===fk)&&(!dq||[p.full_name,p.address].join(' ').toLowerCase().includes(dq)||phoneMatches(p.phone,dq,bCcMap.get(p.branch_id)||'ZM'))).map(enrichP);
  const present=cur?(atts||[]).filter(a=>a.service_id===cur.id).map(a=>peMap[a.person_id]?({...enrichP(peMap[a.person_id]),via:a.via}):null).filter(Boolean):[];
  return{services:(svs||[]).map(s=>({...s,count:cnt(s.id).total,bn:bnMap[s.branch_id]||''})),current:cur?{...cur,...cnt(cur.id)}:null,present,
   results:cur&&ql&&B?(peo||[]).filter(p=>p.branch_id===B&&!here.has(p.id)&&(String(p.full_name||'').toLowerCase().includes(ql)||phoneMatches(p.phone,ql,bCcMap.get(p.branch_id)||'ZM'))).slice(0,10).map(enrichP):[],
-  directory:dir.slice(0,300),types:['Sunday Service','Midweek Service','Prayer Meeting','Youth Service','Other']}}
+  directory:dir.slice(0,1000),types:['Sunday Service','Midweek Service','Prayer Meeting','Youth Service','Other']}}
 
 async function sbAttAct(env,B,by,b){
  if(b.a==='start'){if(!okDate(b.date||''))throw Object.assign(new Error('Choose a valid date.'),{status:400,public:true});
@@ -1459,10 +1467,11 @@ async function adminRoute(req,env,p,q,b,ip){
  const featSet=async()=>((await dbUse("settings?key=eq.features&select=value"))[0]?.value)||{assets:false};
  const getThreshold=async()=>{const s=(await dbUse("settings?key=eq.approval_threshold&select=value").catch(()=>[]))[0];const n=Number(s?.value?.amount);return Number.isFinite(n)&&n>=0?n:500};
  const lockedSet=async()=>{try{const rows=isDev?await devRpc(env,devJwt,'dev_locked_idents',{}):await rpc(env,'locked_idents',{});return new Set((rows||[]).map(x=>x.ident))}catch{return new Set()}};
+ const myUnitObj=unitScope?bMap.get(unitScope):null;
  if(p==='/api/admin/me'){
   const [fs,intl]=await Promise.all([featSet(),getIntl(dbUse)]);
   const mods=await modulesForWorker(env,fs,feats,unitScope,isDev);
-  const tabs=['overview',...(isSuper?['units','admins']:[]),...(isSuper||can('leaders')?['leaders']:[]),...(isSuper||can('departments')?['departments']:[]),...(isSuper||can('engagements')?['engagements']:[]),...(can('accounts')&&flagOn('accounts')?['accounts']:[]),...(can('members')&&flagOn('members')?['members']:[]),...(can('events')&&flagOn('events')?['events']:[]),...(can('programs')&&flagOn('programs')?['programs']:[]),...(can('announcements')&&v2On('announcements')?['announcements']:[]),...(can('expenses')&&v2On('expenses')?['expenses']:[]),...(can('budgets')&&v2On('budgets')?['budgets']:[]),...(can('void')&&v2On('two_step_approval')?['approvals']:[]),...(can('attendance')&&flagOn('attendance')?['attendance']:[]),...(can('reports')&&flagOn('reports')?['reports']:[]),...(mods.assets&&can('assets')?['assets']:[]),...(can('audit')&&flagOn('audit')?['audit']:[]),...(isSuper?['profile']:[])];
+  const tabs=['overview',...(isSuper?['units','admins']:[]),...(!isSuper&&can('fellowships')&&(!myUnitObj||['center','branch'].includes(myUnitObj.kind))?['fellowships']:[]),...(isSuper||can('leaders')?['leaders']:[]),...(isSuper||can('departments')?['departments']:[]),...(isSuper||can('engagements')?['engagements']:[]),...(can('accounts')&&flagOn('accounts')?['accounts']:[]),...(can('members')&&flagOn('members')?['members']:[]),...(can('events')&&flagOn('events')?['events']:[]),...(can('programs')&&flagOn('programs')?['programs']:[]),...(can('announcements')&&v2On('announcements')?['announcements']:[]),...(can('expenses')&&v2On('expenses')?['expenses']:[]),...(can('budgets')&&v2On('budgets')?['budgets']:[]),...(can('void')&&v2On('two_step_approval')?['approvals']:[]),...(can('attendance')&&flagOn('attendance')?['attendance']:[]),...(can('reports')&&flagOn('reports')?['reports']:[]),...(mods.assets&&can('assets')?['assets']:[]),...(can('audit')&&flagOn('audit')?['audit']:[]),...(isSuper?['profile']:[])];
   const br=isSuper?{brand:'KINGDOM HERALDS INTERNATIONAL CHURCH'}:await brandOf(env,me.branch_id,me.branches?.name||'');
   const myCc=validCountry(me.country_code,unitScope?(bMap.get(unitScope)?.country_code||'ZM'):(intl.hqCountry||'ZM'));
   const myLang=validLang(me.preferred_language,unitScope?(bMap.get(unitScope)?.default_lang||intl.defaultLang||'en'):(intl.defaultLang||'en'));
@@ -1530,16 +1539,53 @@ async function adminRoute(req,env,p,q,b,ip){
  if(p==='/api/admin/fellowships'){if(!isSuper)return bad('Only the Super Admin can do that.',403);if(!post)return json(allB);
   const par=b.parent?+b.parent:null,kind=['center','branch','fellowship'].includes(b.kind)?b.kind:'fellowship';
   const parObj=par?bMap.get(par):null;
+  if(par&&!parObj)return bad('Choose a valid parent.');
   const cc=String(b.country_code||parObj?.country_code||'ZM').toUpperCase();
   const cMeta=countryOf(cc);
   const cur=b.currency_code&&cMeta.currencies.includes(String(b.currency_code).toUpperCase())?String(b.currency_code).toUpperCase():(parObj&&parObj.country_code===cc?parObj.currency_code:cMeta.currency);
   const defLang=LANGUAGES.some(l=>l.code===String(b.default_lang||'').toLowerCase())?String(b.default_lang).toLowerCase():(parObj?.default_lang||'en');
   const momoChk=validateMomoForCountry(b.momo,cc);if(!momoChk.ok)return bad(momoChk.error);
-  if(b.a==='add'){const u=(await dbUse('branches',{m:'POST',b:{name:String(b.name||'').trim(),kind,parent_id:par,is_main:false,momo_number:momoChk.val,country_code:cc,currency_code:cur,default_lang:defLang},prefer:'return=representation'}))[0];
-   await auditStaff('admin_add_unit',`${unitLabel(u)} [${cc}·${cur}]`);return json({ok:true,message:unitLabel(u)+' added.'})}
-  const nm=String(b.name||'').trim();
-  await dbUse(`branches?id=eq.${+b.id||0}`,{m:'PATCH',b:{name:nm,kind,parent_id:par,momo_number:momoChk.val,country_code:cc,currency_code:cur,default_lang:defLang},prefer:'return=minimal'});
+  if(b.a==='add'){const nm=String(b.name||'').trim();if(!nm)return bad('Enter a name.');
+   const isMain=kind==='center'&&(b.is_main===true||b.is_main==='true'||!allB.some(x=>x.is_main));
+   const u=(await dbUse('branches',{m:'POST',b:{name:nm,kind,parent_id:par,is_main:isMain,momo_number:momoChk.val,country_code:cc,currency_code:cur,default_lang:defLang},prefer:'return=representation'}))[0];
+   await auditStaff('admin_add_unit',`${unitLabel(u)} [${cc}·${cur}]`);
+   await auditStaff('unit_created',`${KW[kind]||'Fellowship'} | ${unitLabel(u)} | Parent: ${parObj?parObj.label:'Top-Level'} | Country: ${cc} · ${cur}`);
+   return json({ok:true,id:u?.id,unit:normUnit(u),message:unitLabel(u)+' added.'})}
+  const nm=String(b.name||'').trim();const uid=+b.id||0;
+  if(par&&kidsOf(allB,uid).includes(par))return bad('A unit cannot sit under itself or under one of its own fellowships.');
+  const patch={name:nm,kind,parent_id:par,momo_number:momoChk.val,country_code:cc,currency_code:cur,default_lang:defLang,...(kind==='center'&&b.is_main!==undefined?{is_main:!!(b.is_main===true||b.is_main==='true')}:kind!=='center'?{is_main:false}:{})};
+  await dbUse(`branches?id=eq.${uid}`,{m:'PATCH',b:patch,prefer:'return=minimal'});
   await auditStaff('admin_edit_unit',`${unitLabel({name:nm,kind})} [${cc}·${cur}]${parObj?' (under '+parObj.label+')':' (standalone)'}`);return json({ok:true,message:'Saved.'})}
+ if(p==='/api/admin/branch-fellowships'){if(!can('fellowships'))return bad('You do not have permission for that.',403);
+  if(!isSuper&&(!myUnitObj||!['center','branch'].includes(myUnitObj.kind)))return bad('Only Centre or Branch Admins can manage child fellowships.',403);
+  if(!post)return json({canAll:isSuper,parentUnit:myUnitObj||null,units:units(),intl:await getIntl(dbUse)});
+  if(b.kind&&String(b.kind).toLowerCase()!=='fellowship')return bad('Centres and Branches can only be created by the Super Admin.',403);
+  if(b.a==='add'){
+   const nm=String(b.name||'').trim();if(!nm)return bad('Enter a name.');
+   const par=(b.parent!==undefined&&b.parent!==''&&b.parent!==null)?+b.parent:me.branch_id;
+   const parObj=par?bMap.get(par):null;
+   if(!parObj||(!isSuper&&(!scope||!scope.includes(par))))return bad('You can only add fellowships under your own assigned Centre.',403);
+   if(!['center','branch'].includes(parObj.kind))return bad('A fellowship must sit under a Centre or Branch.');
+   if(allB.some(x=>String(x.name||'').toUpperCase()===nm.toUpperCase()&&x.kind==='fellowship'))return bad('That fellowship already exists.');
+   const cc=parObj.country_code||'ZM',cur=parObj.currency_code||countryOf(cc).currency;
+   const defLang=LANGUAGES.some(l=>l.code===String(b.default_lang||'').toLowerCase())?String(b.default_lang).toLowerCase():(parObj.default_lang||'en');
+   const momoChk=validateMomoForCountry(b.momo,cc);if(!momoChk.ok)return bad(momoChk.error);
+   const u=(await dbUse('branches',{m:'POST',b:{name:nm,kind:'fellowship',parent_id:par,is_main:false,momo_number:momoChk.val,country_code:cc,currency_code:cur,default_lang:defLang},prefer:'return=representation'}))[0];
+   await auditStaff('unit_created',`Fellowship | ${unitLabel(u)} | Parent: ${parObj.label} | Country: ${cc} · ${cur}`);
+   return json({ok:true,id:u?.id,unit:normUnit(u),message:unitLabel(u)+' added.'});
+  }
+  const uid=+b.id||0,curRow=bMap.get(uid);if(!curRow)return bad('Not found',404);
+  if(!isSuper&&(!scope||!scope.includes(uid)||uid===me.branch_id||curRow.kind!=='fellowship'))return bad('Admins can only edit fellowships under their assigned Centre.',403);
+  const par=(b.parent!==undefined&&b.parent!==''&&b.parent!==null)?+b.parent:curRow.parent_id;
+  const parObj=par?bMap.get(par):null;
+  if(!parObj||(!isSuper&&(!scope||!scope.includes(par)))||!['center','branch'].includes(parObj.kind)||kidsOf(allB,uid).includes(par))return bad('Choose a valid parent Centre or Branch in your area.',403);
+  const nm=String(b.name||'').trim()||curRow.name;
+  const cc=parObj.country_code||curRow.country_code||'ZM',cur=parObj.currency_code||countryOf(cc).currency;
+  const defLang=LANGUAGES.some(l=>l.code===String(b.default_lang||'').toLowerCase())?String(b.default_lang).toLowerCase():(curRow.default_lang||parObj.default_lang||'en');
+  const momoChk=validateMomoForCountry(b.momo,cc);if(!momoChk.ok)return bad(momoChk.error);
+  await dbUse(`branches?id=eq.${uid}`,{m:'PATCH',b:{name:nm,kind:'fellowship',parent_id:par,momo_number:momoChk.val,country_code:cc,currency_code:cur,default_lang:defLang},prefer:'return=minimal'});
+  await auditStaff('admin_edit_unit',`Fellowship | ${unitLabel({name:nm,kind:'fellowship'})} | Parent: ${parObj.label} | Country: ${cc} · ${cur}`);
+  return json({ok:true,message:'Saved.'})}
  if(p==='/api/admin/admins'){if(!isSuper)return bad('Only the Super Admin can do that.',403);
   const [st,lk]=await Promise.all([dbUse("staff?role=eq.admin&select=id,username,full_name,email,phone,country_code,preferred_language,branch_id,privileges,active"),lockedSet()]);
   const bnMap=Object.fromEntries(allB.map(x=>[x.id,x.label]));
@@ -1563,8 +1609,8 @@ async function adminRoute(req,env,p,q,b,ip){
   if(b.a==='toggle'){const s=(await dbUse(`staff?id=eq.${+b.id}&role=eq.admin`))[0];if(!s)return bad('Not found',404);const nextActive=!s.active;await dbUse(`staff?id=eq.${s.id}`,{m:'PATCH',b:{active:nextActive},prefer:'return=minimal'});if(!nextActive)await cascadeRevokeWorker(env,dbUse,s.id,[],tag,true,ip);await auditDev('admin_toggle_admin',s.username);return json({ok:true,message:nextActive?'Admin enabled.':'Admin disabled.'})}
   if(b.a==='delete'){await dbUse(`staff?id=eq.${+b.id}&role=eq.admin`,{m:'DELETE',prefer:'return=minimal'});await cascadeRevokeWorker(env,dbUse,+b.id,[],tag,true,ip);await auditDev('admin_delete_admin','#'+b.id);return json({ok:true,message:'Admin deleted.'})}}
  if(p==='/api/admin/leaders'){if(!can('leaders'))return bad('You do not have permission for that.',403);
-  if(!post){const ps=await dbUse('people?order=full_name.asc&limit=300'),bnMap=Object.fromEntries(allB.map(x=>[x.id,x.label])),ql=(q.q||'').toLowerCase();
-   const rows=(ps||[]).filter(x=>(!scope||scope.includes(x.branch_id))&&(!ql||String(x.full_name||'').toLowerCase().includes(ql)||phoneMatches(x.phone,ql,bMap.get(x.branch_id)?.country_code||'ZM'))).sort((a,c)=>(c.kind==='leader')-(a.kind==='leader')||String(a.full_name||'').localeCompare(String(c.full_name||''))).slice(0,60).map(x=>({...x,bn:bnMap[x.branch_id]||'',country_code:validCountry(x.country_code,bMap.get(x.branch_id)?.country_code||'ZM'),preferred_language:validLang(x.preferred_language,bMap.get(x.branch_id)?.default_lang||'en'),leader_appointed_by:x.leader_appointed_by||(x.kind==='leader'?'Apostle Felix Mwamba':null)}));
+  if(!post){const [ps,depts]=await Promise.all([dbUse('people?order=full_name.asc&limit=1000'),dbUse('church_departments?select=id,name,head_person_id,assistant_person_id,member_ids').catch(()=>[])]),bnMap=Object.fromEntries(allB.map(x=>[x.id,x.label])),dm=sbDeptMeta(depts),ql=(q.q||'').toLowerCase();
+   const rows=(ps||[]).filter(x=>(!scope||scope.includes(x.branch_id))&&(!ql||String(x.full_name||'').toLowerCase().includes(ql)||phoneMatches(x.phone,ql,bMap.get(x.branch_id)?.country_code||'ZM'))).sort((a,c)=>(c.kind==='leader')-(a.kind==='leader')||String(a.full_name||'').localeCompare(String(c.full_name||''))).slice(0,1000).map(x=>{const meta=dm.get(x.id);return{...x,bn:bnMap[x.branch_id]||'',country_code:validCountry(x.country_code,bMap.get(x.branch_id)?.country_code||'ZM'),preferred_language:validLang(x.preferred_language,bMap.get(x.branch_id)?.default_lang||'en'),department_ids:meta?[...meta.ids]:[],department_names:meta?meta.names:[],leader_appointed_by:x.leader_appointed_by||(x.kind==='leader'?'Apostle Felix Mwamba':null)}});
    return json({canAll:isSuper,scopeName:isSuper?'Church-Wide':(bMap.get(me.branch_id)?.label||''),people:rows})}
   const pe=(await dbUse(`people?id=eq.${+b.id||0}`))[0];if(!pe)return bad('Person not found.',404);
   if(scope&&!scope.includes(pe.branch_id))return bad('That person belongs to a church outside your assigned area.',403);
@@ -1876,8 +1922,9 @@ async function adminRoute(req,env,p,q,b,ip){
   if(b.a==='toggle'){await dbUse(`staff?id=eq.${s.id}`,{m:'PATCH',b:{active:!s.active},prefer:'return=minimal'});await auditDev('admin_toggle',s.username);return json({ok:true,message:!s.active?'Account enabled.':'Account disabled.'})}
   if(b.a==='delete'){await dbUse(`staff?id=eq.${s.id}`,{m:'DELETE',prefer:'return=minimal'});await auditDev('admin_delete',s.username);return json({ok:true,message:'Account deleted.'})}}
  if(p==='/api/admin/members'){if(!can('members')||!flagOn('members'))return bad('You do not have permission for that.',403);
-  const [ms,lk]=await Promise.all([dbUse(`members?${scope?`branch_id=in.(${scope.join(',')})&`:''}select=id,branch_id,full_name,phone,country_code,preferred_language,pledges(amount,pledge_payments(amount))`),isSuper?lockedSet():Promise.resolve(new Set())]);
-  return json({fellowships:units(),rows:(ms||[]).map(m=>{const u=bMap.get(m.branch_id);return{id:m.id,branch_id:m.branch_id,country_code:validCountry(m.country_code,u?.country_code||'ZM'),preferred_language:validLang(m.preferred_language,u?.default_lang||'en'),currency_code:u?.currency_code||'ZMW',full_name:m.full_name,phone:m.phone,locked:lk.has(m.phone),pledged:(m.pledges||[]).reduce((a,x)=>a+ +x.amount,0),paid:(m.pledges||[]).reduce((a,x)=>a+(x.pledge_payments||[]).reduce((s,y)=>s+ +y.amount,0),0)}})})}
+  const [ms,lk,peo,depts]=await Promise.all([dbUse(`members?${scope?`branch_id=in.(${scope.join(',')})&`:''}select=id,branch_id,full_name,phone,country_code,preferred_language,pledges(amount,pledge_payments(amount))&limit=1000`),isSuper?lockedSet():Promise.resolve(new Set()),dbUse(`people?${scope?`branch_id=in.(${scope.join(',')})&`:''}select=id,member_id&limit=1000`).catch(()=>[]),dbUse('church_departments?select=id,name,head_person_id,assistant_person_id,member_ids').catch(()=>[])]);
+  const dm=sbDeptMeta(depts),pByMem=new Map((peo||[]).filter(x=>x.member_id!=null).map(x=>[x.member_id,x.id]));
+  return json({fellowships:units(),rows:(ms||[]).map(m=>{const u=bMap.get(m.branch_id),pid=pByMem.get(m.id),meta=pid?dm.get(pid):null;return{id:m.id,branch_id:m.branch_id,bn:u?.label||'',country_code:validCountry(m.country_code,u?.country_code||'ZM'),preferred_language:validLang(m.preferred_language,u?.default_lang||'en'),currency_code:u?.currency_code||'ZMW',full_name:m.full_name,phone:m.phone,locked:lk.has(m.phone),department_ids:meta?[...meta.ids]:[],department_names:meta?meta.names:[],pledged:(m.pledges||[]).reduce((a,x)=>a+ +x.amount,0),paid:(m.pledges||[]).reduce((a,x)=>a+(x.pledge_payments||[]).reduce((s,y)=>s+ +y.amount,0),0)}})})}
  if(p==='/api/admin/member'){if(!can('members')||!flagOn('members'))return bad('You do not have permission for that.',403);
   const m=(await dbUse(`members?id=eq.${+b.id||0}`))[0];if(!m||(scope&&!scope.includes(m.branch_id)))return bad('Not found',404);
   if(b.a==='move'){if(scope&&!scope.includes(+b.branch))return bad('You can only move members within your own area.',403);

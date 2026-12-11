@@ -2,7 +2,7 @@ const ZB=[[-18.1,21.9],[-8.1,33.8]],inZ=(a,b)=>a>=-18.08&&a<=-8.22&&b>=21.99&&b<
 function khMap(id){const m=L.map(id,{maxBounds:ZB,maxBoundsViscosity:1,minZoom:6}).fitBounds(ZB);
  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18,attribution:'© OpenStreetMap',referrerPolicy:'origin'}).addTo(m);return m}
 function khPicker(id,latI,lngI){const m=khMap(id),la=document.getElementById(latI),ln=document.getElementById(lngI);let pin;
- const put=(a,b)=>{if(!inZ(a,b)){alert('Please pick a place inside Zambia.');return}pin?pin.setLatLng([a,b]):pin=L.marker([a,b]).addTo(m);la.value=a.toFixed(6);ln.value=b.toFixed(6)};
+ const put=(a,b)=>{if(!inZ(a,b))return;pin?pin.setLatLng([a,b]):pin=L.marker([a,b]).addTo(m);la.value=a.toFixed(6);ln.value=b.toFixed(6)};
  m.on('click',e=>put(e.latlng.lat,e.latlng.lng));
  [la,ln].forEach(i=>i.onchange=()=>{const a=parseFloat(la.value),b=parseFloat(ln.value);if(!isNaN(a)&&!isNaN(b)){put(a,b);m.setView([a,b],14)}})}
 function khRoute(btn){const k=btn.dataset.k,box=document.getElementById('map-'+k),info=document.getElementById('info-'+k);

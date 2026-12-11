@@ -7,6 +7,8 @@ import w from '../src/index.js';
 
 execFileSync('node',['scripts/build-preview.mjs','test/.out/preview.html'],{stdio:'ignore'});
 const html=fs.readFileSync('test/.out/preview.html','utf8');
+const memStore=new Map();
+globalThis.localStorage={getItem:k=>memStore.has(k)?memStore.get(k):null,setItem:(k,v)=>memStore.set(k,String(v)),removeItem:k=>memStore.delete(k)};
 await build({entryPoints:['web/src/mockapi.js'],bundle:true,format:'esm',platform:'node',outfile:'test/.out/mock-v5.mjs',logLevel:'silent'});
 const {api}=await import('./.out/mock-v5.mjs');
 
@@ -23,6 +25,19 @@ const TODAY=new Date().toLocaleDateString('en-CA',{timeZone:'Africa/Lusaka'});
 /* ========================================================================
  * PART 1: MOCK API — INTERNATIONAL UNITS, MULTI-CURRENCY, LOCALIZED SMS
  * ======================================================================== */
+await staffLogin('super','superadmin');
+
+// Seed South Africa KHI JOHANNESBURG CENTRE + Thabo Mokoena + ZAR 2400 offering for multi-country tests
+const jhbRes=await api('/api/admin/fellowships',{a:'add',name:'KHI JOHANNESBURG CENTRE',kind:'center',country_code:'ZA',currency_code:'ZAR',default_lang:'en',momo:'+27821000004'});
+const jhbUnitId=jhbRes.id;
+await api('/api/member/register',{name:'Thabo Mokoena',phone:'+27821000004',address:'Sandton, Johannesburg',birth:'1991-04-12',branch:jhbUnitId,department:'Ushering',password:'demo1234',password2:'demo1234',agree:true});
+const devOtp0=await api('/api/dev/login',{username:'timothy',password:'demo1234'});
+if(devOtp0?.otp_required)await api('/api/dev/otp',{challenge:devOtp0.challenge,code:devOtp0.demo_code});
+await api('/api/dev/users',{target:'staff',a:'create',role:'secretary',branch:jhbUnitId,slot:'main',name:'Sipho Dlamini',username:'jhb1',password:'Password1'});
+await staffLogin('jhb1','secretary','Password1');
+await api('/api/staff/cash',{amount:2400,category:'Tithe',sender:'Thabo Mokoena',phone:'+27821000004'});
+const uiSeedSnapshot=globalThis.localStorage.getItem('khi_demo_db_v3');
+delete globalThis.localStorage;
 await staffLogin('super','superadmin');
 
 // 1. Seeded South Africa centre & ZAR offering
@@ -78,8 +93,8 @@ ok('v5 mock: saves international settings & logs intl_settings_edit audit',
 /* ========================================================================
  * PART 2: JSDOM UI — LANGUAGE SWITCHER, OVERVIEW, UNITS, REPORTS, MEMBERS, PROFILE
  * ======================================================================== */
-function boot(hash){
- const dom=new JSDOM(html,{runScripts:'dangerously',url:'https://preview.test/#'+hash,pretendToBeVisual:true});
+function boot(hash,seed=uiSeedSnapshot){
+ const dom=new JSDOM(html,{runScripts:'dangerously',url:'https://preview.test/#'+hash,pretendToBeVisual:true,beforeParse(win){if(seed)win.localStorage.setItem('khi_demo_db_v3',seed)}});
  const w=dom.window,d=w.document;
  w.confirm=()=>true;w.prompt=()=>'test';w.alert=()=>{};
  w.__downloads=[];
@@ -155,12 +170,13 @@ ok('v5 UI units: selecting DRC (CD) enables CDF & USD currency options',
 
 // Members tab: dial badges + country filter
 ui.click(ui.btn('Members'));
-await ui.until(()=>ui.t().includes('Thabo Mokoena'));
-ok('v5 UI members: displays international dial badges (🇿🇲 +260, 🇿🇦 +27)',
- ui.t().includes('+260')&&ui.t().includes('+27'));
+await ui.until(()=>ui.t().includes('Grace Phiri'));
 ui.set(ui.q('select[aria-label="Country filter"]'),'ZA');
 ok('v5 UI members: Country filter ZA narrows list to South African members',
- await ui.until(()=>ui.t().includes('Thabo Mokoena')&&!ui.t().includes('Grace Phiri')));
+ await ui.until(()=>ui.t().includes('Thabo Mokoena')&&ui.t().includes('+27')&&!ui.t().includes('Grace Phiri')));
+ui.set(ui.q('select[aria-label="Country filter"]'),'ZM');
+ok('v5 UI members: displays ZM +260 international dial badges',
+ await ui.until(()=>ui.t().includes('Grace Phiri')&&ui.t().includes('+260')));
 
 // Reports tab: Country filter, Reporting Currency Toggle, and exports
 ui.click(ui.btn('Reports'));

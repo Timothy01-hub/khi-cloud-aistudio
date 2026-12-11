@@ -35,7 +35,7 @@ a.click(a.btn('About us'));ok('member: About us shows vision, mission, since 201
 
 /* ---------- MEMBER REGISTRATION ---------- */
 a=await open('/member/');await a.until(()=>a.t().includes('Member Sign in'));a.click(a.btn('Create an account'));
-ok('register: form has date of birth + married toggle',await a.until(()=>a.t().includes('Date of birth')&&a.t().includes('I am married')&&a.t().includes('NIPA FELLOWSHIP')&&a.t().includes('Ushering department')));
+ok('register: form has date of birth + married toggle',await a.until(()=>a.t().includes('Date of birth')&&a.t().includes('I am married')&&a.t().includes('NIPA-MAIN CAMPUS FELLOWSHIP')&&a.t().includes('Ushering department')));
 a.fill('Full name','New Member');a.fill('Phone number','0955000111');a.fill('Home address','Plot 1, Lusaka');
 a.set(a.q('input[type=date]'),'1992-03-04');a.set(a.q('select'),'2');ok('register: member + 8 department choices',['Ushering department','Intercessory department','Sanctuary Keeping department','Praise Team department'].every(x=>a.t().includes(x)));a.set(a.qa('select')[1],'Media');a.fill('Password (6+','secret12');a.fill('Confirm password','secret12');
 a.click(a.qa('input[type=checkbox]')[0]);ok('register: marriage date appears when married',await a.until(()=>a.t().includes('Date of marriage')));
@@ -64,16 +64,16 @@ b.click(b.btn('Reports'));ok('secretary: reports (Main only)',await b.until(()=>
 /* ---------- ADMIN OF ONE CHURCH (limited privileges) ---------- */
 let n=await open('/admin/');ok('admin: login screen',await n.until(()=>n.t().includes('Admin Sign in')));
 n.fill('Username','nipaadmin');n.fill('Password','demo1234');n.submit(n.form('Admin Sign in'));await finishOtp(n);
-ok('limited admin: only own church + only allowed tabs',await n.until(()=>n.t().includes('Churches · live')&&n.t().includes('NIPA FELLOWSHIP')&&!n.t().includes('Matero')&&n.btn('Events')&&n.btn('Attendance')&&n.btn('Reports')&&!n.btn('Units')&&!n.btn('Admins')&&!n.btn('Leaders')&&!n.btn('Accounts')&&!n.btn('Members')&&!n.btn('Audit log')&&!n.btn('Church profile')&&!n.btn('Assets')));
+ok('limited admin: only own church + only allowed tabs',await n.until(()=>n.t().includes('Churches · live')&&n.t().includes('NIPA-MAIN CAMPUS FELLOWSHIP')&&!n.t().includes('BURMA')&&n.btn('Events')&&n.btn('Attendance')&&n.btn('Reports')&&!n.btn('Units')&&!n.btn('Admins')&&!n.btn('Leaders')&&!n.btn('Accounts')&&!n.btn('Members')&&!n.btn('Audit log')&&!n.btn('Church profile')&&!n.btn('Assets')));
 n.click(n.btn('Events'));await n.until(()=>n.t().includes('Add event'));n.fill('Event title','Nipa Youth Night',n.form('Add event'));n.set(n.q('input[type=date]'),'2030-01-01');n.fill('Venue','Nipa hall',n.form('Add event'));n.submit(n.form('Add event'));
 ok('limited admin: must choose a church (cannot publish to everyone)',await n.until(()=>n.t().includes('Choose the church this is for.')));
 let k=await open('/admin/');await k.until(()=>k.t().includes('Admin Sign in'));k.fill('Username','admin');k.fill('Password','demo1234');k.submit(k.form('Admin Sign in'));await finishOtp(k);
-ok('city centre admin: own area (Matero, Nipa) + Accounts/Members/Programs/Audit, no Super Admin tabs',await k.until(()=>k.t().includes('Matero Branch')&&k.t().includes('NIPA FELLOWSHIP')&&k.btn('Accounts')&&k.btn('Members')&&k.btn('Programs')&&k.btn('Audit log')&&!k.btn('Units')&&!k.btn('Admins')&&!k.btn('Leaders')&&!k.btn('Church profile')&&!k.btn('Assets')));
+ok('city centre admin: own area (NIPA Burma, NIPA Main) + Accounts/Members/Programs/Audit, no Super Admin tabs',await k.until(()=>k.t().includes('NIPA- BURMA CAMPUS FELLOWSHIP')&&k.t().includes('NIPA-MAIN CAMPUS FELLOWSHIP')&&k.btn('Accounts')&&k.btn('Members')&&k.btn('Programs')&&k.btn('Audit log')&&!k.btn('Units')&&!k.btn('Admins')&&!k.btn('Leaders')&&!k.btn('Church profile')&&!k.btn('Assets')));
 
 /* ---------- SUPER ADMIN (everything) ---------- */
 let c=await open('/superadmin/');ok('super: login screen',await c.until(()=>c.t().includes('Super Admin Sign in')));
 c.fill('Username','super');c.fill('Password','demo1234');c.submit(c.form('Super Admin Sign in'));await finishOtp(c);
-ok('super: overview of all churches with labels + every tab',await c.until(()=>c.t().includes('Churches · live')&&c.t().includes('Matero Branch')&&['Units','Admins','Leaders','Accounts','Members','Events','Programs','Attendance','Reports','Audit log','Church profile'].every(x=>c.btn(x))));
+ok('super: overview of all churches with labels + every tab',await c.until(()=>c.t().includes('Churches · live')&&c.t().includes('NIPA- BURMA CAMPUS FELLOWSHIP')&&['Units','Admins','Leaders','Accounts','Members','Events','Programs','Attendance','Reports','Audit log','Church profile'].every(x=>c.btn(x))));
 c.click(c.btn('Units'));await c.until(()=>c.t().includes('Add a centre, branch or fellowship'));c.fill('Name, e.g. Lusaka','Lusaka',c.form('Add a centre'));
 ok('super: live label preview ("Lusaka Centre")',await c.until(()=>c.t().includes('It will appear as: Lusaka Centre')));c.submit(c.form('Add a centre'));ok('super: add centre',await c.until(()=>c.t().includes('Lusaka Centre added.')));
 c.click(c.btn('Admins'));ok('super: admins page lists blocked privileges as reserved',await c.until(()=>c.t().includes('Create an admin')&&c.t().includes('Reserved for the Super Admin')&&c.t().includes('Promote or demote Leaders')));

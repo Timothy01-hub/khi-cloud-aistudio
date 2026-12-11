@@ -80,7 +80,7 @@ const admData=await api('/api/admin/admins');
 const cityAdmin=admData.admins.find(a=>a.username==='admin');
 const nipaAdmin=admData.admins.find(a=>a.username==='nipaadmin');
 const accData=await api('/api/admin/accounts');
-const nipaUnit=accData.fellowships.find(u=>u.name==='NIPA'||u.name==='NIPA FELLOWSHIP');
+const nipaUnit=accData.fellowships.find(u=>u.name==='NIPA'||u.name==='NIPA FELLOWSHIP'||u.name==='NIPA-MAIN CAMPUS FELLOWSHIP');
 const nipaSecId=nipaUnit?.slots?.main?.id;
 const sec2Id=accData.fellowships.find(u=>u.id===1)?.slots?.assistant?.id;
 
@@ -122,7 +122,7 @@ ok('v10 mock: fully-delegated Assistant Secretary unlocks all 10 modules strictl
  h2Full.me.canVoid===true&&h2Full.me.canBasicReports===true&&h2Full.me.canFullReports===true&&
  mSec.rows.every(m=>m.branch_id===1)&&sec2CrossMem&&
  sec2AddEv.ok===true&&sec2CrossEv&&sec2Exp.ok===true&&
- sec2FinRep.financial.branches.length===1&&sec2FinRep.financial.branches[0].Branch==='KHI CITY CENTRE'&&
+ sec2FinRep.financial.branches.length===1&&sec2FinRep.financial.branches[0].Branch==='CITY CENTER'&&
  Array.isArray(sec2BudRep.rows)&&Array.isArray(sec2Audit.rows)&&Array.isArray(sec2App.requests));
 
 // 2.5 Cascading Revocation when Super Admin revokes privileges from City Admin or disables City Admin
@@ -225,7 +225,7 @@ function boot(hash){
   maryText.includes('Extra Powers Delegated by Admin')&&
   maryText.includes('+ Post Events')&&
   maryText.includes('+ Department Rosters')&&
-  maryText.includes('City Centre Admin')&&
+  maryText.includes('CITY CENTER Admin')&&
   b.txt().includes('Reset to Default Secretary Only'));
 }
 

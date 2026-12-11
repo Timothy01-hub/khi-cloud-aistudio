@@ -34,9 +34,9 @@ await staffLogin('super','superadmin');
 const dData=await api('/api/admin/departments');
 const cityChild=dData.departments.find(d=>d.branch_id===1&&d.name==='Child Ministries');
 const nipaDepts=dData.departments.filter(d=>d.branch_id===2);
-ok('v8 mock: seeds 9 departments (7 City Centre + 2 NIPA) with Head & Assistant Head and includes Assistant in recipients',
- dData.departments.length===9&&
- nipaDepts.length===2&&
+ok('v8 mock: seeds 21 departments (7 City Center + 7 NIPA Main + 7 NIPA Burma) with Head & Assistant Head and includes Assistant in recipients',
+ dData.departments.length===21&&
+ nipaDepts.length===7&&
  nipaDepts.some(d=>d.name==='Protocol & Ushering')&&
  nipaDepts.some(d=>d.name==='Child Ministries')&&
  !!cityChild?.head_name&&cityChild.head_name!=='Unassigned'&&
@@ -73,7 +73,7 @@ ok('v8 mock: authorized NIPA Admin sees only NIPA people, promotes Mary Tembo wi
  nipaLeaders.people.every(p=>p.branch_id===2)&&
  nipaPromote.ok===true&&
  maryLeader?.kind==='leader'&&
- maryLeader?.leader_appointed_by==='Nipa Admin (NIPA FELLOWSHIP)'&&
+ maryLeader?.leader_appointed_by==='Nipa Admin (NIPA-MAIN CAMPUS FELLOWSHIP)'&&
  crossBranchErr===true);
 
 // 1.3 Engagement Banns & Strict Confidentiality
@@ -147,7 +147,7 @@ ok('v8 mock: toggling feature.engagement_banns OFF hides Member Home banns & blo
  * ======================================================================== */
 await api('/api/demo/reset',{});
 function boot(hash,seedStorage=null){
- const dom=new JSDOM(html,{runScripts:'dangerously',url:'https://preview.test/#'+hash,pretendToBeVisual:true,beforeParse(win){if(seedStorage)win.localStorage.setItem('khi_demo_db_v2',seedStorage)}});
+ const dom=new JSDOM(html,{runScripts:'dangerously',url:'https://preview.test/#'+hash,pretendToBeVisual:true,beforeParse(win){if(seedStorage)win.localStorage.setItem('khi_demo_db_v3',seedStorage)}});
  const w=dom.window,d=w.document;
  w.confirm=()=>true;w.prompt=()=>'test';w.alert=()=>{};
  const t=()=>d.getElementById('root').textContent,qa=s=>[...d.querySelectorAll(s)],q=s=>d.querySelector(s);
@@ -159,7 +159,7 @@ function boot(hash,seedStorage=null){
  const btn=(txt,scope=d)=>[...scope.querySelectorAll('button,a')].find(e=>e.textContent.trim()===txt);
  const form=(txt,scope=d)=>[...scope.querySelectorAll('form')].find(f=>f.textContent.includes(txt));
  const submit=f=>f.dispatchEvent(new w.Event('submit',{bubbles:true,cancelable:true}));
- const snap=()=>w.localStorage.getItem('khi_demo_db_v2');
+ const snap=()=>w.localStorage.getItem('khi_demo_db_v3');
  return{dom,w,d,t,qa,q,until,set,fill,field,click,btn,form,submit,snap};
 }
 const finishOtp=async x=>{await x.until(()=>x.t().includes('Demo verification code:'));const code=x.t().match(/Demo verification code:\s*(\d{6})/)?.[1]||'';x.fill('6-digit verification code',code);x.submit(x.form('Verification'))};
@@ -212,10 +212,13 @@ await ad.until(()=>ad.t().includes('Admin Sign in'));
 ad.fill('Username','nipaadmin');ad.fill('Password','demo1234');ad.submit(ad.form('Admin Sign in'));await finishOtp(ad);
 await ad.until(()=>!!ad.btn('Leaders'));
 ad.click(ad.btn('Leaders'));
+await ad.until(()=>ad.t().includes('Appointed by'));
+ad.fill('Search anyone','Mary Tembo');
+ad.submit(ad.form('Search anyone')||ad.qa('form')[0]);
 await ad.until(()=>ad.t().includes('Mary Tembo')&&ad.t().includes('Appointed by'));
 ad.click(ad.btn('Make Leader'));
-ok('v8 UI: NIPA Admin promotes Mary Tembo and Appointed by column displays Nipa Admin (NIPA FELLOWSHIP)',
- await ad.until(()=>ad.t().includes('Mary Tembo is now a Leader.')&&ad.t().includes('Nipa Admin (NIPA FELLOWSHIP)')));
+ok('v8 UI: NIPA Admin promotes Mary Tembo and Appointed by column displays Nipa Admin (NIPA-MAIN CAMPUS FELLOWSHIP)',
+ await ad.until(()=>ad.t().includes('Mary Tembo is now a Leader.')&&ad.t().includes('Nipa Admin (NIPA-MAIN CAMPUS FELLOWSHIP)')));
 
 // Member Home UI: Engagement Banns + Confidential Objection Box
 const mb=boot('/member/',ad.snap());

@@ -30,7 +30,7 @@ await staffLogin('super','superadmin');
 const deptData=await api('/api/admin/departments');
 const childDept=deptData.departments.find(d=>d.name==='Child Ministries');
 ok('v7 mock: seeds Child Ministries and NIPA core departments with default scope & multi-day rosters',
- deptData.departments.length===9&&
+ deptData.departments.length===21&&
  !!childDept&&
  childDept.standard_duties.includes('Sunday School')&&
  childDept.rosters.length>=2&&

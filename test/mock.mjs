@@ -13,23 +13,23 @@ ok('limited admin: cannot add centres/branches/fellowships',await bad('/api/admi
 ok('limited admin: cannot switch features or edit profile',await bad('/api/admin/profile',{feature:'assets',on:true},'Super Admin',403));
 ok('limited admin: no Accounts / Members / Audit privilege',await bad('/api/admin/accounts',undefined,'permission',403)&&await bad('/api/admin/members',undefined,'permission',403)&&await bad('/api/admin/audit',undefined,'permission',403));
 let me=await api('/api/admin/me');ok('limited admin: tabs follow privileges',JSON.stringify(me.tabs)==='["overview","events","attendance","reports"]');
-let ov=await api('/api/admin/overview');ok('limited admin: sees only Nipa',ov.rows.length===1&&ov.rows[0].name==='NIPA FELLOWSHIP'&&ov.recent.every(r=>r.branch_id===2));
+let ov=await api('/api/admin/overview');ok('limited admin: sees only Nipa',ov.rows.length===1&&ov.rows[0].name==='NIPA-MAIN CAMPUS FELLOWSHIP'&&ov.recent.every(r=>r.branch_id===2));
 ok('limited admin: cannot publish an event for another church',await bad('/api/admin/event',{a:'add',title:'T',date:'2030-01-01',location:'x',branch:'1'},'outside your area',403));
 ok('limited admin: cannot void entries (no privilege)',await bad('/api/admin/void',{id:1,reason:'x'},'permission',403));
 
 await login('admin','admin');me=await api('/api/admin/me');
 ok('city centre admin: tabs include Accounts, Members, Programs, Audit but no Super Admin tabs',['accounts','members','programs','audit'].every(t=>me.tabs.includes(t))&&!['units','admins','leaders','profile'].some(t=>me.tabs.includes(t)));
-ov=await api('/api/admin/overview');ok('city centre admin: sees itself + everything under it (Matero, Nipa)',ov.rows.map(r=>r.name).sort().join()==='KHI CITY CENTRE,Matero Branch,NIPA FELLOWSHIP');
+ov=await api('/api/admin/overview');ok('city centre admin: sees itself + everything under it (NIPA Main, NIPA Burma)',ov.rows.map(r=>r.name).sort().join()==='CITY CENTER,NIPA- BURMA CAMPUS FELLOWSHIP,NIPA-MAIN CAMPUS FELLOWSHIP');
 ok('admin: assets blocked while the feature is OFF',await bad('/api/admin/assets',undefined,'switched off',403));
 ok('admin: cannot grant themselves anything',await bad('/api/admin/admins',undefined,'Super Admin',403));
 
 await login('super','superadmin');me=await api('/api/admin/me');
 ok('Super Admin: has every tab',['units','admins','leaders','accounts','members','events','programs','attendance','reports','audit','profile'].every(t=>me.tabs.includes(t)));
-ok('Super Admin: sees all churches',(await api('/api/admin/overview')).rows.length===4);
+ok('Super Admin: sees all churches',(await api('/api/admin/overview')).rows.length===3);
 let r=await api('/api/admin/fellowships',{a:'add',name:'Lusaka',kind:'center'});ok('new centre "Lusaka" is labelled "Lusaka Centre"',r.message==='Lusaka Centre added.');
 r=await api('/api/admin/fellowships',{a:'add',name:'Kabwe',kind:'fellowship',parent:'1'});ok('fellowship label follows the kind',r.message==='Kabwe Fellowship added.');
 ok('labels appear everywhere units are listed',(await api('/api/branches')).some(b=>b.label==='Lusaka Centre'));
-ok('a unit cannot be placed under its own fellowship',await bad('/api/admin/fellowships',{a:'save',id:1,name:'KHI CITY CENTRE',kind:'center',parent:'3'},'cannot sit under'));
+ok('a unit cannot be placed under its own fellowship',await bad('/api/admin/fellowships',{a:'save',id:1,name:'CITY CENTER',kind:'center',parent:'3'},'cannot sit under'));
 for(const k of ['units','admins','features','profile'])ok(`BLOCKED privilege "${k}" cannot be given to an admin`,await bad('/api/admin/admin',{a:'create',name:'N',username:'n_'+k,password:'Password1',branch:'3',privileges:['events',k]},'reserved for the Super Admin'));
 ok('admin created with allowed privileges',(await api('/api/admin/admin',{a:'create',name:'Matero Admin',username:'materoadmin',password:'Password1',branch:'3',privileges:['events','reports']})).ok);
 const adm=(await api('/api/admin/admins')).admins.find(a=>a.username==='materoadmin');
@@ -53,5 +53,5 @@ ok('secretary: cannot reach admin endpoints',await bad('/api/admin/leaders',unde
 await login('super','superadmin');
 ok('Super Admin removes Leader status',(await api('/api/admin/leaders',{id:1,make:false})).message==='Grace Phiri is no longer a Leader.');
 ok('audit log records leader changes + unit/admin creation',(a=>['make_leader','remove_leader','admin_add_unit','admin_create_admin'].every(x=>a.includes(x)))((await api('/api/admin/audit')).rows.map(r=>r.action)));
-ok('rolled-up attendance covers every church',(await api('/api/admin/attendance')).summary.length===6);
+ok('rolled-up attendance covers every church',(await api('/api/admin/attendance')).summary.length===5);
 console.log(fails?`\n${fails} FAILED`:'\nAll Super Admin rules hold');process.exit(fails?1:0);

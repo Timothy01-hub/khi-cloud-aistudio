@@ -102,11 +102,11 @@ ok('v13 mock isolation (Sarah Banda): City Centre regular member sees ONLY Child
  sarahFellow.some(f=>f.full_name==='Sarah Banda')&&
  sarahFellow.every(f=>f.phone===undefined&&f.email===undefined&&f.address===undefined));
 
-// 2D. Thabo Mokoena (Johannesburg Centre, 0 departments) receives empty departments & dept_count === 0
-await api('/api/member/login',{phone:'+27821000004',password:'demo1234'});
+// 2D. Mere Member (NIPA-MAIN CAMPUS FELLOWSHIP, 0 departments) receives empty departments & dept_count === 0
+await api('/api/member/login',{phone:'+260975000058',password:'demo1234'});
 const thaboHome=await api('/api/member/home');
 const thaboDepts=await api('/api/member/departments');
-ok('v13 mock isolation (0-department member Thabo Mokoena): dept_count=0 and departments=[]',
+ok('v13 mock isolation (0-department member at NIPA Main): dept_count=0 and departments=[]',
  thaboHome.me.dept_count===0&&
  thaboHome.me.can_manage_depts===false&&
  thaboDepts.departments.length===0&&
@@ -234,22 +234,22 @@ ok('v13 UI (Grace Phiri): quick Assign Lead & Tasks button on fallback event ope
 ui.click(ui.q('.role-btn'));
 await ui.until(()=>!!ui.q('.role-pop'));
 ui.click(ui.qa('.role-opt').find(x=>x.textContent.includes('Mary Tembo')));
-await ui.until(()=>ui.t().includes('Samuel Phiri')&&ui.t().includes('NIPA FELLOWSHIP'));
+await ui.until(()=>ui.t().includes('Samuel Phiri')&&ui.t().includes('NIPA-MAIN CAMPUS FELLOWSHIP'));
 const maryCards=ui.qa('.dept-member-card');
-ok('v13 UI (Mary Tembo): shows 1 NIPA Child Ministries card only, no City Centre dept data & no Manage Duty Roster / Assign Lead buttons',
+ok('v13 UI (Mary Tembo): shows 1 NIPA Child Ministries card only, no City Center dept data & no Manage Duty Roster / Assign Lead buttons',
  maryCards.length===1&&
  maryCards[0].textContent.includes('Samuel Phiri')&&
  maryCards[0].textContent.includes('Victor Banda')&&
  !maryCards[0].textContent.includes('Grace Phiri')&&
- !maryCards[0].textContent.includes('KHI CITY CENTRE')&&
+ !maryCards[0].textContent.includes('CITY CENTER')&&
  !ui.t().includes('Protocol & Ushering')&&
  !ui.t().includes('Manage Duty Roster')&&
  !ui.t().includes('Assign Lead & Tasks'));
 
-// Verify zero-department empty state via Thabo Mokoena (+27821000004)
+// Verify zero-department empty state via NIPA Main 0-dept mere member (+260975000058)
 const uiEmpty=boot('/member/');
 await uiEmpty.until(()=>uiEmpty.t().includes('Member Sign in'));
-uiEmpty.fill('Phone', '+27821000004');
+uiEmpty.fill('Phone', '+260975000058');
 uiEmpty.fill('Password', 'demo1234');
 uiEmpty.submit(uiEmpty.q('form'));
 await uiEmpty.until(()=>uiEmpty.t().includes('Upcoming events'));

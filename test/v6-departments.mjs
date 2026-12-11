@@ -36,9 +36,9 @@ ok('v6 mock: Super Admin has departments tab right after leaders',
 
 const deptData=await api('/api/admin/departments');
 ok('v6 mock: seeds 6+ KHI City Centre departments (incl. Child Ministries) + NIPA departments and duty schedules',
- deptData.departments.length===9&&
+ deptData.departments.length===21&&
  ['Protocol & Ushering','Media & Sound','Praise & Worship','Intercessory & Prayer','Finance & Treasury','Hospitality & Welfare','Child Ministries'].every(n=>deptData.departments.some(d=>d.name===n))&&
- deptData.schedules.length===7);
+ deptData.schedules.length>=20);
 
 // Check 48h cadence switching: +3 days -> two_day, +1 day -> urgent_30m (17:30 for 18:00 start)
 const sunSched=deptData.schedules.find(s=>s.target_title==='Sunday Revival Service'&&s.department_name==='Media & Sound');

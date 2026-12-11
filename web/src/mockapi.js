@@ -81,22 +81,46 @@ const CATALOG=[
 const receiptCounters={};
 const db={
  branches:[
-  {id:1,name:'KHI CITY CENTRE',kind:'center',parent_id:null,is_main:true,country_code:'ZM',currency_code:'ZMW',default_lang:'en',momo_number:'+260971000001',code:'KCC'},
-  {id:2,name:'NIPA FELLOWSHIP',kind:'fellowship',parent_id:1,is_main:false,country_code:'ZM',currency_code:'ZMW',default_lang:'en',momo_number:null,code:'NIP'},
-  {id:3,name:'Matero',kind:'branch',parent_id:1,is_main:false,country_code:'ZM',currency_code:'ZMW',default_lang:'en',momo_number:null,code:'MAT'},
-  {id:4,name:'KHI JOHANNESBURG CENTRE',kind:'center',parent_id:null,is_main:false,country_code:'ZA',currency_code:'ZAR',default_lang:'en',momo_number:'+27821000004',code:'JHB'}
+  {id:1,name:'CITY CENTER',kind:'center',parent_id:null,is_main:true,country_code:'ZM',currency_code:'ZMW',default_lang:'en',momo_number:'+260971000001',code:'KCC',lat:-15.4167,lng:28.2833},
+  {id:2,name:'NIPA-MAIN CAMPUS FELLOWSHIP',kind:'fellowship',parent_id:1,is_main:false,country_code:'ZM',currency_code:'ZMW',default_lang:'en',momo_number:null,code:'NMC',lat:-15.4148,lng:28.2886},
+  {id:3,name:'NIPA- BURMA CAMPUS FELLOWSHIP',kind:'fellowship',parent_id:1,is_main:false,country_code:'ZM',currency_code:'ZMW',default_lang:'en',momo_number:null,code:'NBC',lat:-15.4265,lng:28.2994}
  ],
- staff:[{id:1,role:'admin',branch_id:1,privileges:['accounts','members','events','programs','attendance','reports','void','audit','assets','expenses','announcements','budgets','departments','engagements'],username:'admin',full_name:'City Centre Admin',email:'admin@khi.local',phone:'',country_code:'ZM',preferred_language:'en',active:true},{id:5,role:'superadmin',branch_id:null,slot:null,privileges:[],username:'super',full_name:'Apostle Felix Mwamba',email:'super@khi.local',phone:'',country_code:'ZM',preferred_language:'en',active:true},{id:6,role:'admin',branch_id:2,privileges:['events','attendance','reports'],username:'nipaadmin',full_name:'Nipa Admin',email:'nipa@khi.local',phone:'',country_code:'ZM',preferred_language:'en',active:true},{id:2,role:'secretary',branch_id:1,slot:'main',username:'sec1',full_name:'Mary Banda',email:'',phone:'',country_code:'ZM',preferred_language:'en',active:true,privileges:['events','departments'],delegated_by:1,delegated_by_name:'City Centre Admin',delegated_at:mins(120)},{id:3,role:'secretary',branch_id:1,slot:'assistant',username:'sec2',full_name:'Joe Zulu',email:'',phone:'',country_code:'ZM',preferred_language:'en',active:true,privileges:[],delegated_by:null,delegated_by_name:null,delegated_at:null},{id:4,role:'secretary',branch_id:2,slot:'main',username:'nipa1',full_name:'Ruth Mumba',email:'',phone:'',country_code:'ZM',preferred_language:'en',active:true,privileges:[],delegated_by:null,delegated_by_name:null,delegated_at:null}],
+ staff:[{id:1,role:'admin',branch_id:1,privileges:['accounts','members','events','programs','attendance','reports','void','audit','assets','expenses','announcements','budgets','departments','engagements','fellowships'],username:'admin',full_name:'CITY CENTER Admin',email:'admin@khi.local',phone:'',country_code:'ZM',preferred_language:'en',active:true},{id:5,role:'superadmin',branch_id:null,slot:null,privileges:[],username:'super',full_name:'Apostle Felix Mwamba',email:'super@khi.local',phone:'',country_code:'ZM',preferred_language:'en',active:true},{id:6,role:'admin',branch_id:2,privileges:['events','attendance','reports'],username:'nipaadmin',full_name:'Nipa Admin',email:'nipa@khi.local',phone:'',country_code:'ZM',preferred_language:'en',active:true},{id:2,role:'secretary',branch_id:1,slot:'main',username:'sec1',full_name:'Mary Banda',email:'',phone:'',country_code:'ZM',preferred_language:'en',active:true,privileges:['events','departments'],delegated_by:1,delegated_by_name:'CITY CENTER Admin',delegated_at:mins(120)},{id:3,role:'secretary',branch_id:1,slot:'assistant',username:'sec2',full_name:'Joe Zulu',email:'',phone:'',country_code:'ZM',preferred_language:'en',active:true,privileges:[],delegated_by:null,delegated_by_name:null,delegated_at:null},{id:4,role:'secretary',branch_id:2,slot:'main',username:'nipa1',full_name:'Ruth Mumba',email:'',phone:'',country_code:'ZM',preferred_language:'en',active:true,privileges:[],delegated_by:null,delegated_by_name:null,delegated_at:null}],
  dev_accounts:[{id:1,username:'timothy',full_name:'Timothy',email:'timothy@khi.local',phone:'',active:true}],
  dev_audit:[],
  sms_log:[],
  feature_flags:[],
  extra_settings:{},
  intl:{...DEFAULT_INTL},
-dept_sms_settings:{enabled:true,dispatchTime:'09:00'},
- members:[{id:1,branch_id:1,full_name:'Grace Phiri',phone:'+260971234567',email:'grace.phiri@khi.local',country_code:'ZM',preferred_language:'en',must_change:false},{id:2,branch_id:1,full_name:'Peter Mwansa',phone:'+260961234567',email:'peter.mwansa@khi.local',country_code:'ZM',preferred_language:'en',must_change:false},{id:3,branch_id:2,full_name:'Mary Tembo',phone:'+260951234567',email:'mary.tembo@khi.local',country_code:'ZM',preferred_language:'en',must_change:false},{id:4,branch_id:4,full_name:'Thabo Mokoena',phone:'+27821000004',email:'thabo.mokoena@khi.local',country_code:'ZA',preferred_language:'en',must_change:false},{id:5,branch_id:1,full_name:'Jean-Luc Kabongo',phone:'+243812345678',email:'jeanluc.kabongo@khi.local',country_code:'CD',preferred_language:'fr',must_change:false},{id:6,branch_id:1,full_name:'Beatriz Sitoe',phone:'+258842345678',email:'beatriz.sitoe@khi.local',country_code:'MZ',preferred_language:'pt',must_change:false},{id:7,branch_id:1,full_name:'Sarah Banda',phone:'+260979111222',email:'sarah.banda@khi.local',country_code:'ZM',preferred_language:'en',must_change:false}],
- people:[{id:1,branch_id:1,full_name:'Grace Phiri',address:'Plot 12, Kabulonga',phone:'+260971234567',email:'grace.phiri@khi.local',kind:'member',member_id:1,country_code:'ZM',preferred_language:'en',notes:''},{id:2,branch_id:1,full_name:'Peter Mwansa',address:'House 4, Roma',phone:'+260961234567',email:'peter.mwansa@khi.local',kind:'member',member_id:2,country_code:'ZM',preferred_language:'en',notes:''},{id:3,branch_id:2,full_name:'Mary Tembo',address:'Nipa, Lusaka',phone:'+260951234567',email:'mary.tembo@khi.local',kind:'member',member_id:3,country_code:'ZM',preferred_language:'en',notes:''},{id:4,branch_id:1,full_name:'John Banda',address:'Chilenje, Lusaka',phone:null,email:'john.banda@khi.local',kind:'visitor',member_id:null,country_code:'ZM',preferred_language:'en',notes:''},{id:5,branch_id:1,full_name:'Ruth Chanda',address:'Woodlands, Lusaka',phone:'+260977000111',email:'ruth.chanda@khi.local',kind:'visitor',member_id:null,country_code:'ZM',preferred_language:'en',notes:''},{id:6,branch_id:4,full_name:'Thabo Mokoena',address:'Sandton, Johannesburg',phone:'+27821000004',email:'thabo.mokoena@khi.local',kind:'member',member_id:4,country_code:'ZA',preferred_language:'en',notes:''},{id:7,branch_id:1,full_name:'Jean-Luc Kabongo',address:'Gombe, Kinshasa',phone:'+243812345678',email:'jeanluc.kabongo@khi.local',kind:'member',member_id:5,country_code:'CD',preferred_language:'fr',notes:''},{id:8,branch_id:1,full_name:'Beatriz Sitoe',address:'Polana, Maputo',phone:'+258842345678',email:'beatriz.sitoe@khi.local',kind:'member',member_id:6,country_code:'MZ',preferred_language:'pt',notes:''},{id:9,branch_id:2,full_name:'Samuel Phiri',address:'NIPA Campus, Lusaka',phone:'+260978222333',email:'samuel.phiri@khi.local',kind:'member',member_id:null,country_code:'ZM',preferred_language:'en',notes:''},{id:10,branch_id:2,full_name:'Victor Banda',address:'Olympia, Lusaka',phone:'+260978333444',email:'victor.banda@khi.local',kind:'member',member_id:null,country_code:'ZM',preferred_language:'en',notes:''},{id:11,branch_id:1,full_name:'Sarah Banda',address:'Kamwala, Lusaka',phone:'+260979111222',email:'sarah.banda@khi.local',kind:'member',member_id:7,country_code:'ZM',preferred_language:'en',notes:''}],
- programs:[{id:1,branch_id:null,title:'Church Building Project',description:'Help us complete the new auditorium roof.',start_date:plus(5),start_time:'10:00',deadline:plus(60),location:'KHI City Centre, Lusaka',banner:null,lat:-15.4167,lng:28.2833,active:true},{id:2,branch_id:1,title:'Youth Camp 2026',description:'Annual youth camp for ages 13-25.',start_date:plus(14),start_time:'08:00',deadline:plus(30),location:null,banner:null,lat:null,lng:null,active:true}],
+ dept_sms_settings:{enabled:true,dispatchTime:'09:00'},
+ members:[
+  {id:1,branch_id:1,full_name:'Grace Phiri',phone:'+260971234567',email:'grace.phiri@khi.local',country_code:'ZM',preferred_language:'en',must_change:false},
+  {id:2,branch_id:1,full_name:'Peter Mwansa',phone:'+260961234567',email:'peter.mwansa@khi.local',country_code:'ZM',preferred_language:'en',must_change:false},
+  {id:3,branch_id:2,full_name:'Mary Tembo',phone:'+260951234567',email:'mary.tembo@khi.local',country_code:'ZM',preferred_language:'en',must_change:false},
+  {id:5,branch_id:1,full_name:'Jean-Luc Kabongo',phone:'+243812345678',email:'jeanluc.kabongo@khi.local',country_code:'CD',preferred_language:'fr',must_change:false},
+  {id:6,branch_id:1,full_name:'Beatriz Sitoe',phone:'+258842345678',email:'beatriz.sitoe@khi.local',country_code:'MZ',preferred_language:'pt',must_change:false},
+  {id:7,branch_id:1,full_name:'Sarah Banda',phone:'+260979111222',email:'sarah.banda@khi.local',country_code:'ZM',preferred_language:'en',must_change:false},
+  {id:8,branch_id:2,full_name:'Samuel Phiri',phone:'+260978222333',email:'samuel.phiri@khi.local',country_code:'ZM',preferred_language:'en',must_change:false},
+  {id:9,branch_id:2,full_name:'Victor Banda',phone:'+260978333444',email:'victor.banda@khi.local',country_code:'ZM',preferred_language:'en',must_change:false}
+ ],
+ people:[
+  {id:1,branch_id:1,full_name:'Grace Phiri',address:'Plot 12, Kabulonga',phone:'+260971234567',email:'grace.phiri@khi.local',kind:'member',member_id:1,country_code:'ZM',preferred_language:'en',notes:''},
+  {id:2,branch_id:1,full_name:'Peter Mwansa',address:'House 4, Roma',phone:'+260961234567',email:'peter.mwansa@khi.local',kind:'member',member_id:2,country_code:'ZM',preferred_language:'en',notes:''},
+  {id:3,branch_id:2,full_name:'Mary Tembo',address:'NIPA Main Campus, Lusaka',phone:'+260951234567',email:'mary.tembo@khi.local',kind:'member',member_id:3,country_code:'ZM',preferred_language:'en',notes:''},
+  {id:4,branch_id:1,full_name:'John Banda',address:'Chilenje, Lusaka',phone:null,email:'john.banda@khi.local',kind:'visitor',member_id:null,country_code:'ZM',preferred_language:'en',notes:''},
+  {id:5,branch_id:1,full_name:'Ruth Chanda',address:'Woodlands, Lusaka',phone:'+260977000111',email:'ruth.chanda@khi.local',kind:'visitor',member_id:null,country_code:'ZM',preferred_language:'en',notes:''},
+  {id:7,branch_id:1,full_name:'Jean-Luc Kabongo',address:'Gombe, Kinshasa',phone:'+243812345678',email:'jeanluc.kabongo@khi.local',kind:'member',member_id:5,country_code:'CD',preferred_language:'fr',notes:''},
+  {id:8,branch_id:1,full_name:'Beatriz Sitoe',address:'Polana, Maputo',phone:'+258842345678',email:'beatriz.sitoe@khi.local',kind:'member',member_id:6,country_code:'MZ',preferred_language:'pt',notes:''},
+  {id:9,branch_id:2,full_name:'Samuel Phiri',address:'NIPA Main Campus, Lusaka',phone:'+260978222333',email:'samuel.phiri@khi.local',kind:'member',member_id:8,country_code:'ZM',preferred_language:'en',notes:''},
+  {id:10,branch_id:2,full_name:'Victor Banda',address:'Olympia, Lusaka',phone:'+260978333444',email:'victor.banda@khi.local',kind:'member',member_id:9,country_code:'ZM',preferred_language:'en',notes:''},
+  {id:11,branch_id:1,full_name:'Sarah Banda',address:'Kamwala, Lusaka',phone:'+260979111222',email:'sarah.banda@khi.local',kind:'member',member_id:7,country_code:'ZM',preferred_language:'en',notes:''}
+ ],
+ programs:[
+  {id:1,branch_id:null,title:'Church Building Project',description:'Help us complete the new auditorium roof.',start_date:plus(5),start_time:'10:00',deadline:plus(60),location:'CITY CENTER, Lusaka',banner:null,lat:-15.4167,lng:28.2833,active:true},
+  {id:2,branch_id:1,title:'Youth Camp 2026',description:'Annual youth camp for ages 13-25.',start_date:plus(14),start_time:'08:00',deadline:plus(30),location:'CITY CENTER Grounds, Lusaka',banner:null,lat:-15.4167,lng:28.2833,active:true},
+  {id:3,branch_id:2,title:'NIPA Main Campus Sound & Tent Drive',description:'Campus audio & fellowship tent expansion for NIPA Main students.',start_date:plus(10),start_time:'09:00',deadline:plus(45),location:'NIPA Main Campus, Dunelm Rd, Lusaka',banner:null,lat:-15.4148,lng:28.2886,active:true},
+  {id:4,branch_id:3,title:'NIPA Burma Campus Fellowship Expansion Fund',description:'Fellowship equipment and hall outreach fund for Burma Road campus.',start_date:plus(12),start_time:'09:00',deadline:plus(50),location:'NIPA Burma Road Campus, Lusaka',banner:null,lat:-15.4265,lng:28.2994,active:true}
+ ],
  pledges:[{id:1,member_id:1,program_id:1,amount:500},{id:2,member_id:2,program_id:1,amount:1000},{id:3,member_id:3,program_id:1,amount:300}],
  payments:[],
  offerings:[],
@@ -105,8 +129,14 @@ dept_sms_settings:{enabled:true,dispatchTime:'09:00'},
  announcements:[{id:1,branch_id:null,title:'Annual Prayer & Fasting Week',body:'Join daily prayer at 18:00 across all branches.',expires_at:null,created_by:'superadmin:super',created_at:mins(60),updated_at:mins(60)}],
  approvals:[],
  threshold:500,
- events:[{id:1,branch_id:null,title:'Sunday Revival Service',event_date:plus(4),event_time:'09:00',location:'KHI City Centre, Lusaka',description:'Come expecting a move of God.',banner:null,lat:-15.4167,lng:28.2833},{id:2,branch_id:1,title:'Prayer Night',event_date:D0(),event_time:'18:00',location:'Main hall',description:'All welcome.',banner:null,lat:null,lng:null},{id:3,branch_id:1,title:'Annual Prayer & Fasting Week',event_date:plus(1),event_time:'18:00',location:'KHI City Centre Auditorium',description:'Evening corporate prayer & fasting session.',banner:null,lat:-15.4167,lng:28.2833}],
- services:[{id:1,branch_id:1,service_date:D0(),service_time:'09:00',service_type:'Sunday Service',is_open:true},{id:2,branch_id:1,service_date:plus(3),service_time:'09:00',service_type:'Sunday Service',is_open:true},{id:3,branch_id:2,service_date:plus(3),service_time:'09:00',service_type:'Sunday Service',is_open:true}],
+ events:[
+  {id:1,branch_id:null,title:'Sunday Revival Service',event_date:plus(4),event_time:'09:00',location:'CITY CENTER, Lusaka',description:'Come expecting a move of God.',banner:null,lat:-15.4167,lng:28.2833},
+  {id:2,branch_id:1,title:'Prayer Night',event_date:D0(),event_time:'18:00',location:'CITY CENTER Main hall',description:'All welcome.',banner:null,lat:-15.4167,lng:28.2833},
+  {id:3,branch_id:1,title:'Annual Prayer & Fasting Week',event_date:plus(1),event_time:'18:00',location:'CITY CENTER Auditorium',description:'Evening corporate prayer & fasting session.',banner:null,lat:-15.4167,lng:28.2833},
+  {id:4,branch_id:2,title:'NIPA Main Campus Fellowship Midweek Worship',event_date:plus(2),event_time:'17:30',location:'NIPA Main Campus, Dunelm Rd / Great East Rd, Lusaka',description:'Campus midweek worship & Word service for students and fellowship members.',banner:null,lat:-15.4148,lng:28.2886},
+  {id:5,branch_id:3,title:'NIPA Burma Campus Prayer & Word Service',event_date:plus(3),event_time:'17:30',location:'NIPA Burma Road Campus, Lusaka',description:'Evening intercession, worship & teaching at NIPA Burma Campus.',banner:null,lat:-15.4265,lng:28.2994}
+ ],
+ services:[{id:1,branch_id:1,service_date:D0(),service_time:'09:00',service_type:'Sunday Service',is_open:true},{id:2,branch_id:1,service_date:plus(3),service_time:'09:00',service_type:'Sunday Service',is_open:true},{id:3,branch_id:2,service_date:plus(3),service_time:'09:00',service_type:'Sunday Service',is_open:true},{id:4,branch_id:3,service_date:plus(3),service_time:'09:00',service_type:'Sunday Service',is_open:true}],
  attendance:[{service_id:1,person_id:2,via:'secretary'}],
  departments:[
   {id:1,branch_id:1,name:'Protocol & Ushering',head_person_id:5,assistant_person_id:2,member_ids:[2,4,5],standard_duties:'Welcome guests, seat congregation, collect offerings, and assist Apostle Felix Mwamba.',sms_status:'active',created_by:'system'},
@@ -116,7 +146,7 @@ dept_sms_settings:{enabled:true,dispatchTime:'09:00'},
   {id:5,branch_id:1,name:'Finance & Treasury',head_person_id:2,assistant_person_id:8,member_ids:[2,8],standard_duties:'Count offerings, verify mobile money sheets, and prepare treasury envelopes.',sms_status:'active',created_by:'system'},
   {id:6,branch_id:1,name:'Hospitality & Welfare',head_person_id:5,assistant_person_id:4,member_ids:[5,4],standard_duties:'Prepare communion elements, guest refreshments, and welfare follow-up.',sms_status:'active',created_by:'system'},
   {id:7,branch_id:1,name:'Child Ministries',head_person_id:1,assistant_person_id:2,member_ids:[1,2,3,5,11],standard_duties:"Sunday School teaching, children's check-in & safety, age-group classes (Toddlers, Juniors, Pre-Teens), and child welfare during services and events.",sms_status:'active',created_by:'system'},
-  {id:8,branch_id:2,name:'Protocol & Ushering',head_person_id:9,assistant_person_id:10,member_ids:[9,10],standard_duties:'Welcome NIPA students & visitors, seat congregation, collect offerings, and coordinate fellowship order.',sms_status:'active',created_by:'system'},
+  {id:8,branch_id:2,name:'Protocol & Ushering',head_person_id:null,assistant_person_id:null,member_ids:[],standard_duties:'Welcome NIPA students & visitors, seat congregation, collect offerings, and coordinate fellowship order.',sms_status:'active',created_by:'system'},
   {id:9,branch_id:2,name:'Child Ministries',head_person_id:9,assistant_person_id:10,member_ids:[3,9,10],standard_duties:"Fellowship Sunday School teaching, children's check-in & safety, and age-group care during services.",sms_status:'active',created_by:'system'}
  ],
  duty_assignments:[
@@ -183,14 +213,6 @@ dept_sms_settings:{enabled:true,dispatchTime:'09:00'},
   {id:14,department_id:6,branch_id:1,duty_date:plus(1),day_label:'Annual Prayer & Fasting Week',target_type:'event',target_id:3,start_time:'18:00',lead_person_id:5,notes:'Water & welfare station.',tasks:[
    {id:26,person_id:5,task_title:'Pastoral Water & Prayer Care Station',reporting_time:'17:30'}
   ]},
-  {id:15,department_id:8,branch_id:2,duty_date:plus(4),day_label:'Sunday Revival Service',target_type:'event',target_id:1,start_time:'09:00',lead_person_id:9,assigned_by:'Samuel Phiri (Department Head)',notes:'NIPA fellowship protocol team.',tasks:[
-   {id:27,person_id:10,task_title:'NIPA Gate Welcome & Offering Count Assist',reporting_time:'08:30'},
-   {id:31,person_id:9,task_title:'NIPA Sanctuary Order & Protocol Lead',reporting_time:'08:15'}
-  ]},
-  {id:16,department_id:8,branch_id:2,duty_date:plus(1),day_label:'Midweek NIPA Fellowship',target_type:'custom',target_id:null,start_time:'17:30',lead_person_id:10,assigned_by:'Victor Banda (Assistant Head)',notes:'Fellowship room setup.',tasks:[
-   {id:28,person_id:9,task_title:'Fellowship Seating & Hospitality',reporting_time:'17:00'},
-   {id:32,person_id:10,task_title:'Ushering Briefing & Visitor Desk',reporting_time:'16:45'}
-  ]},
   {id:17,department_id:9,branch_id:2,duty_date:plus(4),day_label:'Sunday Revival Service',target_type:'event',target_id:1,start_time:'09:00',lead_person_id:9,assigned_by:'Samuel Phiri (Department Head)',notes:'NIPA children corner.',tasks:[
    {id:29,person_id:3,task_title:'NIPA Children Safety & Lesson',reporting_time:'08:30'},
    {id:33,person_id:9,task_title:'Parent Check-in Oversight',reporting_time:'08:15'}
@@ -202,7 +224,7 @@ dept_sms_settings:{enabled:true,dispatchTime:'09:00'},
  ],
  dept_dispatches:[],
  engagements:[
-  {id:1,branch_id:1,groom_person_id:2,groom_name:'Br. Peter Mwansa',bride_person_id:1,bride_name:'Sr. Grace Phiri',announcement_date:D0(),banns_days:21,notice_text:formatEngagementNotice({lang:'en',groomName:'Br. Peter Mwansa',brideName:'Sr. Grace Phiri',branchName:'KHI CITY CENTRE',bannsDays:21}),status:'active',created_by:'superadmin:super',created_at:mins(45)}
+  {id:1,branch_id:1,groom_person_id:2,groom_name:'Br. Peter Mwansa',bride_person_id:1,bride_name:'Sr. Grace Phiri',announcement_date:D0(),banns_days:21,notice_text:formatEngagementNotice({lang:'en',groomName:'Br. Peter Mwansa',brideName:'Sr. Grace Phiri',branchName:'CITY CENTER',bannsDays:21}),status:'active',created_by:'superadmin:super',created_at:mins(45)}
  ],
  engagement_feedback:[
   {id:1,engagement_id:1,branch_id:1,submitted_by_person_id:3,submitted_by_member_id:3,submitted_by_name:'Mary Tembo',submitted_by_phone:'+260951234567',is_confidential:true,message:'Pastoral inquiry: Please confirm completion of pre-marital counseling sessions prior to the wedding date.',status:'new',reviewed_by:null,reviewed_at:null,created_at:mins(20)}
@@ -212,7 +234,7 @@ dept_sms_settings:{enabled:true,dispatchTime:'09:00'},
  assets:[
   {id:1,branch_id:1,asset_tag:'KHI-AST-001',name:'Behringer X32 Digital Sound Desk',category:'Audio & Media',quantity:1,value:45000,condition:'Excellent',acquired_on:'2024-03-15',custodian_department_id:2,custodian_person_id:2,photo_url:null,notes:'Main Sanctuary FOH console with wireless rack.',created_by:'admin'},
   {id:2,branch_id:1,asset_tag:'KHI-AST-002',name:'Toyota HiAce Church Minibus (16-Seater)',category:'Vehicles & Transport',quantity:1,value:285000,condition:'Good',acquired_on:'2023-08-10',custodian_department_id:1,custodian_person_id:1,photo_url:null,notes:'Outreach & fellowship shuttle bus.',created_by:'admin'},
-  {id:3,branch_id:2,asset_tag:'KHI-AST-003',name:'Portable PA Speaker & Kids Projector Kit',category:'Audio & Media',quantity:2,value:14500,condition:'Good',acquired_on:'2025-01-20',custodian_department_id:9,custodian_person_id:3,photo_url:null,notes:'Used for NIPA Fellowship & Child Ministries classes.',created_by:'nipaadmin'}
+  {id:3,branch_id:2,asset_tag:'KHI-AST-003',name:'Portable PA Speaker & Kids Projector Kit',category:'Audio & Media',quantity:2,value:14500,condition:'Good',acquired_on:'2025-01-20',custodian_department_id:9,custodian_person_id:3,photo_url:null,notes:'Used for NIPA-MAIN CAMPUS FELLOWSHIP & Child Ministries classes.',created_by:'nipaadmin'}
  ],
  asset_maintenance:[],
  online_transactions:[],
@@ -220,6 +242,122 @@ dept_sms_settings:{enabled:true,dispatchTime:'09:00'},
  backup_config:{frequency:'Daily at 02:00 CAT',retention_days:30,encrypted:true},
  sms_sender_config:{sender_id:'KHI'}
 };
+
+// Seed 100 members in NIPA-MAIN CAMPUS FELLOWSHIP (id:2) and 100 in NIPA- BURMA CAMPUS FELLOWSHIP (id:3):
+// 60 distributed across 7 ministry departments + 40 mere/general members per campus.
+{
+ const ZM_FIRST=['Chanda','Mutale','Bwalya','Mulenga','Kabwe','Mwape','Chileshe','Mwansa','Chisomo','Kondwani','Thandiwe','Dalitso','Mapalo','Luyando','Chilufya','Kangwa','Bupe','Mwila','Chipo','Natasha','Tasha','kelvin','Kelvin','Brian','Joseph','Martha','Esther','Daniel','Emmanuel','Ruth','Sarah','Miriam','David','Caleb','Joshua','Faith','Mercy','Patience','Charity','Hope'];
+ const ZM_FIRST_CLEAN=['Chanda','Mutale','Bwalya','Mulenga','Kabwe','Mwape','Chileshe','Mwansa','Chisomo','Kondwani','Thandiwe','Dalitso','Mapalo','Luyando','Chilufya','Kangwa','Bupe','Mwila','Chipo','Natasha','Kelvin','Brian','Joseph','Martha','Esther','Daniel','Emmanuel','Rebecca','Lombe','Musonda','David','Caleb','Joshua','Faith','Mercy','Patience','Charity','Hope','Mumba','Mweemba'];
+ const ZM_LAST=['Phiri','Banda','Tembo','Mwamba','Zulu','Mumba','Sakala','Lungu','Chibwe','Kunda','Mwanza','Sichone','Ngoma','Kaluba','Sinkala','Mushota','Chomba','Katongo','Chilombo','Simukonda','Chisha','Kapata','Mulwanda','Nkonde','Mambwe','Mbewe','Nyirenda','Chulu','Nsofwa','Kasonde'];
+ const NIPA_DEPT_SPECS=[
+  {name:'Protocol & Ushering',duties:'Welcome NIPA students & visitors, seat congregation, collect offerings, and coordinate fellowship order.'},
+  {name:'Media & Sound',duties:'Sound check, campus PA audio, projection slides, microphones, and livestream coverage.'},
+  {name:'Praise & Worship',duties:'Vocal warm-up, keyboard & acoustic worship setup, and leading campus praise & worship.'},
+  {name:'Intercessory & Prayer',duties:'Pre-service prayer altar watch, student intercession, and campus spiritual cover.'},
+  {name:'Finance & Treasury',duties:'Count campus offerings, reconcile mobile money sheets, and submit branch treasury slips.'},
+  {name:'Hospitality & Welfare',duties:'Welcome new students, fellowship refreshments, and campus welfare support.'},
+  {name:'Child Ministries',duties:'Fellowship Sunday School teaching, parent check-in safety tags, and age-group Bible care.'}
+ ];
+ const counts7=[9,9,9,9,8,8,8]; // sums to 60 department members per campus
+ let mSeq=10,pSeq=12,dSeq=10,rSeq=19,tSeq=35,daSeq=8;
+ const nextMemId=()=>++mSeq,nextPerId=()=>++pSeq,nextDeptId=()=>++dSeq,nextRosId=()=>++rSeq,nextTaskId=()=>++tSeq,nextAssignId=()=>++daSeq;
+ const usedNames=new Set(db.members.map(m=>m.full_name.toLowerCase()));
+ let nameIdx=0;
+ const pickName=prefix=>{
+  for(let k=0;k<1200;k++){
+   const i=nameIdx++;
+   const fn=ZM_FIRST_CLEAN[i%ZM_FIRST_CLEAN.length];
+   const ln=ZM_LAST[(Math.floor(i/ZM_FIRST_CLEAN.length)*7+(prefix==='main'?3:11)+k)%ZM_LAST.length];
+   const full=`${fn} ${ln}`;
+   if(!usedNames.has(full.toLowerCase())){usedNames.add(full.toLowerCase());return full}
+  }
+  return `${ZM_FIRST_CLEAN[nameIdx%ZM_FIRST_CLEAN.length]} ${ZM_LAST[(nameIdx++)%ZM_LAST.length]} ${prefix==='main'?'M':'B'}${nameIdx}`;
+ };
+ const mkNipaPerson=(branchId,idx,prefix,address)=>{
+  const full_name=pickName(prefix);
+  const idNum=String(idx).padStart(4,'0');
+  const phone=branchId===2?`+260975${String(idx).padStart(6,'0')}`:`+260965${String(idx).padStart(6,'0')}`;
+  const slug=full_name.toLowerCase().replace(/[^a-z0-9]+/g,'.');
+  const email=`${slug}.${prefix}${idNum}@khi.local`;
+  const mid=nextMemId(),pid=nextPerId();
+  db.members.push({id:mid,branch_id:branchId,full_name,phone,email,country_code:'ZM',preferred_language:'en',must_change:false});
+  db.people.push({id:pid,branch_id:branchId,full_name,address,phone,email,kind:'member',member_id:mid,country_code:'ZM',preferred_language:'en',notes:''});
+  return pid;
+ };
+
+ // 1) NIPA-MAIN CAMPUS FELLOWSHIP (branch_id: 2): already has 3 members in Child Ministries (#3 Mary Tembo, #8 Samuel Phiri, #9 Victor Banda).
+ // Add 57 more department members + 40 mere members = 97 generated + 3 existing = 100 total members.
+ let mainCounter=1;
+ // Fill dept #8 (Protocol & Ushering, 9 members)
+ const mainProtoPids=Array.from({length:9},()=>mkNipaPerson(2,mainCounter++,'main','NIPA Main Campus Hostel, Lusaka'));
+ const d8=db.departments.find(x=>x.id===8);
+ if(d8){d8.head_person_id=mainProtoPids[0];d8.assistant_person_id=mainProtoPids[1];d8.member_ids=mainProtoPids;}
+ // Top up dept #9 (Child Ministries) from 3 to 8 members (+5)
+ const mainChildExtra=Array.from({length:5},()=>mkNipaPerson(2,mainCounter++,'main','Dunelm Rd, Lusaka'));
+ const d9=db.departments.find(x=>x.id===9);
+ if(d9){d9.member_ids=[3,9,10,...mainChildExtra];}
+ // Create the remaining 5 NIPA-MAIN departments (ids 10..14) with counts [9,9,9,8,8] -> 43 members (9+8+43 = 60)
+ const mainRemainSpecs=[
+  {spec:NIPA_DEPT_SPECS[1],n:9},
+  {spec:NIPA_DEPT_SPECS[2],n:9},
+  {spec:NIPA_DEPT_SPECS[3],n:9},
+  {spec:NIPA_DEPT_SPECS[4],n:8},
+  {spec:NIPA_DEPT_SPECS[5],n:8}
+ ];
+ const mainNewDepts=[];
+ for(const item of mainRemainSpecs){
+  const pids=Array.from({length:item.n},()=>mkNipaPerson(2,mainCounter++,'main','NIPA Main Campus / Great East Rd, Lusaka'));
+  const dept={id:nextDeptId(),branch_id:2,name:item.spec.name,head_person_id:pids[0],assistant_person_id:pids[1],member_ids:pids,standard_duties:item.spec.duties,sms_status:'active',created_by:'system'};
+  db.departments.push(dept);
+  mainNewDepts.push(dept);
+ }
+ // Add roster for NIPA Main Protocol (#8) and the 5 new NIPA Main depts (#10..#14) on NIPA Main Midweek Worship (event #4)
+ for(const dept of [d8,...mainNewDepts].filter(Boolean)){
+  const headP=db.people.find(x=>x.id===dept.head_person_id);
+  const asstP=db.people.find(x=>x.id===dept.assistant_person_id);
+  const thirdId=(dept.member_ids||[])[2]||dept.assistant_person_id;
+  db.duty_assignments.push({id:nextAssignId(),department_id:dept.id,target_type:'event',target_id:4,custom_duties:dept.standard_duties,sms_enabled:true,last_two_day_sent_at:null,two_day_count:0,urgent_30m_sent:false,urgent_30m_sent_at:null,created_by:'admin:nipaadmin'});
+  db.rosters.push({id:nextRosId(),department_id:dept.id,branch_id:2,duty_date:plus(2),day_label:'NIPA Main Campus Fellowship Midweek Worship',target_type:'event',target_id:4,start_time:'17:30',lead_person_id:dept.head_person_id,assigned_by:`${headP?.full_name||'Department Head'} (Department Head)`,notes:`${dept.name} duty team at NIPA Main Campus.`,tasks:[
+   {id:nextTaskId(),person_id:dept.head_person_id,task_title:`${dept.name} Team Oversight`,reporting_time:'16:45'},
+   {id:nextTaskId(),person_id:dept.assistant_person_id,task_title:`${dept.name} Assistant & Checklist`,reporting_time:'17:00'},
+   {id:nextTaskId(),person_id:thirdId,task_title:`${dept.name} Floor Support`,reporting_time:'17:00'}
+  ]});
+  if(asstP){
+   db.rosters.push({id:nextRosId(),department_id:dept.id,branch_id:2,duty_date:plus(9),day_label:'Next Week NIPA Main Fellowship',target_type:'custom',target_id:null,start_time:'17:30',lead_person_id:dept.assistant_person_id,assigned_by:`${asstP.full_name} (Assistant Head)`,notes:'Follow-up campus rotation.',tasks:[
+    {id:nextTaskId(),person_id:dept.assistant_person_id,task_title:`${dept.name} Weekly Lead`,reporting_time:'16:45'}
+   ]});
+  }
+ }
+ // Add 40 mere members in NIPA-MAIN CAMPUS FELLOWSHIP (0 departments)
+ for(let i=0;i<40;i++)mkNipaPerson(2,mainCounter++,'main','NIPA Main Campus Area, Lusaka');
+
+ // 2) NIPA- BURMA CAMPUS FELLOWSHIP (branch_id: 3): 60 across 7 depts + 40 mere members = 100 members
+ let burmaCounter=1;
+ for(let i=0;i<NIPA_DEPT_SPECS.length;i++){
+  const spec=NIPA_DEPT_SPECS[i],cntDept=counts7[i];
+  const pids=Array.from({length:cntDept},()=>mkNipaPerson(3,burmaCounter++,'burma','NIPA Burma Road Campus, Lusaka'));
+  const dept={id:nextDeptId(),branch_id:3,name:spec.name,head_person_id:pids[0],assistant_person_id:pids[1],member_ids:pids,standard_duties:spec.duties,sms_status:'active',created_by:'system'};
+  db.departments.push(dept);
+  const headP=db.people.find(x=>x.id===dept.head_person_id);
+  const asstP=db.people.find(x=>x.id===dept.assistant_person_id);
+  const thirdId=pids[2]||pids[1];
+  db.duty_assignments.push({id:nextAssignId(),department_id:dept.id,target_type:'event',target_id:5,custom_duties:dept.standard_duties,sms_enabled:true,last_two_day_sent_at:null,two_day_count:0,urgent_30m_sent:false,urgent_30m_sent_at:null,created_by:'superadmin:super'});
+  db.rosters.push({id:nextRosId(),department_id:dept.id,branch_id:3,duty_date:plus(3),day_label:'NIPA Burma Campus Prayer & Word Service',target_type:'event',target_id:5,start_time:'17:30',lead_person_id:dept.head_person_id,assigned_by:`${headP?.full_name||'Department Head'} (Department Head)`,notes:`${dept.name} team serving at NIPA Burma Road.`,tasks:[
+   {id:nextTaskId(),person_id:dept.head_person_id,task_title:`${dept.name} Lead Coordination`,reporting_time:'16:45'},
+   {id:nextTaskId(),person_id:dept.assistant_person_id,task_title:`${dept.name} Setup & Verification`,reporting_time:'17:00'},
+   {id:nextTaskId(),person_id:thirdId,task_title:`${dept.name} Campus Duty Support`,reporting_time:'17:00'}
+  ]});
+  if(asstP){
+   db.rosters.push({id:nextRosId(),department_id:dept.id,branch_id:3,duty_date:plus(10),day_label:'Next Week NIPA Burma Fellowship',target_type:'custom',target_id:null,start_time:'17:30',lead_person_id:dept.assistant_person_id,assigned_by:`${asstP.full_name} (Assistant Head)`,notes:'Follow-up Burma campus rotation.',tasks:[
+    {id:nextTaskId(),person_id:dept.assistant_person_id,task_title:`${dept.name} Weekly Lead`,reporting_time:'16:45'}
+   ]});
+  }
+ }
+ // Add 40 mere members in NIPA- BURMA CAMPUS FELLOWSHIP (0 departments)
+ for(let i=0;i<40;i++)mkNipaPerson(3,burmaCounter++,'burma','Burma Road / Kabwata, Lusaka');
+ void ZM_FIRST;
+}
+seq=1000;
 
 function genUnitCode(name,branches){
  let base=String(name||'UNIT').toUpperCase().replace(/[^A-Z0-9 ]/g,'').replace(/\bKHI\b/g,'').trim().replace(/\s+/g,'').slice(0,3)||'UNI';
@@ -249,11 +387,11 @@ const o=(id,branch_id,type,category,amount,sender,note,by,age,extra={})=>{
  const o2=o(2,1,'digital','Offering',120,'+260971234567',null,'webhook',200,{reference:'TXN1',member_id:1});
  const o3=o(3,1,'physical','Church Building Project',200,'Grace Phiri','Pledge #1','sec1',100,{member_id:1});
  const o4=o(4,2,'physical','Tithe',400,'Mary Tembo',null,'nipa1',150,{member_id:3});
- const o5=o(5,4,'physical','Offering',2400,'Thabo Mokoena','Sunday service','system',120,{member_id:4});
+ const o5=o(5,3,'physical','Offering',350,'NIPA Burma Campus Fellowship','Campus service offering','system',120);
  db.offerings.push(o1,o2,o3,o4,o5);
  db.payments.push({id:1,pledge_id:1,amount:200,offering_id:3,receipt_no:o3.receipt_no,created_at:o3.created_at});
 }
-const DEMO_STORE_KEY='khi_demo_db_v2';
+const DEMO_STORE_KEY='khi_demo_db_v3';
 const INIT_SNAPSHOT=JSON.stringify({db,receiptCounters,seq});
 function loadDemoStore(){
  if(typeof localStorage==='undefined'||typeof localStorage.getItem!=='function')return;
@@ -349,7 +487,7 @@ const modulesFor=(unitId=null,isDev=false)=>({
 const myFeatures=(unitId=null)=>Object.fromEntries(CATALOG.filter(c=>c.kind!=='stub').map(c=>[c.key,featureEnabled(c.key,unitId)]));
 const kids=id=>{const out=[id];db.branches.filter(b=>b.parent_id===id).forEach(c=>out.push(...kids(c.id)));return out};
 const inSc=(S,id)=>!S||(Array.isArray(S)?S.includes(id):S===id);
-const GRANT=[['accounts','Manage secretary accounts'],['members','Manage members (move, reset passwords)'],['events','Post events'],['programs','Manage pledge programs'],['attendance','View attendance'],['reports','View reports and downloads'],['void','Void and edit entries'],['audit','View the audit log'],['assets','Manage church assets (when the feature is on)'],['expenses','Log and review branch expenses'],['announcements','Post branch announcements'],['budgets','Set branch budgets'],['departments','Manage church departments & duty SMS'],['leaders','Promote or demote Leaders (within assigned branch/centre)'],['engagements','Manage engagement banns & confidential inbox']];
+const GRANT=[['accounts','Manage secretary accounts'],['members','Manage members (move, reset passwords)'],['events','Post events'],['programs','Manage pledge programs'],['attendance','View attendance'],['reports','View reports and downloads'],['void','Void and edit entries'],['audit','View the audit log'],['assets','Manage church assets (when the feature is on)'],['expenses','Log and review branch expenses'],['announcements','Post branch announcements'],['budgets','Set branch budgets'],['departments','Manage church departments & duty SMS'],['leaders','Promote or demote Leaders (within assigned branch/centre)'],['engagements','Manage engagement banns & confidential inbox'],['fellowships','Create & manage fellowships under assigned Centre']];
 const BLOCK=[['units','Add or edit centres, branches and fellowships'],['admins','Create admins or change their privileges'],['features','Switch features on or off'],['profile','Edit the vision, mission and church profile']];
 const EXP_CATS=['Utilities','Welfare','Maintenance','Transport','Supplies','Ministry Event','Equipment','Other'];
 const paidOf=p=>db.payments.filter(x=>x.pledge_id===p.id).reduce((a,x)=>a+x.amount,0),balOf=p=>p.amount-paidOf(p);
@@ -428,13 +566,20 @@ const feed=B=>({totals:totals(B),recent:db.offerings.filter(x=>inSc(B,x.branch_i
 const owing=B=>db.pledges.filter(p=>balOf(p)>0&&db.members.find(m=>m.id===p.member_id).branch_id===B).map(p=>{const m=db.members.find(x=>x.id===p.member_id);return{id:p.id,member_id:m.id,member:m.full_name,phone:m.phone,program:db.programs.find(g=>g.id===p.program_id).title,balance:balOf(p),currency_code:branchCur(m.branch_id)}});
 const cnt=sid=>{const pe=db.attendance.filter(a=>a.service_id===sid).map(a=>db.people.find(p=>p.id===a.person_id));return{total:pe.length,members:pe.filter(p=>p.kind==='member').length,visitors:pe.filter(p=>p.kind==='visitor').length}};
 const present=sid=>db.attendance.filter(a=>a.service_id===sid).map(a=>({...db.people.find(p=>p.id===a.person_id),bn:'',via:a.via}));
+function deptMetaByPerson(){
+ const map=new Map();
+ const add=(pid,dept)=>{if(!pid)return;let cur=map.get(pid);if(!cur){cur={ids:new Set(),names:[]};map.set(pid,cur)}if(!cur.ids.has(dept.id)){cur.ids.add(dept.id);cur.names.push(dept.name)}};
+ for(const d of db.departments){add(d.head_person_id,d);add(d.assistant_person_id,d);for(const pid of (d.member_ids||[]))add(pid,d)}
+ return map;
+}
 function attView(B,q){const sv=db.services.filter(s=>inSc(B,s.branch_id)).sort((a,b)=>b.service_date.localeCompare(a.service_date)||b.id-a.id),cur=sv.find(s=>String(s.id)===String(q.s||q.svc));
  const here=cur?new Set(db.attendance.filter(a=>a.service_id===cur.id).map(a=>a.person_id)):new Set(),ql=String(q.q||'').trim(),dq=String(q.dq||'').trim();
  const matchQ=(p,query)=>{if(!query)return true;const qlc=query.toLowerCase();return[p.full_name,p.address].join(' ').toLowerCase().includes(qlc)||phoneMatches(p.phone,query,p.country_code||branchCountry(p.branch_id))};
- const normP=p=>({...p,bn:bn(p.branch_id),country_code:validCountry(p.country_code,branchCountry(p.branch_id)),preferred_language:personLang(p)});
+ const dm=deptMetaByPerson();
+ const normP=p=>{const meta=dm.get(p.id);return{...p,bn:bn(p.branch_id),country_code:validCountry(p.country_code,branchCountry(p.branch_id)),preferred_language:personLang(p),department_ids:meta?[...meta.ids]:[],department_names:meta?meta.names:[]}};
  const inB=p=>inSc(B,p.branch_id)&&(!q.branch||q.branch==='0'||String(p.branch_id)===q.branch),dir=db.people.filter(p=>inB(p)&&(!(q.dk||q.k)||p.kind===(q.dk||q.k))&&matchQ(p,dq)&&(!B||!ql?true:matchQ(p,ql))).map(normP);
  return{services:sv.map(s=>({...s,count:cnt(s.id).total,bn:bn(s.branch_id)})),current:cur?{...cur,...cnt(cur.id)}:null,present:cur?present(cur.id).map(normP):[],
-  results:cur&&ql&&B?db.people.filter(p=>p.branch_id===B&&!here.has(p.id)&&matchQ(p,ql)).slice(0,10).map(normP):[],directory:dir.slice(0,300),types:['Sunday Service','Midweek Service','Prayer Meeting','Youth Service','Other']}}
+  results:cur&&ql&&B?db.people.filter(p=>p.branch_id===B&&!here.has(p.id)&&matchQ(p,ql)).slice(0,10).map(normP):[],directory:dir.slice(0,1000),types:['Sunday Service','Midweek Service','Prayer Meeting','Youth Service','Other']}}
 function budgetVsActual(yr,scopeIds,fb=0,fc='ALL'){
  const spent=new Map();
  for(const e of db.expenses){
@@ -1375,7 +1520,8 @@ async function route(p,q,b,post){
    return{rows:report(qFix,[B]),financial,budgets,fellowships:unitList,intl,me:{branch:bn(B),brand:brandText(B),slot:me.slot,privileges:effPrivs,canVoid,canBasicReports,canFullReports,delegated_by_name:delegatedByName},features:{...feats,'feature.exports':fOn('feature.exports'),'feature.budgets':fOn('feature.budgets')}}}
   /* ---- Delegated Branch-Scoped Secretary Endpoints (never touch /api/admin/*) ---- */
   if(p==='/api/staff/members'){needSec('members');if(!fOn('admin.menu.members'))throw E('This feature is currently disabled.',403);
-   return{fellowships:unitList,singleUnit:true,delegatedBy:delegatedByName,intl:sanitizeIntl(db.intl),rows:db.members.filter(m=>m.branch_id===B).map(m=>({...m,country_code:memberCountry(m),unit_country_code:cc,preferred_language:memberLang(m),currency_code:cur,locked:false,pledged:sum(db.pledges.filter(x=>x.member_id===m.id),x=>x.amount),paid:sum(db.pledges.filter(x=>x.member_id===m.id),paidOf)}))}}
+   const dm=deptMetaByPerson(),pByMem=new Map(db.people.filter(x=>x.member_id!=null).map(x=>[x.member_id,x]));
+   return{fellowships:unitList,singleUnit:true,delegatedBy:delegatedByName,intl:sanitizeIntl(db.intl),rows:db.members.filter(m=>m.branch_id===B).map(m=>{const pe=pByMem.get(m.id),meta=pe?dm.get(pe.id):null;return{...m,bn:bn(m.branch_id),country_code:memberCountry(m),unit_country_code:cc,preferred_language:memberLang(m),currency_code:cur,locked:false,department_ids:meta?[...meta.ids]:[],department_names:meta?meta.names:[],pledged:sum(db.pledges.filter(x=>x.member_id===m.id),x=>x.amount),paid:sum(db.pledges.filter(x=>x.member_id===m.id),paidOf)}})}}
   if(p==='/api/staff/member'){needSec('members');if(!fOn('admin.menu.members'))throw E('This feature is currently disabled.',403);
    const m=db.members.find(x=>x.id===+b.id&&x.branch_id===B);if(!m)throw E('Not found',404);
    if(b.a==='move'){if(+b.branch!==B)throw E('Secretaries can only manage members inside their assigned branch.',403);return{ok:true,message:'Member verified in your branch.'}}
@@ -1591,7 +1737,8 @@ async function route(p,q,b,post){
   const latest=id=>{const s=db.services.filter(v=>v.branch_id===id).sort((a,c)=>c.service_date.localeCompare(a.service_date))[0];return s?s.service_date+' · '+cnt(s.id).total:null};
   const{deptRecipients,personRec,hydrateRoster,findMatchingRoster,hydrateDept,targetMetaOf,hydrateAssignment,syncTargetAssignments,dispatchAssignment}=makeDeptHelpers({tag,audit,unitScope});
   const mods=modulesFor(unitScope,isDev);
-  if(p==='/api/admin/me'){const tabs=['overview',...(isSuper?['units','admins']:[]),...(isSuper||can('leaders')?['leaders']:[]),...(isSuper||can('departments')?['departments']:[]),...(isSuper||can('engagements')?['engagements']:[]),...(can('accounts')&&flagOn('accounts')?['accounts']:[]),...(can('members')&&flagOn('members')?['members']:[]),...(can('events')&&flagOn('events')?['events']:[]),...(can('programs')&&flagOn('programs')?['programs']:[]),...(can('announcements')&&v2On('announcements')?['announcements']:[]),...(can('expenses')&&v2On('expenses')?['expenses']:[]),...(can('budgets')&&v2On('budgets')?['budgets']:[]),...(can('void')&&v2On('two_step_approval')?['approvals']:[]),...(can('attendance')&&flagOn('attendance')?['attendance']:[]),...(can('reports')&&flagOn('reports')?['reports']:[]),...(mods.assets&&can('assets')?['assets']:[]),...(can('audit')&&flagOn('audit')?['audit']:[]),...(isSuper?['profile']:[])];
+  const myUnit=me.branch_id?branchOf(me.branch_id):null;
+  if(p==='/api/admin/me'){const tabs=['overview',...(isSuper?['units','admins']:[]),...(!isSuper&&can('fellowships')&&(!myUnit||['center','branch'].includes(myUnit.kind))?['fellowships']:[]),...(isSuper||can('leaders')?['leaders']:[]),...(isSuper||can('departments')?['departments']:[]),...(isSuper||can('engagements')?['engagements']:[]),...(can('accounts')&&flagOn('accounts')?['accounts']:[]),...(can('members')&&flagOn('members')?['members']:[]),...(can('events')&&flagOn('events')?['events']:[]),...(can('programs')&&flagOn('programs')?['programs']:[]),...(can('announcements')&&v2On('announcements')?['announcements']:[]),...(can('expenses')&&v2On('expenses')?['expenses']:[]),...(can('budgets')&&v2On('budgets')?['budgets']:[]),...(can('void')&&v2On('two_step_approval')?['approvals']:[]),...(can('attendance')&&flagOn('attendance')?['attendance']:[]),...(can('reports')&&flagOn('reports')?['reports']:[]),...(mods.assets&&can('assets')?['assets']:[]),...(can('audit')&&flagOn('audit')?['audit']:[]),...(isSuper?['profile']:[])];
    const intlCfg=sanitizeIntl(db.intl);
    return{role:me.role,is_dev:isDev,name:me.full_name,preferred_language:validLang(me.preferred_language,me.branch_id?branchLang(me.branch_id):intlCfg.defaultLang),country_code:validCountry(me.country_code,me.branch_id?branchCountry(me.branch_id):intlCfg.hqCountry),tabs,unit:isSuper?'KINGDOM HERALDS INTERNATIONAL CHURCH':bn(me.branch_id),brand:isSuper?'KINGDOM HERALDS INTERNATIONAL CHURCH':brandText(me.branch_id),intl:intlCfg,privileges:me.privileges||[],features:isDev?{}:myFeatures(unitScope),modules:mods,canVoid:can('void')}}
   if(p==='/api/admin/overview'){
@@ -1660,12 +1807,51 @@ async function route(p,q,b,post){
    };
    if(b.a==='add'){const n=String(b.name||'').trim();if(!n)throw E('Enter a name.');if(db.branches.some(x=>x.name.toUpperCase()===n.toUpperCase()&&x.kind===kind))throw E('That church already exists.');
     const{cc,cur,lang,momo}=resolveIntlFields(null);
-    const u={id:nid(),name:n,kind,parent_id:par,is_main:kind==='center'&&!db.branches.some(x=>x.is_main),country_code:cc,currency_code:cur,default_lang:lang,momo_number:momo,code:genUnitCode(n,db.branches)};
-    db.branches.push(u);audit('admin_add_unit',`${labelOf(u)} [${cc} · ${cur}]`);return{ok:true,message:labelOf(u)+' added.'}}
+    const isMain=kind==='center'&&(b.is_main===true||b.is_main==='true'||!db.branches.some(x=>x.is_main));
+    const u={id:nid(),name:n,kind,parent_id:par,is_main:isMain,country_code:cc,currency_code:cur,default_lang:lang,momo_number:momo,code:genUnitCode(n,db.branches)};
+    db.branches.push(u);
+    audit('admin_add_unit',`${labelOf(u)} [${cc} · ${cur}]`);
+    audit('unit_created',`${KW[kind]||'Fellowship'} | ${labelOf(u)} | Parent: ${parUnit?labelOf(parUnit):'Top-Level'} | Country: ${cc} · ${cur}`);
+    return{ok:true,id:u.id,unit:U(u),message:labelOf(u)+' added.'}}
    const f=db.branches.find(x=>x.id===+b.id);if(!f)throw E('Not found',404);if(par&&kids(f.id).includes(par))throw E('A unit cannot sit under itself or under one of its own fellowships.');
    const{cc,cur,lang,momo}=resolveIntlFields(f);
    f.name=String(b.name||'').trim()||f.name;if(b.kind)f.kind=kind;f.parent_id=par;f.country_code=cc;f.currency_code=cur;f.default_lang=lang;f.momo_number=momo;
+   if(f.kind==='center'&&b.is_main!==undefined)f.is_main=!!(b.is_main===true||b.is_main==='true');else if(f.kind!=='center')f.is_main=false;
    audit('admin_edit_unit',`${labelOf(f)} [${cc} · ${cur}]${par?' (under '+bn(par)+')':' (standalone)'}`);return{ok:true,message:'Saved.'}}
+  /* fellowships: Centre / Branch Admin scoped creation & management under assigned Centre */
+  if(p==='/api/admin/branch-fellowships'){need('fellowships');
+   if(!isSuper&&(!myUnit||!['center','branch'].includes(myUnit.kind)))throw E('Only Centre or Branch Admins can manage child fellowships.',403);
+   if(!post)return{canAll:isSuper,parentUnit:myUnit?U(myUnit):null,units:units(),intl:sanitizeIntl(db.intl)};
+   if(b.kind&&String(b.kind).toLowerCase()!=='fellowship')throw E('Centres and Branches can only be created by the Super Admin.',403);
+   if(b.a==='add'){
+    const n=String(b.name||'').trim();if(!n)throw E('Enter a name.');
+    const par=(b.parent!==undefined&&b.parent!==''&&b.parent!==null)?+b.parent:me.branch_id;
+    const parUnit=par?branchOf(par):null;
+    if(!parUnit||(!isSuper&&!inSc(scope,par)))throw E('You can only add fellowships under your own assigned Centre.',403);
+    if(!['center','branch'].includes(parUnit.kind))throw E('A fellowship must sit under a Centre or Branch.',400);
+    if(db.branches.some(x=>x.name.toUpperCase()===n.toUpperCase()&&x.kind==='fellowship'))throw E('That fellowship already exists.');
+    const cc=parUnit.country_code||'ZM',cur=parUnit.currency_code||countryOf(cc).currency;
+    const reqLang=String(b.default_lang||parUnit.default_lang||'en').toLowerCase();
+    const lang=LANGUAGES.some(l=>l.code===reqLang)?reqLang:(parUnit.default_lang||'en');
+    const momoChk=validateMomoForCountry(b.momo,cc);if(!momoChk.ok)throw E(momoChk.error);
+    const u={id:nid(),name:n,kind:'fellowship',parent_id:par,is_main:false,country_code:cc,currency_code:cur,default_lang:lang,momo_number:momoChk.val,code:genUnitCode(n,db.branches)};
+    db.branches.push(u);
+    audit('unit_created',`Fellowship | ${labelOf(u)} | Parent: ${labelOf(parUnit)} | Country: ${cc} · ${cur}`);
+    return{ok:true,id:u.id,unit:U(u),message:labelOf(u)+' added.'};
+   }
+   const f=db.branches.find(x=>x.id===+b.id);if(!f)throw E('Not found',404);
+   if(!isSuper&&(!inSc(scope,f.id)||f.id===me.branch_id||f.kind!=='fellowship'))throw E('Admins can only edit fellowships under their assigned Centre.',403);
+   const par=(b.parent!==undefined&&b.parent!==''&&b.parent!==null)?+b.parent:f.parent_id;
+   const parUnit=par?branchOf(par):null;
+   if(!parUnit||(!isSuper&&!inSc(scope,par))||!['center','branch'].includes(parUnit.kind)||kids(f.id).includes(par))throw E('Choose a valid parent Centre or Branch in your area.',403);
+   const cc=parUnit.country_code||f.country_code||'ZM',cur=parUnit.currency_code||countryOf(cc).currency;
+   const reqLang=String(b.default_lang||f.default_lang||parUnit.default_lang||'en').toLowerCase();
+   const lang=LANGUAGES.some(l=>l.code===reqLang)?reqLang:'en';
+   const momoChk=validateMomoForCountry(b.momo,cc);if(!momoChk.ok)throw E(momoChk.error);
+   f.name=String(b.name||'').trim()||f.name;f.kind='fellowship';f.parent_id=par;f.country_code=cc;f.currency_code=cur;f.default_lang=lang;f.momo_number=momoChk.val;
+   audit('admin_edit_unit',`Fellowship | ${labelOf(f)} | Parent: ${labelOf(parUnit)} | Country: ${cc} · ${cur}`);
+   return{ok:true,message:'Saved.'};
+  }
   /* admins and their privileges: only the Super Admin; blocked privileges can never be granted */
   if(p==='/api/admin/admins'){sup();const lk=lkSet();return{admins:db.staff.filter(s=>s.role==='admin').map(s=>({id:s.id,username:s.username,full_name:s.full_name,email:s.email||'',phone:s.phone||'',branch_id:s.branch_id,country_code:validCountry(s.country_code,branchCountry(s.branch_id)),preferred_language:validLang(s.preferred_language,branchLang(s.branch_id)),unit:bn(s.branch_id),privileges:s.privileges,active:s.active,locked:lk.has('s:'+s.username.toLowerCase())})),units:db.branches.map(U),grantable:GRANT,blocked:BLOCK}}
   if(p==='/api/admin/admin'){sup();const chk=a=>{const bad=(a||[]).find(x=>!GRANT.some(g=>g[0]===x));if(bad)throw E(`"${bad}" is reserved for the Super Admin and cannot be given to an admin.`);return a||[]};
@@ -1681,7 +1867,7 @@ async function route(p,q,b,post){
    if(b.a==='delete'){cascadeRevokeForAdmin(s,tag,true);db.staff=db.staff.filter(x=>x!==s);audit('admin_delete_admin',s.username);return{ok:true,message:'Admin deleted.'}}}
   /* leaders: Super Admin globally, or Centre/Branch Admin with `leaders` privilege strictly within their branch scope */
   if(p==='/api/admin/leaders'){need('leaders');
-   if(!post){const qStr=String(q.q||'').trim(),ql=qStr.toLowerCase();return{canAll:isSuper,scopeName:isSuper?'Church-Wide':bn(me.branch_id),people:db.people.filter(x=>inSc(scope,x.branch_id)&&(!qStr||String(x.full_name||'').toLowerCase().includes(ql)||phoneMatches(x.phone,qStr,x.country_code||branchCountry(x.branch_id)))).sort((a,c)=>(c.kind==='leader')-(a.kind==='leader')||a.full_name.localeCompare(c.full_name)).slice(0,60).map(x=>({...x,bn:bn(x.branch_id),country_code:validCountry(x.country_code,branchCountry(x.branch_id)),preferred_language:personLang(x),leader_appointed_by:x.leader_appointed_by||(x.kind==='leader'?'Apostle Felix Mwamba':null)}))}}
+   if(!post){const dm=deptMetaByPerson(),qStr=String(q.q||'').trim(),ql=qStr.toLowerCase();return{canAll:isSuper,scopeName:isSuper?'Church-Wide':bn(me.branch_id),people:db.people.filter(x=>inSc(scope,x.branch_id)&&(!qStr||String(x.full_name||'').toLowerCase().includes(ql)||phoneMatches(x.phone,qStr,x.country_code||branchCountry(x.branch_id)))).sort((a,c)=>(c.kind==='leader')-(a.kind==='leader')||a.full_name.localeCompare(c.full_name)).slice(0,1000).map(x=>{const meta=dm.get(x.id);return{...x,bn:bn(x.branch_id),country_code:validCountry(x.country_code,branchCountry(x.branch_id)),preferred_language:personLang(x),department_ids:meta?[...meta.ids]:[],department_names:meta?meta.names:[],leader_appointed_by:x.leader_appointed_by||(x.kind==='leader'?'Apostle Felix Mwamba':null)}})}}
    const x=db.people.find(y=>y.id===+b.id);if(!x)throw E('Person not found.',404);
    if(!inSc(scope,x.branch_id))throw E('That person belongs to a church outside your assigned area.',403);
    const appointedBy=isDev?`Developer (${devUser.full_name})`:(isSuper?me.full_name:`${me.full_name} (${bn(me.branch_id)})`);
@@ -1957,7 +2143,7 @@ async function route(p,q,b,post){
    if(b.a==='toggle'){s.active=!s.active;audit('admin_toggle',s.username);return{ok:true,message:s.active?'Account enabled.':'Account disabled.'}}
    if(b.a==='delete'){db.staff=db.staff.filter(x=>x!==s);audit('admin_delete',s.username);return{ok:true,message:'Account deleted.'}}}
   /* members (privilege: members) */
-  if(p==='/api/admin/members'){need('members');needFlag('members');const lk=isSuper?lkSet():new Set();return{fellowships:units(),intl:sanitizeIntl(db.intl),rows:db.members.filter(m=>inSc(scope,m.branch_id)).map(m=>({...m,country_code:memberCountry(m),unit_country_code:branchCountry(m.branch_id),preferred_language:memberLang(m),currency_code:branchCur(m.branch_id),locked:lk.has(m.phone),pledged:sum(db.pledges.filter(x=>x.member_id===m.id),x=>x.amount),paid:sum(db.pledges.filter(x=>x.member_id===m.id),paidOf)}))}}
+  if(p==='/api/admin/members'){need('members');needFlag('members');const lk=isSuper?lkSet():new Set(),dm=deptMetaByPerson(),pByMem=new Map(db.people.filter(x=>x.member_id!=null).map(x=>[x.member_id,x]));return{fellowships:units(),intl:sanitizeIntl(db.intl),rows:db.members.filter(m=>inSc(scope,m.branch_id)).map(m=>{const pe=pByMem.get(m.id),meta=pe?dm.get(pe.id):null;return{...m,bn:bn(m.branch_id),country_code:memberCountry(m),unit_country_code:branchCountry(m.branch_id),preferred_language:memberLang(m),currency_code:branchCur(m.branch_id),locked:lk.has(m.phone),department_ids:meta?[...meta.ids]:[],department_names:meta?meta.names:[],pledged:sum(db.pledges.filter(x=>x.member_id===m.id),x=>x.amount),paid:sum(db.pledges.filter(x=>x.member_id===m.id),paidOf)}})}}
   if(p==='/api/admin/member'){need('members');needFlag('members');const m=db.members.find(x=>x.id===+b.id&&inSc(scope,x.branch_id));if(!m)throw E('Not found',404);
    if(b.a==='move'){if(!inSc(scope,+b.branch))throw E('You can only move members within your own area.',403);m.branch_id=+b.branch;db.people.forEach(x=>{if(x.member_id===m.id)x.branch_id=m.branch_id});audit('admin_move_member','#'+m.id);return{ok:true,message:'Member moved.'}}
    if(b.a==='edit'||b.a==='profile'){
@@ -2168,7 +2354,7 @@ async function route(p,q,b,post){
    throw E('Bad request')}
   if(p==='/api/admin/sms-dispatches'){sup();
    if(!isDev&&!mods.sms_sender_id)throw E('Custom SMS Sender ID & Dispatch Monitor is currently disabled.',403);
-   return{senderIdEnabled:mods.sms_sender_id,senderId:mods.sms_sender_id?'KHI':'+260000000',countryRegistry:SENDER_ID_REGISTRY,rows:db.sms_log.slice(0,100).map(r=>({...r,sender_id:r.sender_id||(mods.sms_sender_id?'KHI':'+260000000'),channel:r.channel||'sms',lang:r.lang||'en'}))}}
+   return{senderIdEnabled:mods.sms_sender_id,senderId:mods.sms_sender_id?'KHI':'+260000000',countryRegistry:SENDER_ID_REGISTRY,rows:db.sms_log.slice(0,500).map(r=>({...r,sender_id:r.sender_id||(mods.sms_sender_id?'KHI':'+260000000'),channel:r.channel||'sms',lang:r.lang||'en'}))}}
   if(p==='/api/admin/announcements'){if(!can('announcements')||!v2On('announcements'))throw E('You do not have permission for that.',403);
    const owns=a=>a&&(isSuper||(a.branch_id!==null&&scope.includes(a.branch_id)));
    if(!post){const D=D0();return{canAll:isSuper,smsEnabled:featureEnabled('feature.sms',unitScope),units:units(),announcements:db.announcements.filter(owns).sort((a,c)=>c.id-a.id).map(a=>({...a,branch_label:a.branch_id?bn(a.branch_id):'All branches',active:!a.expires_at||a.expires_at>=D}))}}
@@ -2334,7 +2520,7 @@ async function route(p,q,b,post){
    throw E('Bad request')}
   if(p==='/api/dev/sms'){
    const senderOn=featureEnabled('stub.sms_sender_id',null);
-   if(!post)return{rows:db.sms_log.slice(0,100).map(r=>({...r,sender_id:r.sender_id||(senderOn?'KHI':'+260000000'),channel:r.channel||'sms',lang:r.lang||'en'})),enabled:featureEnabled('feature.sms',null),senderIdEnabled:senderOn,senderId:senderOn?'KHI':'+260000000',countryRegistry:SENDER_ID_REGISTRY,sandbox:true,configured:true};
+   if(!post)return{rows:db.sms_log.slice(0,500).map(r=>({...r,sender_id:r.sender_id||(senderOn?'KHI':'+260000000'),channel:r.channel||'sms',lang:r.lang||'en'})),enabled:featureEnabled('feature.sms',null),senderIdEnabled:senderOn,senderId:senderOn?'KHI':'+260000000',countryRegistry:SENDER_ID_REGISTRY,sandbox:true,configured:true};
    const ph=parsePhone(b.to,'ZM');if(!ph)throw E('Enter a valid international or Zambian phone number (e.g. +260971234567 or +447700900123).');
    const txt=String(b.message||'Kingdom Heralds International: Test SMS from Developer Console.').trim()||'Test SMS';
    const res=mockSendSms({to:ph,message:txt,kind:'test',by:'developer:'+me.username});
