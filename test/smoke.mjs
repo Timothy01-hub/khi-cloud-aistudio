@@ -61,9 +61,11 @@ r=await w.fetch(new Request(H+'/api/member/login',{method:'POST',headers:{'Conte
 // Upstream sb() errors must not leak; deliberate public:true errors must pass through; /api/dev/data & explicit flag RPC
 const prevFetch=globalThis.fetch;
 let attFail=false,flagExpVal=false;
+const seenSbCalls=[];
 const hEnv={...env,SUPABASE_JWT_SECRET:'jwt-sec'};
 globalThis.fetch=async(url,o={})=>{
  const u=String(url),body=o.body?JSON.parse(o.body):null;
+ seenSbCalls.push({url:u,headers:o.headers||{},body});
  if(u.includes('/rpc/feature_flag_explicit'))return J(flagExpVal);
  if(u.includes('/rpc/feature_enabled'))return J(body?.p_key==='feature.login_otp'?false:true);
  if(u.includes('/rpc/my_features'))return J({'admin.menu.assets':true});
@@ -105,6 +107,27 @@ ok('/api/dev/data rejects invalid id on update/delete with 400',
  (await devPost({a:'delete',table:'offerings',id:-1})).status===400&&
  (await devPost({a:'delete',table:'offerings',id:'1.5'})).status===400);
 ok('/api/dev/data allows valid positive integer delete without row',(await devPost({a:'delete',table:'offerings',id:42})).status===200);
+
+seenSbCalls.length=0;
+const sbSecretEnv={...hEnv,SUPABASE_SERVICE_KEY:'sb_secret_test_123',SUPABASE_ANON_KEY:'sb_publishable_test_456'};
+await w.fetch(new Request(H+'/api/dev/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:'  Timothy ',password:'pw'})}),sbSecretEnv);
+const devRpcCall=seenSbCalls.find(c=>c.url.includes('/rpc/dev_login'));
+const devAuditCall=seenSbCalls.find(c=>c.url.includes('/rest/v1/dev_audit'));
+ok('sb_secret_ sends apikey ONLY (never Authorization: Bearer sb_secret_...) and normalizes username to lowercase',
+ devRpcCall?.headers?.apikey==='sb_secret_test_123'&&
+ devRpcCall?.headers?.Authorization===undefined&&
+ devRpcCall?.body?.p_username==='timothy');
+ok('devSb sends sb_publishable_ apikey + eyJ... developer JWT in Authorization header',
+ devAuditCall?.headers?.apikey==='sb_publishable_test_456'&&
+ String(devAuditCall?.headers?.Authorization||'').startsWith('Bearer eyJ'));
+
+seenSbCalls.length=0;
+await w.fetch(new Request(H+'/api/staff/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:' Adm ',password:'pw',app:'admin'})}),{...hEnv,SUPABASE_SERVICE_KEY:'eyJlegacy.jwt.key'});
+const staffRpcCall=seenSbCalls.find(c=>c.url.includes('/rpc/staff_login'));
+ok('legacy eyJ... key preserves Bearer Authorization and /api/staff/login normalizes username to lowercase',
+ staffRpcCall?.headers?.apikey==='eyJlegacy.jwt.key'&&
+ staffRpcCall?.headers?.Authorization==='Bearer eyJlegacy.jwt.key'&&
+ staffRpcCall?.body?.p_username==='adm');
 
 // Task 3 & 4 verification: web/public/_headers, serveStatic prefix traversal block, --prod fail-closed, emptyDemoStore
 const hdrTxt=fs.readFileSync('web/public/_headers','utf8');

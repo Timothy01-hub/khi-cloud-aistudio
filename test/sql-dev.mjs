@@ -80,4 +80,10 @@ r=await as('authenticated',DEV,()=>one(`select dev_reset_member_password(1) t`))
 await as('authenticated',DEV,()=>db.exec(`insert into dev_audit(dev_id,action,detail) values (1,'impersonate','sec1')`));
 r=await one(`select (select count(*) from audit_log where action='impersonate')::int a,(select count(*) from dev_audit)::int d`);ok('developer actions go to their own audit table, never the church audit log',r.a===0&&r.d===1);
 ok('server key cannot read the developer audit',await denied('service_role',null,`select * from dev_audit`));
+
+const migSql=fs.readFileSync('supabase/migrations/20261211000000_ensure_dev_and_staff.sql','utf8').replace(/create extension[^;]*;/i,'');
+await db.exec(migSql);
+await db.exec(migSql);
+r=await as('service_role',null,()=>one(`select dev_login('  Timothy ','LongPassword123') dev_id,(select id from staff_login(' SEC1 ','Password123','secretary')) sec_id`));
+ok('migration 20261211000000_ensure_dev_and_staff.sql is idempotent and supports case-insensitive dev_login/staff_login',r.dev_id===1&&r.sec_id>0);
 console.log(fails?`\n${fails} FAILED`:'\nAll developer/flag/branding rules verified in a real Postgres engine');process.exit(fails?1:0);

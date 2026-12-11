@@ -302,18 +302,34 @@ async function runScheduledDutySms(env){
 }
 
 /* ---- Supabase (server-side service_role for normal routes; authenticated JWT for developer RLS) ---- */
+const isJwtToken=k=>typeof k==='string'&&k.startsWith('eyJ');
+function sbHeaders(apiKey,bearerToken,prefer){
+ const h={apikey:apiKey,'Content-Type':'application/json'};
+ if(isJwtToken(bearerToken))h.Authorization='Bearer '+bearerToken;
+ if(prefer)h.Prefer=prefer;
+ return h}
 async function sb(env,path,o={}){
- const r=await fetch(env.SUPABASE_URL+'/rest/v1/'+path,{method:o.m||'GET',headers:{apikey:env.SUPABASE_SERVICE_KEY,Authorization:'Bearer '+env.SUPABASE_SERVICE_KEY,'Content-Type':'application/json',...(o.prefer?{Prefer:o.prefer}:{})},body:o.b?JSON.stringify(o.b):undefined});
- const t=await r.text(),j=t?JSON.parse(t):null;
- if(!r.ok)throw Object.assign(new Error(j?.message||r.statusText),{code:j?.code,status:r.status});
+ const r=await fetch(env.SUPABASE_URL+'/rest/v1/'+path,{method:o.m||'GET',headers:sbHeaders(env.SUPABASE_SERVICE_KEY,env.SUPABASE_SERVICE_KEY,o.prefer),body:o.b?JSON.stringify(o.b):undefined});
+ const t=await r.text();
+ let j=null;
+ if(t){try{j=JSON.parse(t)}catch{j=null}}
+ if(!r.ok){
+  console.error(`[sb error] ${o.m||'GET'} ${path} -> HTTP ${r.status}: ${t||r.statusText}`);
+  throw Object.assign(new Error(j?.message||t||r.statusText),{code:j?.code,status:r.status});
+ }
  return j}
 const rpc=(env,fn,b)=>sb(env,'rpc/'+fn,{m:'POST',b});
 
 async function devSb(env,jwt,path,o={}){
  const key=env.SUPABASE_ANON_KEY||env.SUPABASE_SERVICE_KEY;
- const r=await fetch(env.SUPABASE_URL+'/rest/v1/'+path,{method:o.m||'GET',headers:{apikey:key,Authorization:'Bearer '+jwt,'Content-Type':'application/json',...(o.prefer?{Prefer:o.prefer}:{})},body:o.b?JSON.stringify(o.b):undefined});
- const t=await r.text(),j=t?JSON.parse(t):null;
- if(!r.ok)throw Object.assign(new Error(j?.message||r.statusText),{code:j?.code,status:r.status});
+ const r=await fetch(env.SUPABASE_URL+'/rest/v1/'+path,{method:o.m||'GET',headers:sbHeaders(key,jwt,o.prefer),body:o.b?JSON.stringify(o.b):undefined});
+ const t=await r.text();
+ let j=null;
+ if(t){try{j=JSON.parse(t)}catch{j=null}}
+ if(!r.ok){
+  console.error(`[devSb error] ${o.m||'GET'} ${path} -> HTTP ${r.status}: ${t||r.statusText}`);
+  throw Object.assign(new Error(j?.message||t||r.statusText),{code:j?.code,status:r.status});
+ }
  return j}
 const devRpc=(env,jwt,fn,b)=>devSb(env,jwt,'rpc/'+fn,{m:'POST',b});
 
@@ -914,7 +930,7 @@ async function staffRoute(req,env,p,q,b,ip){
  const post=req.method==='POST';
  if(p==='/api/staff/logout')return json({ok:true},200,CLEAR_S);
  if(p==='/api/staff/login'&&post){
-  const un=String(b.username||'').trim(),id='s:'+un.toLowerCase(),role=b.app==='superadmin'?'superadmin':b.app==='admin'?'admin':'secretary';
+  const un=String(b.username||'').trim().toLowerCase(),id='s:'+un,role=b.app==='superadmin'?'superadmin':b.app==='admin'?'admin':'secretary';
   if(await rpc(env,'login_locked',{p_ident:id,p_ip:ip}))return bad('Too many failed attempts. Please wait 15 minutes or ask the Super Admin to unlock.',429);
   const r=(await rpc(env,'staff_login',{p_username:un,p_password:String(b.password||''),p_role:role}))[0];
   if(!r){await rpc(env,'login_fail',{p_ident:id,p_ip:ip});return bad('Invalid login or account disabled.',401)}
@@ -2326,7 +2342,7 @@ async function devRoute(req,env,p,q,b,ip){
   if(await who(env,req,'khm')||await who(env,req,'khs'))return bad('Not found',404);
   return json({login:true})}
  if(p==='/api/dev/login'&&post){
-  const un=String(b.username||'').trim(),id='d:'+un.toLowerCase();
+  const un=String(b.username||'').trim().toLowerCase(),id='d:'+un;
   if(await rpc(env,'login_locked',{p_ident:id,p_ip:ip}))return bad('Too many failed attempts. Please wait 15 minutes or ask the Super Admin to unlock.',429);
   const devId=await rpc(env,'dev_login',{p_username:un,p_password:String(b.password||'')});
   if(!devId){await rpc(env,'login_fail',{p_ident:id,p_ip:ip});return bad('Invalid login or account disabled.',401)}

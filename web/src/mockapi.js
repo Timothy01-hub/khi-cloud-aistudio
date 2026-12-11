@@ -1406,7 +1406,7 @@ async function route(p,q,b,post){
    let pl=db.pledges.find(x=>x.member_id===me.id&&x.program_id===g.id);if(pl)pl.amount+=a;else db.pledges.push(pl={id:nid(),member_id:me.id,program_id:g.id,amount:a});return{ok:true,message:`Thank you! Your pledge to ${g.title} is now ${money(pl.amount,cur)}.`}}
   if(p==='/api/member/password'){if(!feats['member.menu.account'])throw E('Account settings are currently disabled.',403);const n=String(b.new||'');if(n.length<6||n!==b.new2)throw E('New passwords must match and be 6+ characters.');if(!pwOk('m'+me.id,b.old))throw E('Current password is wrong.');db.pw['m'+me.id]=n;me.must_change=false;return{ok:true,message:'Password changed.'}}}
  /* ---------- staff ---------- */
- if(p==='/api/staff/login'){const un=String(b.username||'').trim(),role=b.app==='superadmin'?'superadmin':b.app==='admin'?'admin':'secretary',s=db.staff.find(x=>x.username===un&&x.role===role&&x.active),k='s:'+un.toLowerCase();
+ if(p==='/api/staff/login'){const un=String(b.username||'').trim().toLowerCase(),role=b.app==='superadmin'?'superadmin':b.app==='admin'?'admin':'secretary',s=db.staff.find(x=>x.username.toLowerCase()===un&&x.role===role&&x.active),k='s:'+un;
   if(isLocked(k))throw E('Too many failed attempts. Please wait 15 minutes or ask the Super Admin to unlock.',429);
   if(!s||!pwOk('s'+s.id,b.password)){recordFail(k);throw E('Invalid login or account disabled.',401)}
   if(!featureEnabled('app.'+role,s.branch_id||null))throw E('This app is currently disabled.',403);
@@ -2429,9 +2429,9 @@ async function route(p,q,b,post){
  }
  if(p==='/api/dev/gate'){if(S.d&&db.dev_accounts.some(x=>x.id===S.d&&x.active))return{ok:true};if(S.m||S.s)throw E('Not found',404);return{login:true}}
  if(p==='/api/dev/logout'){S.d=null;return{ok:true}}
- if(p==='/api/dev/login'){const un=String(b.username||'').trim(),k='d:'+un.toLowerCase();
+ if(p==='/api/dev/login'){const un=String(b.username||'').trim().toLowerCase(),k='d:'+un;
   if(isLocked(k))throw E('Too many failed attempts. Please wait 15 minutes or ask the Super Admin to unlock.',429);
-  const d=db.dev_accounts.find(x=>x.username===un&&x.active);
+  const d=db.dev_accounts.find(x=>x.username.toLowerCase()===un&&x.active);
   if(!d||!pwOk('d'+d.id,b.password)){recordFail(k);throw E('Invalid login or account disabled.',401)}
   if(featureEnabled('feature.login_otp',null)){
    const code=genOtp(),challenge=Math.random().toString(36).slice(2)+Date.now().toString(36);
