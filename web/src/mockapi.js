@@ -531,7 +531,20 @@ function mockSendSms({to,message,kind='general',branch_id=null,by='system',chann
   db.sms_log.unshift(item);return item});
  return{ok:true,to:rows[0].to_phone,status:'Success',cost:'ZMW 0.1500',sender_id:senderId,recipients:rows}}
 const money=(n,cur='ZMW')=>fmtMoney(n,cur);
-const pwOk=(k,p)=>(db.pw[k]||PW)===p;
+const pwOf=k=>Object.prototype.hasOwnProperty.call(db.pw,k)?db.pw[k]:PW;
+const pwOk=(k,p)=>{const cur=pwOf(k);return !!cur&&cur===p};
+export function __testSetPendingSetup({role='developer',username='timothy',clearPassword=true}={}){
+ if(role==='developer'){
+  const un=String(username||'timothy').trim().toLowerCase();
+  const d=db.dev_accounts.find(x=>x.username.toLowerCase()===un&&x.active);
+  if(d){d.must_change_password=true;if(clearPassword)db.pw['d'+d.id]=null}
+ }else{
+  const un=String(username||'super').trim().toLowerCase();
+  const s=db.staff.find(x=>x.username.toLowerCase()===un&&x.role===role&&x.active);
+  if(s){s.must_change_password=true;if(clearPassword)db.pw['s'+s.id]=null}
+ }
+ S.d=null;S.s=null;S.m=null;saveDemoStore();
+}
 const staffMe=role=>{const s=db.staff.find(x=>x.id===S.s&&x.active);if(!s||(role&&s.role!==role))throw E('Please sign in.',401);return s};
 const memberMe=()=>{const m=db.members.find(x=>x.id===S.m);if(!m)throw E('Please sign in.',401);return m};
 const devMe=()=>{const d=db.dev_accounts.find(x=>x.id===S.d&&x.active);if(!d)throw E('Not found',404);return d};
@@ -1421,6 +1434,22 @@ async function route(p,q,b,post){
    if(!sentTo)sentTo=maskEmail(s.email||db.profile.email);
    return{ok:true,otp_required:true,challenge,sent_to:sentTo,demo_code:code}}
   clearFail(k);S.s=s.id;log(role+':'+s.username,'login');return{ok:true}}
+ if(p==='/api/staff/first-time-setup'){
+  const role=b.app==='superadmin'||!b.app?'superadmin':b.app==='admin'?'admin':'secretary';
+  if(role!=='superadmin')throw E('First-time setup is only available for Super Admin.',403);
+  const un=String(b.username||'').trim().toLowerCase();
+  const s=un
+   ?db.staff.find(x=>x.role==='superadmin'&&x.active&&x.username.toLowerCase()===un)
+   :db.staff.filter(x=>x.role==='superadmin'&&x.active).sort((a,c)=>((c.must_change_password||!pwOf('s'+c.id))?1:0)-((a.must_change_password||!pwOf('s'+a.id))?1:0))[0];
+  if(!s)throw E('Super Admin account not found.',403);
+  const hasPw=!!pwOf('s'+s.id);
+  if(hasPw&&!s.must_change_password)throw E('Setup already completed — please sign in with your password',403);
+  if(!featureEnabled('app.superadmin',s.branch_id||null))throw E('This app is currently disabled.',403);
+  s.must_change_password=true;
+  clearFail('s:'+s.username.toLowerCase());
+  S.s=s.id;
+  log('superadmin:'+s.username,'first_time_setup');
+  return{ok:true,must_change_password:true,username:s.username}}
  if(p==='/api/staff/otp'){
   const ch=String(b.challenge||''),entry=otps.get(ch);
   if(!entry||entry.expiresAt<Date.now()||!['secretary','admin','superadmin'].includes(entry.role))throw E('Verification code expired or invalid.',401);
@@ -1740,7 +1769,8 @@ async function route(p,q,b,post){
   const myUnit=me.branch_id?branchOf(me.branch_id):null;
   if(p==='/api/admin/me'){const tabs=['overview',...(isSuper?['units','admins']:[]),...(!isSuper&&can('fellowships')&&(!myUnit||['center','branch'].includes(myUnit.kind))?['fellowships']:[]),...(isSuper||can('leaders')?['leaders']:[]),...(isSuper||can('departments')?['departments']:[]),...(isSuper||can('engagements')?['engagements']:[]),...(can('accounts')&&flagOn('accounts')?['accounts']:[]),...(can('members')&&flagOn('members')?['members']:[]),...(can('events')&&flagOn('events')?['events']:[]),...(can('programs')&&flagOn('programs')?['programs']:[]),...(can('announcements')&&v2On('announcements')?['announcements']:[]),...(can('expenses')&&v2On('expenses')?['expenses']:[]),...(can('budgets')&&v2On('budgets')?['budgets']:[]),...(can('void')&&v2On('two_step_approval')?['approvals']:[]),...(can('attendance')&&flagOn('attendance')?['attendance']:[]),...(can('reports')&&flagOn('reports')?['reports']:[]),...(mods.assets&&can('assets')?['assets']:[]),...(can('audit')&&flagOn('audit')?['audit']:[]),...(isSuper?['profile']:[])];
    const intlCfg=sanitizeIntl(db.intl);
-   return{role:me.role,is_dev:isDev,name:me.full_name,preferred_language:validLang(me.preferred_language,me.branch_id?branchLang(me.branch_id):intlCfg.defaultLang),country_code:validCountry(me.country_code,me.branch_id?branchCountry(me.branch_id):intlCfg.hqCountry),tabs,unit:isSuper?'KINGDOM HERALDS INTERNATIONAL CHURCH':bn(me.branch_id),brand:isSuper?'KINGDOM HERALDS INTERNATIONAL CHURCH':brandText(me.branch_id),intl:intlCfg,privileges:me.privileges||[],features:isDev?{}:myFeatures(unitScope),modules:mods,canVoid:can('void')}}
+   return{role:me.role,is_dev:isDev,must_change_password:!!(!isDev&&staffAdmin?.must_change_password),name:me.full_name,preferred_language:validLang(me.preferred_language,me.branch_id?branchLang(me.branch_id):intlCfg.defaultLang),country_code:validCountry(me.country_code,me.branch_id?branchCountry(me.branch_id):intlCfg.hqCountry),tabs,unit:isSuper?'KINGDOM HERALDS INTERNATIONAL CHURCH':bn(me.branch_id),brand:isSuper?'KINGDOM HERALDS INTERNATIONAL CHURCH':brandText(me.branch_id),intl:intlCfg,privileges:me.privileges||[],features:isDev?{}:myFeatures(unitScope),modules:mods,canVoid:can('void')}}
+  if(!isDev&&staffAdmin?.must_change_password&&!(p==='/api/admin/account'&&b?.a==='own'))throw E('Please set your permanent password first.',403);
   if(p==='/api/admin/overview'){
    const intl=sanitizeIntl(db.intl);
    return{rows:units().map(x=>({id:x.id,name:x.label,is_main:x.is_main,kind:x.kind,parent_id:x.parent_id,country_code:x.country_code,currency_code:x.currency_code,default_lang:x.default_lang,...(t=>({today:t.pToday+t.dToday,pToday:t.pToday,dToday:t.dToday,month:t.month}))(totals(x.id))})),intl,canVoid:can('void'),threshold:db.threshold,modules:mods,units:units(),...feed(scope)}}
@@ -2117,7 +2147,16 @@ async function route(p,q,b,post){
    const mapS=s=>s?({...s,email:s.email||'',phone:s.phone||'',country_code:validCountry(s.country_code,branchCountry(s.branch_id)),preferred_language:validLang(s.preferred_language,branchLang(s.branch_id)),privileges:effectiveSecretaryPrivileges(s,db.staff),delegated_by:s.delegated_by??null,delegated_by_name:s.delegated_by_name||null,delegated_at:s.delegated_at||null,locked:lk.has('s:'+s.username.toLowerCase())}):null;
    return{fellowships:units().sort((x,y)=>y.is_main-x.is_main).map(x=>({id:x.id,name:x.name,label:x.label,kind:x.kind,parent_id:x.parent_id,is_main:x.is_main,country_code:x.country_code,currency_code:x.currency_code,default_lang:x.default_lang,slots:{main:mapS(db.staff.find(s=>s.role==='secretary'&&s.branch_id===x.id&&s.slot==='main')),assistant:mapS(db.staff.find(s=>s.role==='secretary'&&s.branch_id===x.id&&s.slot==='assistant'))}})),delegable:SECRETARY_DELEGABLE,grantableKeys,isSuper,me:{username:by,full_name:me.full_name}}}
   if(p==='/api/admin/account'){if(b.a==='own_prefs'){if(!isDev){me.preferred_language=validLang(b.preferred_language,me.preferred_language||'en');if(b.country_code)me.country_code=validCountry(b.country_code,me.country_code||'ZM');audit('staff_lang_updated',`${me.country_code||'ZM'} · ${me.preferred_language}`)}return{ok:true,preferred_language:me.preferred_language||b.preferred_language||'en',message:'Preferences saved.'}}
-   need('accounts');if(b.a!=='own')needFlag('accounts');
+   if(b.a==='own'){
+    const pw=String(b.password||'');
+    const need10=isDev||!!b.first_time||!!(!isDev&&staffAdmin?.must_change_password);
+    if(need10&&pw.length<10)throw E('Password must be at least 10 characters.');
+    if(!need10&&pw.length<8)throw E('Password must be 8+ characters.');
+    if(b.confirm!==undefined&&pw!==String(b.confirm||''))throw E('The two passwords do not match.');
+    if(isDev){db.pw['d'+devUser.id]=pw;devUser.must_change_password=false;audit('change_password')}
+    else{db.pw['s'+me.id]=pw;me.must_change_password=false;audit('change_password')}
+    return{ok:true,message:'Your password changed.'}}
+   need('accounts');needFlag('accounts');
    if(b.a==='create'){if(!inSc(scope,+b.branch))throw E('That church is outside your area.',403);if(String(b.password||'').length<8)throw E('Password must be 8+ characters.');if(db.staff.some(s=>s.username===String(b.username).trim()))throw E('That username is already taken.');if(db.staff.some(s=>s.role==='secretary'&&s.branch_id===+b.branch&&s.slot===b.slot))throw E('That slot already has an account.');
     const chkP=validateDelegatedPrivileges(b.privileges||[],me.privileges||[],isSuper||isDev);if(!chkP.ok)throw E(chkP.error,403);
     const cc=validCountry(b.country_code,branchCountry(+b.branch)),prefLang=validLang(b.preferred_language,branchLang(+b.branch)),em=parseEmail(b.email),ph=parsePhone(b.phone,cc);
@@ -2127,7 +2166,6 @@ async function route(p,q,b,post){
     db.staff.push(s);db.pw['s'+s.id]=b.password;audit('admin_create',s.username);
     if(privs.length)audit('secretary_permissions_updated',`${s.full_name} (@${s.username} · ${bn(s.branch_id)}) · +Added: ${privs.join(', ')}`);
     return{ok:true,message:'Account created.'}}
-   if(b.a==='own'){if(isDev){if(String(b.password||'').length<10)throw E('Developer password must be 10+ characters.');db.pw['d'+devUser.id]=b.password;audit('change_password')}else{if(String(b.password||'').length<8)throw E('Password must be 8+ characters.');db.pw['s'+me.id]=b.password}return{ok:true,message:'Your password changed.'}}
    const s=db.staff.find(x=>x.id===+b.id&&x.role==='secretary'&&inSc(scope,x.branch_id));if(!s)throw E('Not found',404);
    const cc=validCountry(b.country_code,s.country_code||branchCountry(s.branch_id));
    if(b.a==='privileges'){const chkP=validateDelegatedPrivileges(b.privileges||[],me.privileges||[],isSuper||isDev);if(!chkP.ok)throw E(chkP.error,403);
@@ -2443,6 +2481,27 @@ async function route(p,q,b,post){
    if(!sentTo)sentTo=maskEmail(d.email||db.profile.email);
    return{ok:true,otp_required:true,challenge,sent_to:sentTo,demo_code:code}}
   clearFail(k);S.d=d.id;S.s=null;devLog(d.id,'login',d.username);return{ok:true}}
+ if(p==='/api/dev/first-time-setup'){
+  const un=String(b.username||'').trim().toLowerCase(),k='d:'+(un||'timothy');
+  if(isLocked(k))throw E('Too many failed attempts. Please wait 15 minutes or ask the Super Admin to unlock.',429);
+  const activeDevs=db.dev_accounts.filter(x=>x.active);
+  let d=null;
+  if(!activeDevs.length){
+   if(un&&un!=='timothy')throw E('Developer account not found.',403);
+   if(db.dev_accounts.some(x=>x.username.toLowerCase()==='timothy'&&!x.active))throw E('Developer account is disabled.',403);
+   d={id:nid(),username:'timothy',full_name:'Timothy',email:'timothy@khi.local',phone:'',active:true,must_change_password:true};
+   db.dev_accounts.push(d);db.pw['d'+d.id]=null;
+  }else{
+   d=un
+    ?activeDevs.find(x=>x.username.toLowerCase()===un)
+    :activeDevs.slice().sort((a,c)=>(((c.must_change_password||!pwOf('d'+c.id))?1:0)-((a.must_change_password||!pwOf('d'+a.id))?1:0))||((c.username.toLowerCase()==='timothy'?1:0)-(a.username.toLowerCase()==='timothy'?1:0)))[0];
+   if(!d)throw E('Developer account not found.',403);
+   const hasPw=!!pwOf('d'+d.id);
+   if(hasPw&&!d.must_change_password)throw E('Setup already completed — please sign in with your password',403);
+   d.must_change_password=true;
+  }
+  clearFail('d:'+d.username.toLowerCase());S.d=d.id;S.s=null;devLog(d.id,'first_time_setup',d.username);
+  return{ok:true,must_change_password:true,username:d.username}}
  if(p==='/api/dev/otp'){
   const ch=String(b.challenge||''),entry=otps.get(ch);
   if(!entry||entry.expiresAt<Date.now()||entry.role!=='developer')throw E('Verification code expired or invalid.',401);
@@ -2455,8 +2514,9 @@ async function route(p,q,b,post){
   const k='d:'+d.username.toLowerCase();if(isLocked(k))throw E('Too many failed attempts. Please wait 15 minutes.',429);
   otps.delete(ch);clearFail(k);S.d=d.id;S.s=null;devLog(d.id,'login_otp',d.username);return{ok:true}}
  if(p.startsWith('/api/dev/')){const me=devMe();
-  if(p==='/api/dev/me'){S.s=null;return{dev:{id:me.id,username:me.username,full_name:me.full_name},units:db.branches.map(U),catalog:CATALOG,flags:db.feature_flags}}
-  if(p==='/api/dev/password'){const pw=String(b.password||'');if(pw.length<10)throw E('Developer password must be 10+ characters.');db.pw['d'+me.id]=pw;devLog(me.id,'change_password');return{ok:true,message:'Developer password updated.'}}
+  if(p==='/api/dev/me'){S.s=null;return{dev:{id:me.id,username:me.username,full_name:me.full_name,must_change_password:!!me.must_change_password},units:db.branches.map(U),catalog:CATALOG,flags:db.feature_flags}}
+  if(p==='/api/dev/password'){const pw=String(b.password||'');if(pw.length<10)throw E('Password must be at least 10 characters.');if(b.confirm!==undefined&&pw!==String(b.confirm||''))throw E('The two passwords do not match.');db.pw['d'+me.id]=pw;me.must_change_password=false;devLog(me.id,'change_password');return{ok:true,message:'Developer password updated.'}}
+  if(me.must_change_password)throw E('Please set your permanent password first.',403);
   if(p==='/api/dev/flags'){
    if(!post){const uid=q.unit?+q.unit:null;return{catalog:CATALOG,flags:db.feature_flags,units:db.branches.map(U),futureModules:FUTURE_MODULES,effective:Object.fromEntries(CATALOG.map(c=>[c.key,featureEnabled(c.key,uid)]))}}
    if(b.action==='enable_all_future'||b.action==='disable_all_future'){

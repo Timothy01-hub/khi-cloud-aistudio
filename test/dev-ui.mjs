@@ -6,8 +6,8 @@ let fails=0;const ok=(n,c)=>{console.log((c?'PASS ':'FAIL ')+n);if(!c)fails++};
 const errors=[];
 
 // Helper that shares one persistent window/mock backend per session OR fresh per open
-function boot(hash){
- const dom=new JSDOM(html,{runScripts:'dangerously',url:'https://preview.test/#'+hash,pretendToBeVisual:true});
+function boot(hash,extraBeforeParse){
+ const dom=new JSDOM(html,{runScripts:'dangerously',url:'https://preview.test/#'+hash,pretendToBeVisual:true,beforeParse(w){extraBeforeParse?.(w)}});
  const w=dom.window,d=w.document;
  w.confirm=()=>true;w.prompt=()=>'test';w.alert=()=>{};w.addEventListener('error',e=>errors.push(e.message));
  const t=()=>d.getElementById('root').textContent,qa=s=>[...d.querySelectorAll(s)],q=s=>d.querySelector(s);
@@ -25,7 +25,7 @@ function boot(hash){
 // Also test direct mockapi state persistence across apps in Node
 import {build} from 'esbuild';
 await build({entryPoints:['web/src/mockapi.js'],bundle:true,format:'esm',platform:'node',outfile:'test/.out/mock-dev.mjs',logLevel:'silent'});
-const {api}=await import('./.out/mock-dev.mjs');
+const {api,__testSetPendingSetup}=await import('./.out/mock-dev.mjs');
 
 /* ---------- 1. Branding & Super Admin Seed ---------- */
 let m=boot('/member/');
@@ -357,6 +357,63 @@ ok('hierarchy audit: logs unit creation under parent Centre',
 // Demo reset API
 const resetRes=await api('/api/demo/reset',{});
 ok('demo reset API restores clean snapshot',!!resetRes.ok);
+
+// First-time Setup UI + Permanent Password Gate (/dev/ and /superadmin/)
+let dvSetupChk=boot('/dev/');
+await dvSetupChk.until(()=>!!dvSetupChk.btn('First-time Setup (No password set yet)'));
+dvSetupChk.click(dvSetupChk.btn('First-time Setup (No password set yet)'));
+ok('/dev/ UI: First-time Setup refuses when permanent password already set',
+ await dvSetupChk.until(()=>dvSetupChk.t().includes('Setup already completed')));
+
+let saSetupChk=boot('/superadmin/');
+await saSetupChk.until(()=>!!saSetupChk.btn('First-time Setup (No password set yet)'));
+saSetupChk.click(saSetupChk.btn('First-time Setup (No password set yet)'));
+ok('/superadmin/ UI: First-time Setup refuses when permanent password already set',
+ await saSetupChk.until(()=>saSetupChk.t().includes('Setup already completed')));
+
+const devPendingDom=boot('/dev/',w=>{
+ w.localStorage.setItem('khi_demo_db_v3',JSON.stringify({db:{dev_accounts:[{id:1,username:'timothy',full_name:'Timothy',email:'timothy@khi.local',phone:'',active:true,must_change_password:true}],pw:{d1:null}}}));
+});
+await devPendingDom.until(()=>!!devPendingDom.btn('First-time Setup (No password set yet)'));
+devPendingDom.click(devPendingDom.btn('First-time Setup (No password set yet)'));
+ok('/dev/ UI: First-time Setup enters Set Your Permanent Password form before dashboard access',
+ await devPendingDom.until(()=>devPendingDom.t().includes('Set Your Permanent Password')&&!devPendingDom.btn('Flags & Stubs')));
+devPendingDom.fill('New permanent password','PermDevPass123');
+devPendingDom.fill('Confirm permanent password','PermDevPass123');
+devPendingDom.submit(devPendingDom.form('Set Your Permanent Password'));
+ok('/dev/ UI: setting 10+ char permanent password unlocks Developer dashboard',
+ await devPendingDom.until(()=>devPendingDom.t().includes('Developer · Timothy')&&!!devPendingDom.btn('Flags & Stubs')));
+
+const saPendingDom=boot('/superadmin/',w=>{
+ w.localStorage.setItem('khi_demo_db_v3',JSON.stringify({db:{staff:[{id:5,role:'superadmin',branch_id:null,slot:null,privileges:[],username:'super',full_name:'Apostle Felix Mwamba',email:'super@khi.local',phone:'',country_code:'ZM',preferred_language:'en',active:true,must_change_password:true}],pw:{s5:null}}}));
+});
+await saPendingDom.until(()=>!!saPendingDom.btn('First-time Setup (No password set yet)'));
+saPendingDom.click(saPendingDom.btn('First-time Setup (No password set yet)'));
+ok('/superadmin/ UI: First-time Setup enters Set Your Permanent Password form before dashboard access',
+ await saPendingDom.until(()=>saPendingDom.t().includes('Set Your Permanent Password')&&!saPendingDom.btn('Units')));
+saPendingDom.fill('New permanent password','PermSuperPass123');
+saPendingDom.fill('Confirm permanent password','PermSuperPass123');
+saPendingDom.submit(saPendingDom.form('Set Your Permanent Password'));
+ok('/superadmin/ UI: setting 10+ char permanent password unlocks Super Admin dashboard',
+ await saPendingDom.until(()=>saPendingDom.t().includes('KINGDOM HERALDS INTERNATIONAL CHURCH')&&!!saPendingDom.btn('Units')));
+
+__testSetPendingSetup({role:'developer',username:'timothy',clearPassword:true});
+const dSetupRes=await api('/api/dev/first-time-setup',{username:'timothy'});
+const dBlocked=await api('/api/dev/flags').then(()=>false,e=>e.status===403);
+await api('/api/dev/password',{password:'DevPermanent123',confirm:'DevPermanent123'});
+const dRelock=await api('/api/dev/first-time-setup',{username:'timothy'}).then(()=>false,e=>e.status===403);
+ok('mockapi /dev/ first-time setup blocks flags until password set and auto-locks with 403 afterward',
+ !!dSetupRes.ok&&dSetupRes.must_change_password===true&&dBlocked&&dRelock);
+
+__testSetPendingSetup({role:'superadmin',username:'super',clearPassword:true});
+const sSetupRes=await api('/api/staff/first-time-setup',{username:'super',app:'superadmin'});
+const sBlocked=await api('/api/admin/overview').then(()=>false,e=>e.status===403);
+await api('/api/admin/account',{a:'own',password:'SuperPermanent123',confirm:'SuperPermanent123',first_time:true});
+const sRelock=await api('/api/staff/first-time-setup',{username:'super',app:'superadmin'}).then(()=>false,e=>e.status===403);
+ok('mockapi /superadmin/ first-time setup blocks overview until password set and auto-locks with 403 afterward',
+ !!sSetupRes.ok&&sSetupRes.must_change_password===true&&sBlocked&&sRelock);
+
+await api('/api/demo/reset',{});
 
 ok('no browser errors during /dev/ & branding run',errors.length===0);
 if(errors.length)console.log(errors.slice(0,3));

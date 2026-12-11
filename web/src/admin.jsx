@@ -1931,10 +1931,29 @@ export function SecModuleBody({tab}){
 }
 export function AdminHome(){
  const {t,setEnabledLanguages}=useI18n();
- const [sp,setSp]=useSearchParams(),logout=useLogout(),[me,reloadMe,err]=useData('/api/admin/me'),[demo,setDemo]=useState(false),[pinOpen,setPinOpen]=useState(false);
+ const [sp,setSp]=useSearchParams(),logout=useLogout(),[me,reloadMe,err]=useData('/api/admin/me'),[demo,setDemo]=useState(false),[pinOpen,setPinOpen]=useState(false),[pw1,setPw1]=useState(''),[pw2,setPw2]=useState(''),[pwErr,setPwErr]=useState(''),[pwBusy,setPwBusy]=useState(false);
  useEffect(()=>{let alive=true;api('/api/mode').then(r=>{if(alive)setDemo(!!r?.demo)}).catch(()=>{});return()=>{alive=false}},[]);
  useEffect(()=>{if(me?.intl?.enabledLanguages?.length)setEnabledLanguages(me.intl.enabledLanguages)},[me?.intl?.enabledLanguages,setEnabledLanguages]);
  if(!me)return <Loading err={err}/>;
+ const savePermPw=async ev=>{ev.preventDefault();setPwErr('');
+  if(pw1.length<10){setPwErr('Password must be at least 10 characters.');return}
+  if(pw1!==pw2){setPwErr('The two passwords do not match.');return}
+  setPwBusy(true);
+  try{await api('/api/admin/account',{a:'own',password:pw1,confirm:pw2,first_time:true});setPw1('');setPw2('');await reloadMe()}
+  catch(x){setPwErr(x.message)}
+  finally{setPwBusy(false)}};
+ if(me.must_change_password)return <div style={{minHeight:'80vh',display:'grid',placeItems:'center',padding:'1rem'}}>
+  <form onSubmit={savePermPw} className="card login-box">
+   <BrandLogo center title={t('app_title','KINGDOM HERALDS INTERNATIONAL CHURCH')}/>
+   <h2>Set Your Permanent Password</h2>
+   <p className="muted">Choose a permanent password (minimum 10 characters) before opening the Super Admin dashboard.</p>
+   {pwErr&&<p className="err">{pwErr}</p>}
+   <input name="pw" type="password" minLength={10} placeholder="New permanent password (10+ characters)" value={pw1} onChange={ev=>setPw1(ev.target.value)} required autoFocus/>
+   <input name="pw2" type="password" minLength={10} placeholder="Confirm permanent password" value={pw2} onChange={ev=>setPw2(ev.target.value)} required/>
+   <button disabled={pwBusy}>{pwBusy?'Saving…':'Save Permanent Password'}</button>
+   <button type="button" className="ghost" onClick={logout}>Sign out</button>
+  </form>
+ </div>;
  const tab=me.tabs.includes(sp.get('p'))?sp.get('p'):(me.tabs[0]||'overview');
  return <><header>{me.role==='superadmin'?<BrandLogo title={t('app_title','KINGDOM HERALDS INTERNATIONAL CHURCH')} onTrigger={()=>setPinOpen(true)}/>:<div style={{display:'flex',alignItems:'center',gap:'.6rem',flexWrap:'wrap',minWidth:0,maxWidth:'100%'}}><BrandLogo sub={me.brand||me.unit} onTrigger={()=>setPinOpen(true)}/> <span className="muted">· {me.name}</span></div>}
   <NavMenu items={me.tabs.map(k=>({key:k,label:t('tab_'+k,ADMIN_LABEL[k]),active:tab===k,onClick:()=>setSp({p:k})}))} maxDesktop={3} onLangSelect={code=>api('/api/admin/account',{a:'own_prefs',preferred_language:code}).catch(()=>{})} extra={<RoleSwitcher demo={demo}/>} onLogout={logout}/></header>

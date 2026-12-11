@@ -13,7 +13,7 @@ export function NotFound(){
 }
 
 export function DevGate(){
- const nav=useNavigate(),[mode,setMode]=useState('loading'),[e,setE]=useState(''),[otp,setOtp]=useState(null),[code,setCode]=useState('');
+ const nav=useNavigate(),[mode,setMode]=useState('loading'),[e,setE]=useState(''),[otp,setOtp]=useState(null),[code,setCode]=useState(''),[un,setUn]=useState('');
  useEffect(()=>{document.body.classList.add('login');return()=>document.body.classList.remove('login')},[]);
  useEffect(()=>{api('/api/dev/gate').then(r=>{if(r.ok)nav('/home',{replace:true});else setMode('login')}).catch(()=>setMode('404'))},[nav]);
  if(mode==='loading')return <p className="muted" style={{padding:'2rem'}}>Loading…</p>;
@@ -22,6 +22,8 @@ export function DevGate(){
   try{const r=await api('/api/dev/login',{username:f.get('username'),password:f.get('password')});
    if(r?.otp_required){setOtp({challenge:r.challenge,sent_to:r.sent_to,demo_code:r.demo_code});setCode('');return}
    nav('/home')}catch(x){setE(x.message)}};
+ const firstTimeSetup=async()=>{setE('');
+  try{await api('/api/dev/first-time-setup',{username:un});nav('/home')}catch(x){setE(x.message)}};
  const verify=async ev=>{ev.preventDefault();setE('');
   try{await api('/api/dev/otp',{challenge:otp.challenge,code});nav('/home')}catch(x){setE(x.message)}};
  if(otp)return <form onSubmit={verify} className="card login-box"><BrandLogo center sub="Developer"/><h2>Developer Sign in — Verification</h2>
@@ -32,7 +34,8 @@ export function DevGate(){
   <button>Verify code</button>
   <button type="button" className="ghost" onClick={()=>{setOtp(null);setCode('');setE('')}}>Back</button></form>;
  return <form onSubmit={submit} className="card login-box"><BrandLogo center sub="Developer"/><h2>Developer Sign in</h2>{e&&<p className="err">{e}</p>}
-  <input name="username" placeholder="Username" required autoFocus/><input name="password" type="password" placeholder="Password" required/><button>Sign in</button>
+  <input name="username" placeholder="Username" value={un} onChange={ev=>setUn(ev.target.value)} required autoFocus/><input name="password" type="password" placeholder="Password" required/><button>Sign in</button>
+  <button type="button" className="ghost" onClick={firstTimeSetup}>First-time Setup (No password set yet)</button>
   <p><a href="#" id="install" hidden onClick={ev=>{ev.preventDefault();window.khInstall&&window.khInstall()}}>⬇ Install this app</a></p></form>;
 }
 
@@ -340,13 +343,32 @@ function SmsTab(){
 
 const TABS=[['flags','Flags & Stubs'],['users','Users & Roles'],['settings','Settings & Units'],['data','Data'],['sms','SMS'],['church','Church']];
 export function DevHome(){
- const [sp,setSp]=useSearchParams(),nav=useNavigate(),[me,setMe]=useState(null),[fail,setFail]=useState(false);
+ const [sp,setSp]=useSearchParams(),nav=useNavigate(),[me,setMe]=useState(null),[fail,setFail]=useState(false),[pw1,setPw1]=useState(''),[pw2,setPw2]=useState(''),[pwErr,setPwErr]=useState(''),[pwBusy,setPwBusy]=useState(false);
  const loadMe=useCallback(()=>{api('/api/dev/me').then(setMe).catch(()=>setFail(true))},[]);
  useEffect(()=>{loadMe()},[loadMe]);
  if(fail)return <NotFound/>;
  if(!me)return <p className="muted" style={{padding:'2rem'}}>Loading…</p>;
- const tab=TABS.some(t=>t[0]===sp.get('p'))?sp.get('p'):'flags';
  const logout=async()=>{await api('/api/dev/logout',{}).catch(()=>{});nav('/')};
+ const savePermPw=async ev=>{ev.preventDefault();setPwErr('');
+  if(pw1.length<10){setPwErr('Password must be at least 10 characters.');return}
+  if(pw1!==pw2){setPwErr('The two passwords do not match.');return}
+  setPwBusy(true);
+  try{await api('/api/dev/password',{password:pw1,confirm:pw2});setPw1('');setPw2('');await loadMe()}
+  catch(x){setPwErr(x.message)}
+  finally{setPwBusy(false)}};
+ if(me.dev?.must_change_password)return <div style={{minHeight:'80vh',display:'grid',placeItems:'center',padding:'1rem'}}>
+  <form onSubmit={savePermPw} className="card login-box">
+   <BrandLogo center sub="Developer"/>
+   <h2>Set Your Permanent Password</h2>
+   <p className="muted">Choose a permanent password (minimum 10 characters) before opening the Developer dashboard.</p>
+   {pwErr&&<p className="err">{pwErr}</p>}
+   <input name="pw" type="password" minLength={10} placeholder="New permanent password (10+ characters)" value={pw1} onChange={ev=>setPw1(ev.target.value)} required autoFocus/>
+   <input name="pw2" type="password" minLength={10} placeholder="Confirm permanent password" value={pw2} onChange={ev=>setPw2(ev.target.value)} required/>
+   <button disabled={pwBusy}>{pwBusy?'Saving…':'Save Permanent Password'}</button>
+   <button type="button" className="ghost" onClick={logout}>Sign out</button>
+  </form>
+ </div>;
+ const tab=TABS.some(t=>t[0]===sp.get('p'))?sp.get('p'):'flags';
  return <><header><div style={{display:'flex',alignItems:'center',gap:'.6rem',flexWrap:'wrap',minWidth:0,maxWidth:'100%'}}><BrandLogo sub="Developer"/> <span className="muted">· {me.dev.full_name}</span></div>
   <NavMenu items={TABS.map(([k,l])=>({key:k,label:l,active:tab===k,onClick:()=>setSp({p:k})}))} maxDesktop={4} onLogout={logout}/></header>
   <main key={tab}>{tab==='flags'&&<FlagsTab units={me.units}/>}{tab==='users'&&<UsersTab/>}{tab==='settings'&&<SettingsTab/>}{tab==='data'&&<DataTab/>}{tab==='sms'&&<SmsTab/>}{tab==='church'&&<ChurchTab units={me.units} onUnitsChange={loadMe}/>}</main></>;

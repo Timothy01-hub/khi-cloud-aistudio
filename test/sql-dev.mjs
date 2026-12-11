@@ -86,4 +86,32 @@ await db.exec(migSql);
 await db.exec(migSql);
 r=await as('service_role',null,()=>one(`select dev_login('  Timothy ','LongPassword123') dev_id,(select id from staff_login(' SEC1 ','Password123','secretary')) sec_id`));
 ok('migration 20261211000000_ensure_dev_and_staff.sql is idempotent and supports case-insensitive dev_login/staff_login',r.dev_id===1&&r.sec_id>0);
+
+const mig12Sql=fs.readFileSync('supabase/migrations/20261212000000_fix_auth_rpcs_and_setup.sql','utf8').replace(/create extension[^;]*;/gi,'').replace(/NOTIFY\s+pgrst\s*,\s*'reload schema'\s*;/gi,'');
+await db.exec(mig12Sql);
+await db.exec(mig12Sql);
+r=await as('service_role',null,()=>one(`select login_locked('x','1.1.1.1') lk, dev_login('timothy','LongPassword123') dl, (select id from staff_login('sec1','Password123','secretary')) sl`));
+ok('migration 20261212000000_fix_auth_rpcs_and_setup.sql is idempotent and fixes login_locked/dev_login/staff_login',r.lk===false&&r.dl===1&&r.sl>0);
+ok('create_dev stays revoked from service_role, authenticated, anon after migration',
+ await denied('service_role',null,`select create_dev('Y','y','Password1234')`)&&
+ await denied('authenticated',DEV,`select create_dev('Y','y','Password1234')`)&&
+ await denied('anon',null,`select create_dev('Y','y','Password1234')`));
+
+r=await as('service_role',null,()=>one(`select * from dev_first_time_setup('timothy')`));
+ok('SQL dev_first_time_setup refuses once password is already set',r.ok===false&&r.err.includes('Setup already completed'));
+await db.exec(`delete from dev_accounts`);
+r=await as('service_role',null,()=>one(`select * from dev_first_time_setup(null)`));
+ok('SQL dev_first_time_setup initializes timothy when zero active dev accounts exist',r.ok===true&&r.username==='timothy'&&r.id>0);
+const initId=r.id;
+await as('authenticated',DEV,()=>db.exec(`select dev_change_password(${initId},'NewDevPermPass123')`));
+r=await as('service_role',null,()=>one(`select dev_login('timothy','NewDevPermPass123') id,(select ok from dev_first_time_setup('timothy')) re`));
+ok('SQL dev_change_password enables dev_login and locks dev_first_time_setup',r.id===initId&&r.re===false);
+
+await db.exec(`update staff set password_hash=null where role='superadmin'`);
+r=await as('service_role',null,()=>one(`select * from staff_first_time_setup(null,'superadmin')`));
+ok('SQL staff_first_time_setup succeeds when Super Admin password_hash is NULL',r.ok===true&&r.username==='apostle');
+await as('service_role',null,()=>db.exec(`select staff_set_password(${r.id},'SuperPermPass123')`));
+const rSa2=await as('service_role',null,()=>one(`select * from staff_first_time_setup('apostle','superadmin')`));
+ok('SQL staff_first_time_setup locks after staff_set_password',rSa2.ok===false&&rSa2.err.includes('Setup already completed'));
+
 console.log(fails?`\n${fails} FAILED`:'\nAll developer/flag/branding rules verified in a real Postgres engine');process.exit(fails?1:0);

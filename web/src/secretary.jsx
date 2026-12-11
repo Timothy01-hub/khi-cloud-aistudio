@@ -14,13 +14,15 @@ const small={padding:'.2rem .6rem',width:'auto'};
 export function StaffLogin({app,title}){
  useLoginBody();
  const {t}=useI18n();
- const nav=useNavigate(),[e,setE]=useState(''),[otp,setOtp]=useState(null),[code,setCode]=useState(''),[demo,setDemo]=useState(false),[pinOpen,setPinOpen]=useState(false);
+ const nav=useNavigate(),[e,setE]=useState(''),[otp,setOtp]=useState(null),[code,setCode]=useState(''),[demo,setDemo]=useState(false),[pinOpen,setPinOpen]=useState(false),[un,setUn]=useState('');
  useEffect(()=>{let alive=true;api('/api/mode').then(r=>{if(alive)setDemo(!!r?.demo)}).catch(()=>{});return()=>{alive=false}},[]);
  const doLogin=async creds=>{setE('');
   try{const r=await api('/api/staff/login',{...creds,app});
    if(r?.otp_required){setOtp({challenge:r.challenge,sent_to:r.sent_to,demo_code:r.demo_code});setCode('');return}
    nav('/home')}catch(x){setE(x.message)}};
  const submit=async ev=>{ev.preventDefault();const f=new FormData(ev.target);await doLogin({username:f.get('username'),password:f.get('password')})};
+ const firstTimeSetup=async()=>{setE('');
+  try{await api('/api/staff/first-time-setup',{username:un,app});nav('/home')}catch(x){setE(x.message)}};
  const verify=async ev=>{ev.preventDefault();setE('');
   try{await api('/api/staff/otp',{challenge:otp.challenge,code});nav('/home')}catch(x){setE(x.message)}};
  const locTitle=app==='superadmin'?t('signin_superadmin',title):app==='admin'?t('signin_admin',title):app==='secretary'?t('signin_secretary',title):title;
@@ -37,7 +39,8 @@ export function StaffLogin({app,title}){
  return <><form onSubmit={submit} className="card login-box">
   <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',gap:'.4rem',flexWrap:'wrap',marginBottom:'.25rem'}}><RoleSwitcher demo={demo}/><LangSwitcher compact/></div>
   {hdr}<h2>{locTitle}</h2>{e&&<p className="err">{e}</p>}
-  <input name="username" placeholder={t('username_ph','Username')} required autoFocus/><input name="password" type="password" placeholder={t('password_ph','Password')} required/><button>{t('signin_btn','Sign in')}</button>
+  <input name="username" placeholder={t('username_ph','Username')} value={un} onChange={ev=>setUn(ev.target.value)} required autoFocus/><input name="password" type="password" placeholder={t('password_ph','Password')} required/><button>{t('signin_btn','Sign in')}</button>
+  {app==='superadmin'&&<button type="button" className="ghost" onClick={firstTimeSetup}>{t('first_time_setup','First-time Setup (No password set yet)')}</button>}
   {demo&&app==='superadmin'&&<button type="button" className="ghost" onClick={()=>doLogin({username:'super',password:'demo1234'})}>{t('demo_login','Demo One-Click Login')}</button>}
   <p><Install text="⬇ Install this app"/></p><p className="muted">{t('forgot_pw','Forgot password? Contact the Super Admin.')}</p>
   <div style={{marginTop:'.35rem'}}><button type="button" className="footer-dev-link" onClick={()=>setPinOpen(true)}>v2.6 · Dev Console</button></div></form>

@@ -302,36 +302,64 @@ async function runScheduledDutySms(env){
 }
 
 /* ---- Supabase (server-side service_role for normal routes; authenticated JWT for developer RLS) ---- */
-const isJwtToken=k=>typeof k==='string'&&k.startsWith('eyJ');
+function cleanSbUrl(u){
+ let s=String(u||'').trim();
+ const md=s.match(/^\[[^\]]*\]\(([^)]+)\)$/);
+ if(md)s=md[1].trim();
+ return s.replace(/\/+$/,'')}
+const isJwtToken=k=>{
+ if(typeof k!=='string')return false;
+ const t=k.trim();
+ if(!t.startsWith('eyJ'))return false;
+ const parts=t.split('.');
+ return parts.length===3&&parts.every(Boolean)};
 function sbHeaders(apiKey,bearerToken,prefer){
- const h={apikey:apiKey,'Content-Type':'application/json'};
- if(isJwtToken(bearerToken))h.Authorization='Bearer '+bearerToken;
+ const h={apikey:String(apiKey||'').trim(),'Content-Type':'application/json'};
+ if(isJwtToken(bearerToken))h.Authorization='Bearer '+bearerToken.trim();
  if(prefer)h.Prefer=prefer;
  return h}
 async function sb(env,path,o={}){
- const r=await fetch(env.SUPABASE_URL+'/rest/v1/'+path,{method:o.m||'GET',headers:sbHeaders(env.SUPABASE_SERVICE_KEY,env.SUPABASE_SERVICE_KEY,o.prefer),body:o.b?JSON.stringify(o.b):undefined});
+ const base=cleanSbUrl(env.SUPABASE_URL);
+ if(!base)throw Object.assign(new Error('SUPABASE_URL is not configured.'),{status:500});
+ const r=await fetch(base+'/rest/v1/'+path,{method:o.m||'GET',headers:sbHeaders(env.SUPABASE_SERVICE_KEY,env.SUPABASE_SERVICE_KEY,o.prefer),body:o.b?JSON.stringify(o.b):undefined});
  const t=await r.text();
  let j=null;
  if(t){try{j=JSON.parse(t)}catch{j=null}}
  if(!r.ok){
+  const msg=j?.message||j?.hint||j?.error_description||j?.error||t||r.statusText;
   console.error(`[sb error] ${o.m||'GET'} ${path} -> HTTP ${r.status}: ${t||r.statusText}`);
-  throw Object.assign(new Error(j?.message||t||r.statusText),{code:j?.code,status:r.status});
+  throw Object.assign(new Error(`Supabase HTTP ${r.status}: ${msg}`),{code:j?.code,status:r.status,sbMessage:msg});
  }
  return j}
 const rpc=(env,fn,b)=>sb(env,'rpc/'+fn,{m:'POST',b});
 
 async function devSb(env,jwt,path,o={}){
+ const base=cleanSbUrl(env.SUPABASE_URL);
+ if(!base)throw Object.assign(new Error('SUPABASE_URL is not configured.'),{status:500});
  const key=env.SUPABASE_ANON_KEY||env.SUPABASE_SERVICE_KEY;
- const r=await fetch(env.SUPABASE_URL+'/rest/v1/'+path,{method:o.m||'GET',headers:sbHeaders(key,jwt,o.prefer),body:o.b?JSON.stringify(o.b):undefined});
+ const r=await fetch(base+'/rest/v1/'+path,{method:o.m||'GET',headers:sbHeaders(key,jwt,o.prefer),body:o.b?JSON.stringify(o.b):undefined});
  const t=await r.text();
  let j=null;
  if(t){try{j=JSON.parse(t)}catch{j=null}}
  if(!r.ok){
+  const msg=j?.message||j?.hint||j?.error_description||j?.error||t||r.statusText;
   console.error(`[devSb error] ${o.m||'GET'} ${path} -> HTTP ${r.status}: ${t||r.statusText}`);
-  throw Object.assign(new Error(j?.message||t||r.statusText),{code:j?.code,status:r.status});
+  throw Object.assign(new Error(`Supabase HTTP ${r.status}: ${msg}`),{code:j?.code,status:r.status,sbMessage:msg});
  }
  return j}
 const devRpc=(env,jwt,fn,b)=>devSb(env,jwt,'rpc/'+fn,{m:'POST',b});
+const isMissingRpc=e=>{
+ const s=e?.status,c=String(e?.code||''),m=String(e?.message||'').toLowerCase();
+ return s===404||c==='PGRST202'||c==='42883'||(m.includes('could not find')&&m.includes('function'))};
+async function isLoginLocked(env,ident,ip){
+ try{return !!(await rpc(env,'login_locked',{p_ident:ident,p_ip:ip}))}
+ catch(e){if(isMissingRpc(e)){console.warn('[auth] login_locked RPC missing in Supabase; failing open:',e.message);return false}throw e}}
+async function safeLoginFail(env,ident,ip){
+ try{await rpc(env,'login_fail',{p_ident:ident,p_ip:ip})}
+ catch(e){if(isMissingRpc(e))console.warn('[auth] login_fail RPC missing in Supabase:',e.message);else console.warn('[auth] login_fail error:',e.message)}}
+async function safeLoginClear(env,ident){
+ try{await rpc(env,'login_clear',{p_ident:ident})}
+ catch(e){if(isMissingRpc(e))console.warn('[auth] login_clear RPC missing in Supabase:',e.message);else console.warn('[auth] login_clear error:',e.message)}}
 
 /* ---- signed session cookie + Supabase RLS JWT ---- */
 const b64=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
@@ -509,9 +537,9 @@ async function route(req,env,p,q){
  if(p==='/api/member/logout')return json({ok:true},200,CLEAR);
  if(p==='/api/member/login'&&post){
   const ph=phoneN(b.phone,'ZM');
-  if(await rpc(env,'login_locked',{p_ident:ph,p_ip:ip}))return bad('Too many failed attempts. Please wait 15 minutes and try again.',429);
+  if(await isLoginLocked(env,ph,ip))return bad('Too many failed attempts. Please wait 15 minutes and try again.',429);
   const id=await rpc(env,'member_login',{p_phone:ph,p_password:String(b.password||'')});
-  if(!id){await rpc(env,'login_fail',{p_ident:ph,p_ip:ip});return bad('Wrong phone number or password.',401)}
+  if(!id){await safeLoginFail(env,ph,ip);return bad('Wrong phone number or password.',401)}
   const mem=(await sb(env,`members?id=eq.${id}&select=id,branch_id,full_name,phone,country_code,preferred_language`))[0];
   if(mem&&!await featOn(env,'app.member',mem.branch_id))return bad('This app is currently disabled.',403);
   if(await smsOn(env,mem?.branch_id||null)){
@@ -526,17 +554,17 @@ async function route(req,env,p,q){
    const sr=await sendSms(env,{to:mem?.phone||ph,message:formatOtpSms({lang:otpLang,code}),kind:'member_otp',branch_id:mem?.branch_id||null,by:'member:'+ph});
    const sentTo=sr.ok?maskPhone(sr.to||mem?.phone||ph):await sendOtpEmail(env,null,mem?.full_name||'Member','member',code);
    return json({ok:true,otp_required:true,challenge,sent_to:sentTo})}
-  await rpc(env,'login_clear',{p_ident:ph});return json({ok:true},200,await mkCookie(env,id))}
+  await safeLoginClear(env,ph);return json({ok:true},200,await mkCookie(env,id))}
  if(p==='/api/member/otp'&&post){
   const vr=(await rpc(env,'verify_login_otp',{p_token:String(b.challenge||''),p_code:String(b.code||'')}))[0];
   if(!vr||!vr.ok||vr.role!=='member'){
-   if(vr?.user_id){const mm=(await sb(env,`members?id=eq.${vr.user_id}&select=phone`).catch(()=>[]))[0];if(mm)await rpc(env,'login_fail',{p_ident:mm.phone,p_ip:ip})}
+   if(vr?.user_id){const mm=(await sb(env,`members?id=eq.${vr.user_id}&select=phone`).catch(()=>[]))[0];if(mm)await safeLoginFail(env,mm.phone,ip)}
    return bad(vr?.err||'Invalid verification code.',401)}
   const mem=(await sb(env,`members?id=eq.${vr.user_id}&select=id,branch_id,phone`))[0];
   if(!mem)return bad('Wrong phone number or password.',401);
-  if(await rpc(env,'login_locked',{p_ident:mem.phone,p_ip:ip}))return bad('Too many failed attempts. Please wait 15 minutes and try again.',429);
+  if(await isLoginLocked(env,mem.phone,ip))return bad('Too many failed attempts. Please wait 15 minutes and try again.',429);
   if(!await featOn(env,'app.member',mem.branch_id))return bad('This app is currently disabled.',403);
-  await rpc(env,'login_clear',{p_ident:mem.phone});return json({ok:true},200,await mkCookie(env,mem.id))}
+  await safeLoginClear(env,mem.phone);return json({ok:true},200,await mkCookie(env,mem.id))}
  if(p==='/api/member/register'&&post){
   const bs=await sb(env,'branches?select=id,country_code,currency_code,default_lang');
   if(!await featOn(env,'app.member',+b.branch||null))return bad('This app is currently disabled.',403);
@@ -931,40 +959,59 @@ async function staffRoute(req,env,p,q,b,ip){
  if(p==='/api/staff/logout')return json({ok:true},200,CLEAR_S);
  if(p==='/api/staff/login'&&post){
   const un=String(b.username||'').trim().toLowerCase(),id='s:'+un,role=b.app==='superadmin'?'superadmin':b.app==='admin'?'admin':'secretary';
-  if(await rpc(env,'login_locked',{p_ident:id,p_ip:ip}))return bad('Too many failed attempts. Please wait 15 minutes or ask the Super Admin to unlock.',429);
-  const r=(await rpc(env,'staff_login',{p_username:un,p_password:String(b.password||''),p_role:role}))[0];
-  if(!r){await rpc(env,'login_fail',{p_ident:id,p_ip:ip});return bad('Invalid login or account disabled.',401)}
-  const st=(await sb(env,`staff?id=eq.${r.id}&select=id,branch_id,full_name,username,email,phone,country_code,preferred_language`))[0];
-  if(!await featOn(env,'app.'+role,st?.branch_id||null))return bad('This app is currently disabled.',403);
-  if(await featOn(env,'feature.login_otp',st?.branch_id||null)){
-   let sLang=st?.preferred_language||'';
-   if(!sLang){
-    const [brRows,intl]=await Promise.all([st?.branch_id?sb(env,`branches?id=eq.${st.branch_id}&select=default_lang`).catch(()=>[]):Promise.resolve([]),getIntl((path,o)=>sb(env,path,o))]);
-    sLang=brRows?.[0]?.default_lang||intl.defaultLang||'en';
-   }
-   const otpLang=validLang(sLang,'en');
-   const code=randOtp();
-   const challenge=await rpc(env,'create_login_otp',{p_role:role,p_user_id:r.id,p_code:code,p_ttl_seconds:600});
-   let sentTo=null;
-   if(await smsOn(env,st?.branch_id||null)&&st?.phone){
-    const sr=await sendSms(env,{to:st.phone,message:formatOtpSms({lang:otpLang,code}),kind:'staff_otp',branch_id:st?.branch_id||null,by:role+':'+un});
-    if(sr.ok)sentTo=maskPhone(sr.to||st.phone)}
-   if(!sentTo)sentTo=await sendOtpEmail(env,st?.email,st?.full_name||un,role,code);
-   return json({ok:true,otp_required:true,challenge,sent_to:sentTo})}
-  await rpc(env,'login_clear',{p_ident:id});
-  await sb(env,'audit_log',{m:'POST',b:{actor:role+':'+un,action:'login',ip},prefer:'return=minimal'});
-  return json({ok:true},200,await mkCookie(env,r.id,'khs'))}
+  try{
+   if(await isLoginLocked(env,id,ip))return bad('Too many failed attempts. Please wait 15 minutes or ask the Super Admin to unlock.',429);
+   const r=((await rpc(env,'staff_login',{p_username:un,p_password:String(b.password||''),p_role:role}))||[])[0];
+   if(!r){await safeLoginFail(env,id,ip);return bad('Invalid login or account disabled.',401)}
+   const st=(await sb(env,`staff?id=eq.${r.id}&select=id,branch_id,full_name,username,email,phone,country_code,preferred_language`))[0];
+   if(!await featOn(env,'app.'+role,st?.branch_id||null))return bad('This app is currently disabled.',403);
+   if(await featOn(env,'feature.login_otp',st?.branch_id||null)){
+    let sLang=st?.preferred_language||'';
+    if(!sLang){
+     const [brRows,intl]=await Promise.all([st?.branch_id?sb(env,`branches?id=eq.${st.branch_id}&select=default_lang`).catch(()=>[]):Promise.resolve([]),getIntl((path,o)=>sb(env,path,o))]);
+     sLang=brRows?.[0]?.default_lang||intl.defaultLang||'en';
+    }
+    const otpLang=validLang(sLang,'en');
+    const code=randOtp();
+    const challenge=await rpc(env,'create_login_otp',{p_role:role,p_user_id:r.id,p_code:code,p_ttl_seconds:600});
+    let sentTo=null;
+    if(await smsOn(env,st?.branch_id||null)&&st?.phone){
+     const sr=await sendSms(env,{to:st.phone,message:formatOtpSms({lang:otpLang,code}),kind:'staff_otp',branch_id:st?.branch_id||null,by:role+':'+un});
+     if(sr.ok)sentTo=maskPhone(sr.to||st.phone)}
+    if(!sentTo)sentTo=await sendOtpEmail(env,st?.email,st?.full_name||un,role,code);
+    return json({ok:true,otp_required:true,challenge,sent_to:sentTo})}
+   await safeLoginClear(env,id);
+   await sb(env,'audit_log',{m:'POST',b:{actor:role+':'+un,action:'login',ip},prefer:'return=minimal'}).catch(()=>{});
+   return json({ok:true},200,await mkCookie(env,r.id,'khs'));
+  }catch(err){
+   return bad(err?.message||'Staff sign-in failed due to a database error.',err?.status>=400?err.status:500);
+  }}
+ if(p==='/api/staff/first-time-setup'&&post){
+  const role=b.app==='superadmin'||!b.app?'superadmin':b.app==='admin'?'admin':'secretary';
+  if(role!=='superadmin')return bad('First-time setup is only available for Super Admin.',403);
+  const un=String(b.username||'').trim().toLowerCase(),lockKey='s:'+(un||'superadmin');
+  try{
+   if(await isLoginLocked(env,lockKey,ip))return bad('Too many failed attempts. Please wait 15 minutes or ask the Super Admin to unlock.',429);
+   const res=((await rpc(env,'staff_first_time_setup',{p_username:un||null,p_role:'superadmin'}))||[])[0];
+   if(!res||!res.ok)return bad(res?.err||'Setup already completed — please sign in with your password',403);
+   if(!await featOn(env,'app.superadmin',res.branch_id||null))return bad('This app is currently disabled.',403);
+   await safeLoginClear(env,'s:'+String(res.username||un).toLowerCase());
+   await sb(env,'audit_log',{m:'POST',b:{actor:'superadmin:'+res.username,action:'first_time_setup',ip},prefer:'return=minimal'}).catch(()=>{});
+   return json({ok:true,must_change_password:true,username:res.username},200,await mkCookie(env,res.id,'khs'));
+  }catch(err){
+   return bad(err?.message||'First-time setup failed due to a database error.',err?.status>=400?err.status:500);
+  }}
  if(p==='/api/staff/otp'&&post){
   const vr=(await rpc(env,'verify_login_otp',{p_token:String(b.challenge||''),p_code:String(b.code||'')}))[0];
   if(!vr||!vr.ok){
-   if(vr?.user_id){const st=(await sb(env,`staff?id=eq.${vr.user_id}&select=username`))[0];if(st)await rpc(env,'login_fail',{p_ident:'s:'+st.username.toLowerCase(),p_ip:ip})}
+   if(vr?.user_id){const st=(await sb(env,`staff?id=eq.${vr.user_id}&select=username`).catch(()=>[]))[0];if(st)await safeLoginFail(env,'s:'+st.username.toLowerCase(),ip)}
    return bad(vr?.err||'Invalid verification code.',401)}
   const st=(await sb(env,`staff?id=eq.${vr.user_id}&active=eq.true&select=id,role,branch_id,username`))[0];
   if(!st||st.role!==vr.role)return bad('Invalid login or account disabled.',401);
   const id='s:'+st.username.toLowerCase();
-  if(await rpc(env,'login_locked',{p_ident:id,p_ip:ip}))return bad('Too many failed attempts. Please wait 15 minutes or ask the Super Admin to unlock.',429);
+  if(await isLoginLocked(env,id,ip))return bad('Too many failed attempts. Please wait 15 minutes or ask the Super Admin to unlock.',429);
   if(!await featOn(env,'app.'+st.role,st.branch_id||null))return bad('This app is currently disabled.',403);
-  await rpc(env,'login_clear',{p_ident:id});
+  await safeLoginClear(env,id);
   await sb(env,'audit_log',{m:'POST',b:{actor:st.role+':'+st.username,action:'login_otp',ip},prefer:'return=minimal'});
   return json({ok:true},200,await mkCookie(env,st.id,'khs'))}
  const sid=await who(env,req,'khs');if(!sid)return bad('Please sign in.',401);
@@ -1491,7 +1538,8 @@ async function adminRoute(req,env,p,q,b,ip){
   const br=isSuper?{brand:'KINGDOM HERALDS INTERNATIONAL CHURCH'}:await brandOf(env,me.branch_id,me.branches?.name||'');
   const myCc=validCountry(me.country_code,unitScope?(bMap.get(unitScope)?.country_code||'ZM'):(intl.hqCountry||'ZM'));
   const myLang=validLang(me.preferred_language,unitScope?(bMap.get(unitScope)?.default_lang||intl.defaultLang||'en'):(intl.defaultLang||'en'));
-  return json({role:me.role,is_dev:isDev,name:me.full_name,country_code:myCc,preferred_language:myLang,tabs,unit:isSuper?'KINGDOM HERALDS INTERNATIONAL CHURCH':br.branch,brand:br.brand,privileges:me.privileges||[],features:feats,modules:mods,canVoid:can('void'),intl})}
+  return json({role:me.role,is_dev:isDev,must_change_password:!!(!isDev&&staffAdmin?.must_change_password),name:me.full_name,country_code:myCc,preferred_language:myLang,tabs,unit:isSuper?'KINGDOM HERALDS INTERNATIONAL CHURCH':br.branch,brand:br.brand,privileges:me.privileges||[],features:feats,modules:mods,canVoid:can('void'),intl})}
+ if(!isDev&&staffAdmin?.must_change_password&&!(p==='/api/admin/account'&&b?.a==='own'))return bad('Please set your permanent password first.',403);
  if(p==='/api/admin/overview'){
   const us=units(),inS=scope?`branch_id=in.(${scope.join(',')})&`:'';
   const [recent,ts,thr,intl,fs]=await Promise.all([dbUse(`offerings?${inS}order=id.desc&limit=40`),Promise.all(us.map(x=>rpc(env,'branch_totals',{p_branch:x.id}))),getThreshold(),getIntl(dbUse),featSet()]);
@@ -1896,10 +1944,16 @@ async function adminRoute(req,env,p,q,b,ip){
    if(!isDev){await dbUse(`staff?id=eq.${me.id}`,{m:'PATCH',b:{preferred_language:lang,country_code:cc},prefer:'return=minimal'})}
    await auditStaff('staff_profile_updated',`Lang=${lang}, Country=${cc}`);
    return json({ok:true,preferred_language:lang,country_code:cc,message:'Preferences saved.'})}
-  if(!can('accounts'))return bad('You do not have permission for that.',403);
-  if(b.a==='own'){if(isDev){await devRpc(env,devJwt,'dev_change_password',{p_id:devUser.id,p_password:String(b.password||'')});await auditDev('change_password','')}
-   else await rpc(env,'staff_set_password',{p_id:me.id,p_password:String(b.password||'')});
+  if(b.a==='own'){
+   const pw=String(b.password||'');
+   const need10=isDev||!!b.first_time||!!(!isDev&&staffAdmin?.must_change_password);
+   if(need10&&pw.length<10)return bad('Password must be at least 10 characters.');
+   if(!need10&&pw.length<8)return bad('Password must be 8+ characters.');
+   if(b.confirm!==undefined&&pw!==String(b.confirm||''))return bad('The two passwords do not match.');
+   if(isDev){await devRpc(env,devJwt,'dev_change_password',{p_id:devUser.id,p_password:pw});await devSb(env,devJwt,`dev_accounts?id=eq.${devUser.id}`,{m:'PATCH',b:{must_change_password:false},prefer:'return=minimal'}).catch(()=>{});await auditDev('change_password','')}
+   else{await rpc(env,'staff_set_password',{p_id:me.id,p_password:pw});await sb(env,`staff?id=eq.${me.id}`,{m:'PATCH',b:{must_change_password:false},prefer:'return=minimal'}).catch(()=>{});await auditStaff('change_password','')}
    return json({ok:true,message:'Your password changed.'})}
+  if(!can('accounts'))return bad('You do not have permission for that.',403);
   if(!flagOn('accounts'))return bad('This feature is currently disabled.',403);
   if(b.a==='create'){if(scope&&!scope.includes(+b.branch))return bad('That church is outside your area.',403);
    const cc=validCountry(b.country_code,bMap.get(+b.branch)?.country_code||'ZM'),lang=validLang(b.preferred_language,bMap.get(+b.branch)?.default_lang||'en'),em=parseEmail(b.email),ph=parsePhone(b.phone,cc);if(!em.ok)return bad('Enter a valid email address or leave it blank.');if(!ph.ok)return bad(ph.error||`Enter a valid phone number for ${countryOf(cc).name} or leave it blank.`);
@@ -2343,50 +2397,73 @@ async function devRoute(req,env,p,q,b,ip){
   return json({login:true})}
  if(p==='/api/dev/login'&&post){
   const un=String(b.username||'').trim().toLowerCase(),id='d:'+un;
-  if(await rpc(env,'login_locked',{p_ident:id,p_ip:ip}))return bad('Too many failed attempts. Please wait 15 minutes or ask the Super Admin to unlock.',429);
-  const devId=await rpc(env,'dev_login',{p_username:un,p_password:String(b.password||'')});
-  if(!devId){await rpc(env,'login_fail',{p_ident:id,p_ip:ip});return bad('Invalid login or account disabled.',401)}
-  if(await featOn(env,'feature.login_otp',null)){
-   const code=randOtp();
-   const challenge=await rpc(env,'create_login_otp',{p_role:'developer',p_user_id:devId,p_code:code,p_ttl_seconds:600});
-   const jwtTmp=await mkDevJwt(env,devId);
-   const dRow=(await devSb(env,jwtTmp,`dev_accounts?id=eq.${devId}&select=full_name,email,phone`).catch(()=>[]))[0];
-   let sentTo=null;
-   if(await smsOn(env,null)&&dRow?.phone){
-    const sr=await sendSms(env,{to:dRow.phone,message:`Your Kingdom Heralds Developer code is: ${code}. It expires in 10 minutes.`,kind:'staff_otp',by:'developer:'+un,dbWrite:(path,o)=>devSb(env,jwtTmp,path,o)});
-    if(sr.ok)sentTo=maskPhone(sr.to||dRow.phone)}
-   if(!sentTo)sentTo=await sendOtpEmail(env,dRow?.email,dRow?.full_name||un,'developer',code);
-   return json({ok:true,otp_required:true,challenge,sent_to:sentTo})}
-  await rpc(env,'login_clear',{p_ident:id});
-  const jwt=await mkDevJwt(env,devId);
-  await devSb(env,jwt,'dev_audit',{m:'POST',b:{dev_id:devId,action:'login',detail:un,ip},prefer:'return=minimal'}).catch(()=>{});
-  return json({ok:true},200,[await mkCookie(env,devId,'khd'),CLEAR_S])}
+  try{
+   if(await isLoginLocked(env,id,ip))return bad('Too many failed attempts. Please wait 15 minutes or ask the Super Admin to unlock.',429);
+   const devId=await rpc(env,'dev_login',{p_username:un,p_password:String(b.password||'')});
+   if(!devId){await safeLoginFail(env,id,ip);return bad('Invalid login or account disabled.',401)}
+   if(await featOn(env,'feature.login_otp',null)){
+    const code=randOtp();
+    const challenge=await rpc(env,'create_login_otp',{p_role:'developer',p_user_id:devId,p_code:code,p_ttl_seconds:600});
+    const jwtTmp=await mkDevJwt(env,devId);
+    const dRow=(await devSb(env,jwtTmp,`dev_accounts?id=eq.${devId}&select=full_name,email,phone`).catch(()=>[]))[0];
+    let sentTo=null;
+    if(await smsOn(env,null)&&dRow?.phone){
+     const sr=await sendSms(env,{to:dRow.phone,message:`Your Kingdom Heralds Developer code is: ${code}. It expires in 10 minutes.`,kind:'staff_otp',by:'developer:'+un,dbWrite:(path,o)=>devSb(env,jwtTmp,path,o)});
+     if(sr.ok)sentTo=maskPhone(sr.to||dRow.phone)}
+    if(!sentTo)sentTo=await sendOtpEmail(env,dRow?.email,dRow?.full_name||un,'developer',code);
+    return json({ok:true,otp_required:true,challenge,sent_to:sentTo})}
+   await safeLoginClear(env,id);
+   const jwt=await mkDevJwt(env,devId);
+   await devSb(env,jwt,'dev_audit',{m:'POST',b:{dev_id:devId,action:'login',detail:un,ip},prefer:'return=minimal'}).catch(()=>{});
+   return json({ok:true},200,[await mkCookie(env,devId,'khd'),CLEAR_S]);
+  }catch(err){
+   return bad(err?.message||'Developer sign-in failed due to a database error.',err?.status>=400?err.status:500);
+  }}
+ if(p==='/api/dev/first-time-setup'&&post){
+  const un=String(b.username||'').trim().toLowerCase(),lockKey='d:'+(un||'timothy');
+  try{
+   if(await isLoginLocked(env,lockKey,ip))return bad('Too many failed attempts. Please wait 15 minutes or ask the Super Admin to unlock.',429);
+   const res=((await rpc(env,'dev_first_time_setup',{p_username:un||null}))||[])[0];
+   if(!res||!res.ok)return bad(res?.err||'Setup already completed — please sign in with your password',403);
+   const devId=res.id;
+   await safeLoginClear(env,'d:'+String(res.username||un||'timothy').toLowerCase());
+   const jwt=await mkDevJwt(env,devId);
+   await devSb(env,jwt,'dev_audit',{m:'POST',b:{dev_id:devId,action:'first_time_setup',detail:res.username||un,ip},prefer:'return=minimal'}).catch(()=>{});
+   return json({ok:true,must_change_password:true,username:res.username},200,[await mkCookie(env,devId,'khd'),CLEAR_S]);
+  }catch(err){
+   return bad(err?.message||'First-time setup failed due to a database error.',err?.status>=400?err.status:500);
+  }}
  if(p==='/api/dev/otp'&&post){
   const vr=(await rpc(env,'verify_login_otp',{p_token:String(b.challenge||''),p_code:String(b.code||'')}))[0];
   if(!vr||!vr.ok||vr.role!=='developer'){
-   if(vr?.user_id){const jt=await mkDevJwt(env,vr.user_id);const dr=(await devSb(env,jt,`dev_accounts?id=eq.${vr.user_id}&select=username`).catch(()=>[]))[0];if(dr)await rpc(env,'login_fail',{p_ident:'d:'+dr.username.toLowerCase(),p_ip:ip})}
+   if(vr?.user_id){const jt=await mkDevJwt(env,vr.user_id);const dr=(await devSb(env,jt,`dev_accounts?id=eq.${vr.user_id}&select=username`).catch(()=>[]))[0];if(dr)await safeLoginFail(env,'d:'+dr.username.toLowerCase(),ip)}
    return bad(vr?.err||'Invalid verification code.',401)}
   const jwt=await mkDevJwt(env,vr.user_id);
   const d=(await devSb(env,jwt,`dev_accounts?id=eq.${vr.user_id}&active=eq.true&select=id,username,full_name,active`))[0];
   if(!d)return bad('Not found',404);
   const id='d:'+d.username.toLowerCase();
-  if(await rpc(env,'login_locked',{p_ident:id,p_ip:ip}))return bad('Too many failed attempts. Please wait 15 minutes.',429);
-  await rpc(env,'login_clear',{p_ident:id});
+  if(await isLoginLocked(env,id,ip))return bad('Too many failed attempts. Please wait 15 minutes.',429);
+  await safeLoginClear(env,id);
   await devSb(env,jwt,'dev_audit',{m:'POST',b:{dev_id:d.id,action:'login_otp',detail:d.username,ip},prefer:'return=minimal'}).catch(()=>{});
   return json({ok:true},200,[await mkCookie(env,d.id,'khd'),CLEAR_S])}
 
  const did=await who(env,req,'khd');if(!did)return bad('Not found',404);
  const jwt=await mkDevJwt(env,did);
- const dev=(await devSb(env,jwt,`dev_accounts?id=eq.${did}&active=eq.true&select=id,username,full_name,active`))[0];
+ const dev=(await devSb(env,jwt,`dev_accounts?id=eq.${did}&active=eq.true&select=id,username,full_name,active,must_change_password`).catch(()=>devSb(env,jwt,`dev_accounts?id=eq.${did}&active=eq.true&select=id,username,full_name,active`)))[0];
  if(!dev)return json({error:'Not found'},404,CLEAR_D);
  const audit=(action,detail='')=>devSb(env,jwt,'dev_audit',{m:'POST',b:{dev_id:dev.id,action,detail:String(detail||''),ip},prefer:'return=minimal'});
 
  if(p==='/api/dev/me'){
   const [brs,cat,fl,hasS]=await Promise.all([devSb(env,jwt,'branches?select=*&order=is_main.desc,name.asc'),devSb(env,jwt,'feature_catalog?order=kind.asc,key.asc'),devSb(env,jwt,'feature_flags?order=id.asc'),who(env,req,'khs')]);
-  return json({dev,units:(brs||[]).map(x=>({...x,label:unitLabel(x)})),catalog:cat||[],flags:fl||[]},200,hasS?CLEAR_S:undefined)}
+  return json({dev:{...dev,must_change_password:!!dev.must_change_password},units:(brs||[]).map(x=>({...x,label:unitLabel(x)})),catalog:cat||[],flags:fl||[]},200,hasS?CLEAR_S:undefined)}
  if(p==='/api/dev/password'&&post){
-  await devRpc(env,jwt,'dev_change_password',{p_id:dev.id,p_password:String(b.password||'')});
+  const pw=String(b.password||'');
+  if(pw.length<10)return bad('Password must be at least 10 characters.');
+  if(b.confirm!==undefined&&pw!==String(b.confirm||''))return bad('The two passwords do not match.');
+  await devRpc(env,jwt,'dev_change_password',{p_id:dev.id,p_password:pw});
+  await devSb(env,jwt,`dev_accounts?id=eq.${dev.id}`,{m:'PATCH',b:{must_change_password:false},prefer:'return=minimal'}).catch(()=>{});
   await audit('change_password','');return json({ok:true,message:'Developer password updated.'})}
+ if(dev.must_change_password)return bad('Please set your permanent password first.',403);
  if(p==='/api/dev/flags'){
   if(!post){const [cat,fl,brs]=await Promise.all([devSb(env,jwt,'feature_catalog?order=kind.asc,key.asc'),devSb(env,jwt,'feature_flags?order=id.asc'),devSb(env,jwt,'branches?select=*&order=is_main.desc,name.asc')]);
    const uid=q.unit?+q.unit:null;

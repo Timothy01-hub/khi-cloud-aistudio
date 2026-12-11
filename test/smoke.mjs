@@ -129,6 +129,87 @@ ok('legacy eyJ... key preserves Bearer Authorization and /api/staff/login normal
  staffRpcCall?.headers?.Authorization==='Bearer eyJlegacy.jwt.key'&&
  staffRpcCall?.body?.p_username==='adm');
 
+// Fix 2 & First-Time Setup regression checks
+seenSbCalls.length=0;
+const mdUrlEnv={...hEnv,SUPABASE_URL:'  [https://md.supabase.co](https://md.supabase.co)  ',SUPABASE_SERVICE_KEY:'eyJshortNon3PartToken'};
+await w.fetch(new Request(H+'/api/dev/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:'timothy',password:'pw'})}),mdUrlEnv);
+const mdCall=seenSbCalls.find(c=>c.url.includes('/rpc/dev_login'));
+ok('cleanSbUrl strips Markdown link + whitespace and rejects non-3-part JWT in Authorization header',
+ mdCall?.url==='https://md.supabase.co/rest/v1/rpc/dev_login'&&mdCall?.headers?.Authorization===undefined);
+
+let missingLockRpc=false,failLoginRpc=false,setupOk=true,mustChange=false;
+const prevFetch2=globalThis.fetch;
+globalThis.fetch=async(url,o={})=>{
+ const u=String(url),body=o.body?JSON.parse(o.body):null;
+ if(u.includes('/rpc/login_locked')&&missingLockRpc){
+  return new Response(JSON.stringify({code:'PGRST202',message:'Could not find the function public.login_locked(p_ident, p_ip) in the schema cache'}),{status:404,headers:{'Content-Type':'application/json'}});
+ }
+ if((u.includes('/rpc/dev_login')||u.includes('/rpc/staff_login'))&&failLoginRpc){
+  return new Response(JSON.stringify({code:'42883',message:'function crypt(text, text) does not exist',hint:'No function matches the given name and argument types.'}),{status:500,headers:{'Content-Type':'application/json'}});
+ }
+ if(u.includes('/rpc/dev_first_time_setup')){
+  return J(setupOk?[{ok:true,id:1,username:'timothy',full_name:'Timothy',err:null}]:[{ok:false,id:null,username:null,full_name:null,err:'Setup already completed — please sign in with your password'}]);
+ }
+ if(u.includes('/rpc/staff_first_time_setup')){
+  return J(setupOk?[{ok:true,id:5,username:'apostle',full_name:'Apostle Felix Mwamba',branch_id:null,err:null}]:[{ok:false,id:null,username:null,full_name:null,branch_id:null,err:'Setup already completed — please sign in with your password'}]);
+ }
+ if(u.includes('/rest/v1/dev_accounts')){
+  if(o.m==='PATCH'&&body?.must_change_password===false){mustChange=false;return J(null)}
+  return J([{id:1,username:'timothy',full_name:'Timothy',active:true,must_change_password:mustChange}]);
+ }
+ if(u.includes('/rest/v1/staff?id=eq.5')){
+  if(o.m==='PATCH'&&body?.must_change_password===false){mustChange=false;return J(null)}
+  return J([{id:5,role:'superadmin',branch_id:null,username:'apostle',full_name:'Apostle Felix Mwamba',privileges:[],active:true,must_change_password:mustChange}]);
+ }
+ if(u.includes('/rpc/dev_change_password')){mustChange=false;return J(null)}
+ if(u.includes('/rpc/staff_set_password')){mustChange=false;return J(null)}
+ return prevFetch2(url,o);
+};
+
+missingLockRpc=true;
+r=await w.fetch(new Request(H+'/api/dev/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:'timothy',password:'pw'})}),hEnv);
+ok('login_locked RPC missing (PGRST202/404) fails open on /api/dev/login without crashing 500',r.status===200);
+r=await w.fetch(new Request(H+'/api/staff/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:'adm',password:'pw',app:'admin'})}),hEnv);
+ok('login_locked RPC missing (PGRST202/404) fails open on /api/staff/login without crashing 500',r.status===200);
+missingLockRpc=false;
+
+failLoginRpc=true;
+r=await w.fetch(new Request(H+'/api/dev/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:'timothy',password:'pw'})}),hEnv);
+const diagDev=await r.json();
+ok('/api/dev/login returns diagnostic Supabase HTTP status and message on RPC failure',r.status===500&&diagDev.error.includes('HTTP 500')&&diagDev.error.includes('crypt'));
+r=await w.fetch(new Request(H+'/api/staff/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:'adm',password:'pw',app:'admin'})}),hEnv);
+const diagStaff=await r.json();
+ok('/api/staff/login returns diagnostic Supabase HTTP status and message on RPC failure',r.status===500&&diagStaff.error.includes('HTTP 500')&&diagStaff.error.includes('crypt'));
+failLoginRpc=false;
+
+setupOk=true;mustChange=true;
+r=await w.fetch(new Request(H+'/api/dev/first-time-setup',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:'timothy'})}),hEnv);
+const devSetCk=r.headers.get('Set-Cookie').split(';')[0];
+const devSetJson=await r.json();
+ok('/api/dev/first-time-setup sets khd cookie and flags must_change_password',r.status===200&&devSetCk.startsWith('khd=')&&devSetJson.must_change_password===true);
+r=await w.fetch(new Request(H+'/api/dev/flags',{headers:{Cookie:devSetCk}}),hEnv);
+ok('must_change_password blocks /api/dev/flags until permanent password is set',r.status===403);
+r=await w.fetch(new Request(H+'/api/dev/password',{method:'POST',headers:{'Content-Type':'application/json',Cookie:devSetCk},body:JSON.stringify({password:'Short1',confirm:'Short1'})}),hEnv);
+ok('/api/dev/password rejects < 10 chars',r.status===400);
+r=await w.fetch(new Request(H+'/api/dev/password',{method:'POST',headers:{'Content-Type':'application/json',Cookie:devSetCk},body:JSON.stringify({password:'PermDevPass123',confirm:'PermDevPass123'})}),hEnv);
+ok('/api/dev/password unlocks developer account on 10+ char matching password',r.status===200&&mustChange===false);
+setupOk=false;
+r=await w.fetch(new Request(H+'/api/dev/first-time-setup',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:'timothy'})}),hEnv);
+ok('/api/dev/first-time-setup returns 403 once permanent password is set',r.status===403&&(await r.json()).error.includes('Setup already completed'));
+
+setupOk=true;mustChange=true;
+r=await w.fetch(new Request(H+'/api/staff/first-time-setup',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:'apostle',app:'superadmin'})}),hEnv);
+const saSetCk=r.headers.get('Set-Cookie').split(';')[0];
+ok('/api/staff/first-time-setup sets khs cookie for Super Admin',r.status===200&&saSetCk.startsWith('khs='));
+r=await w.fetch(new Request(H+'/api/admin/overview',{headers:{Cookie:saSetCk}}),hEnv);
+ok('must_change_password blocks /api/admin/overview until permanent password is set',r.status===403);
+r=await w.fetch(new Request(H+'/api/admin/account',{method:'POST',headers:{'Content-Type':'application/json',Cookie:saSetCk},body:JSON.stringify({a:'own',password:'PermSuperPass123',confirm:'PermSuperPass123',first_time:true})}),hEnv);
+ok('/api/admin/account own unlocks Super Admin on 10+ char matching password',r.status===200&&mustChange===false);
+setupOk=false;
+r=await w.fetch(new Request(H+'/api/staff/first-time-setup',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:'apostle',app:'superadmin'})}),hEnv);
+ok('/api/staff/first-time-setup returns 403 once permanent password is set',r.status===403&&(await r.json()).error.includes('Setup already completed'));
+globalThis.fetch=prevFetch2;
+
 // Task 3 & 4 verification: web/public/_headers, serveStatic prefix traversal block, --prod fail-closed, emptyDemoStore
 const hdrTxt=fs.readFileSync('web/public/_headers','utf8');
 ok('_headers contains all required security headers and CSP',
