@@ -32,7 +32,8 @@ export function DevGate(){
   <button>Verify code</button>
   <button type="button" className="ghost" onClick={()=>{setOtp(null);setCode('');setE('')}}>Back</button></form>;
  return <form onSubmit={submit} className="card login-box"><BrandLogo center sub="Developer"/><h2>Developer Sign in</h2>{e&&<p className="err">{e}</p>}
-  <input name="username" placeholder="Username" required autoFocus/><input name="password" type="password" placeholder="Password" required/><button>Sign in</button></form>;
+  <input name="username" placeholder="Username" required autoFocus/><input name="password" type="password" placeholder="Password" required/><button>Sign in</button>
+  <p><a href="#" id="install" hidden onClick={ev=>{ev.preventDefault();window.khInstall&&window.khInstall()}}>⬇ Install this app</a></p></form>;
 }
 
 function FlagsTab({units}){

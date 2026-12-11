@@ -22,4 +22,7 @@ const givingData={receipts:[{id:1,receipt_no:'KHI-KCC-2026-0001',date:'2026-01-0
 t=hv('giving',{giving:givingData,stmtYear:2026,openReceipt:givingData.receipts[0]});
 ok('giving tab + receipt + statement',t.includes('KHI-KCC-2026-0001')&&t.includes('ANNUAL GIVING STATEMENT (2026)')&&t.includes('Download yearly statement'));
 ok('message banner',hv('events',{msg:'Error: nope'}).includes('class="err"'));
+const loginHtml=page(h(A.Login)),homeHtml=hv('events');
+ok('public/member screens contain zero internal portal links or dev triggers',
+ !['Switch app','Dev Console','Preview As Role','/secretary/','/admin/','/superadmin/','/dev/'].some(x=>loginHtml.includes(x)||homeHtml.includes(x)));
 console.log(fails?`\n${fails} FAILED`:'\nAll screens render');process.exit(fails?1:0);

@@ -52,10 +52,11 @@ await sa.until(()=>sa.t().includes('Super Admin Sign in'));
 sa.fill('Username','super');sa.fill('Password','demo1234');sa.submit(sa.form('Super Admin Sign in'));await finishOtp(sa);
 ok('branding (superadmin): KINGDOM HERALDS INTERNATIONAL CHURCH only',await sa.until(()=>{const h=sa.q('header div')?.textContent||'';return h==='KINGDOM HERALDS INTERNATIONAL CHURCH'}));
 
-/* ---------- 2. Hidden /dev/ & 404 invisibility ---------- */
+/* ---------- 2. Root / redirects to /member/ & Hidden /dev/ 404 invisibility ---------- */
 let l=boot('/');
-await l.until(()=>l.t().includes('Kingdom Heralds'));
-ok('launcher: /dev/ is hidden from app launcher',!l.t().toLowerCase().includes('developer'));
+await l.until(()=>l.t().includes('Member Sign in'));
+ok('root route: / redirects directly to #/member/ with zero launcher, Switch app, or internal links',
+ l.w.location.hash==='#/member/'&&!l.t().includes('Switch app')&&!l.t().includes('Dev Console')&&!l.t().toLowerCase().includes('developer')&&!l.q('.role-btn'));
 
 const bad=async(p,b)=>api(p,b).then(()=>false,e=>e.status===404);
 ok('unauth: /api/dev/me returns 404',await bad('/api/dev/me'));

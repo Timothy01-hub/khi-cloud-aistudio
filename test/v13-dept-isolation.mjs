@@ -196,17 +196,21 @@ function boot(hash){
  return{dom,w,d,t,qa,q,until,set,fill,field,click,btn,submit};
 }
 
-const ui=boot('/member/');
-await ui.until(()=>ui.t().includes('Member Sign in')&&!!ui.q('.role-btn'));
-ui.click(ui.q('.role-btn'));
-await ui.until(()=>!!ui.q('.role-pop'));
-const roleOptsText=ui.qa('.role-opt').map(x=>x.textContent);
-ok('v13 UI RoleSwitcher: displays updated Grace Phiri (Child Ministries Head) & Mary Tembo (Child Ministries Member) labels',
+const uiAdm=boot('/admin/');
+await uiAdm.until(()=>uiAdm.t().includes('Admin Sign in')&&!!uiAdm.q('.role-btn'));
+uiAdm.click(uiAdm.q('.role-btn'));
+await uiAdm.until(()=>!!uiAdm.q('.role-pop'));
+const roleOptsText=uiAdm.qa('.role-opt').map(x=>x.textContent);
+ok('v13 UI RoleSwitcher (Admin portal): displays updated Grace Phiri (Child Ministries Head) & Mary Tembo (Child Ministries Member) labels',
  roleOptsText.some(x=>x.includes('Grace Phiri (Child Ministries Head)'))&&
  roleOptsText.some(x=>x.includes('Mary Tembo (Child Ministries Member)')));
 
-// Switch to Grace Phiri -> verify strict Child Ministries only + Default Fallback + NO Super Admin/Admin tabs
-ui.click(ui.qa('.role-opt').find(x=>x.textContent.includes('Grace Phiri')));
+// Sign in directly as Grace Phiri on /member/ -> verify strict Child Ministries only + Default Fallback + NO Super Admin/Admin tabs or RoleSwitcher
+const ui=boot('/member/');
+await ui.until(()=>ui.t().includes('Member Sign in'));
+ui.fill('Phone number','0971234567');ui.fill('Password','demo1234');ui.submit(ui.q('form'));
+await ui.until(()=>ui.t().includes('Upcoming events'));
+ui.click(ui.btn('My Departments'));
 await ui.until(()=>ui.t().includes('Event & Service Duty Leadership Schedule')&&ui.t().includes('Default: Led by Department Leaders'));
 const graceCards=ui.qa('.dept-member-card');
 const navText=ui.q('header nav')?.textContent||'';
@@ -219,6 +223,7 @@ ok('v13 UI (Grace Phiri): shows 1 dept card (Child Ministries), Default Fallback
  ui.t().includes('Default: Led by Department Leaders')&&
  ui.t().includes('Grace Phiri (Head) & Peter Mwansa (Assistant)')&&
  ui.t().includes('Department Team Roster')&&
+ !ui.q('.role-btn')&&
  !navText.includes('Overview')&&
  !navText.includes('Admins')&&
  !navText.includes('Audit'));
@@ -230,21 +235,23 @@ await ui.until(()=>ui.t().includes('Manage Duty Roster · Child Ministries'));
 ok('v13 UI (Grace Phiri): quick Assign Lead & Tasks button on fallback event opens roster editor pre-populated',
  !!ui.q('select[aria-label="Person in Charge"]'));
 
-// Switch to Mary Tembo -> verify strictly NIPA Child Ministries only & read-only
-ui.click(ui.q('.role-btn'));
-await ui.until(()=>!!ui.q('.role-pop'));
-ui.click(ui.qa('.role-opt').find(x=>x.textContent.includes('Mary Tembo')));
-await ui.until(()=>ui.t().includes('Samuel Phiri')&&ui.t().includes('NIPA-MAIN CAMPUS FELLOWSHIP'));
-const maryCards=ui.qa('.dept-member-card');
+// Sign in directly as Mary Tembo on /member/ -> verify strictly NIPA Child Ministries only & read-only
+const uiMary=boot('/member/');
+await uiMary.until(()=>uiMary.t().includes('Member Sign in'));
+uiMary.fill('Phone number','0951234567');uiMary.fill('Password','demo1234');uiMary.submit(uiMary.q('form'));
+await uiMary.until(()=>uiMary.t().includes('Upcoming events'));
+uiMary.click(uiMary.btn('My Departments'));
+await uiMary.until(()=>uiMary.t().includes('Samuel Phiri')&&uiMary.t().includes('NIPA-MAIN CAMPUS FELLOWSHIP'));
+const maryCards=uiMary.qa('.dept-member-card');
 ok('v13 UI (Mary Tembo): shows 1 NIPA Child Ministries card only, no City Center dept data & no Manage Duty Roster / Assign Lead buttons',
  maryCards.length===1&&
  maryCards[0].textContent.includes('Samuel Phiri')&&
  maryCards[0].textContent.includes('Victor Banda')&&
  !maryCards[0].textContent.includes('Grace Phiri')&&
  !maryCards[0].textContent.includes('CITY CENTER')&&
- !ui.t().includes('Protocol & Ushering')&&
- !ui.t().includes('Manage Duty Roster')&&
- !ui.t().includes('Assign Lead & Tasks'));
+ !uiMary.t().includes('Protocol & Ushering')&&
+ !uiMary.t().includes('Manage Duty Roster')&&
+ !uiMary.t().includes('Assign Lead & Tasks'));
 
 // Verify zero-department empty state via NIPA Main 0-dept mere member (+260975000058)
 const uiEmpty=boot('/member/');

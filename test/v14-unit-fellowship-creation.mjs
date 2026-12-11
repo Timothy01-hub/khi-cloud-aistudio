@@ -167,7 +167,7 @@ const boot=hash=>{
 };
 
 // 4.1 RoleSwitcher -> CITY CENTER Admin
-const ui=boot('/member/');
+const ui=boot('/admin/');
 await ui.until(()=>!!ui.q('.role-btn'));
 ui.click(ui.q('.role-btn'));
 await ui.until(()=>!!ui.q('.role-pop'));

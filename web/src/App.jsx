@@ -3,7 +3,7 @@ import {Link,useNavigate,useSearchParams} from 'react-router-dom';
 import {api} from './api.js';
 import {allCountryOf,currencyOf,formatPhoneDisplay} from './intl.js';
 import {LangSwitcher,useI18n} from './i18n.jsx';
-import {AppFooter,BrandLogo,CountrySelect,DevPinModal,FlagLangBadge,InternationalPhoneInput,LanguageSelect,MyDepartmentsView,NavMenu,OnlineGivingModal,ReceiptCard,RoleSwitcher,Scroll,UnitOptions,money} from './ui.jsx';
+import {AppFooter,BrandLogo,CountrySelect,FlagLangBadge,InternationalPhoneInput,LanguageSelect,MyDepartmentsView,NavMenu,OnlineGivingModal,ReceiptCard,Scroll,UnitOptions,money} from './ui.jsx';
 import {GeoDirections} from './GeoMap.jsx';
 
 const fmt=d=>new Date(d+'T00:00:00Z').toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
@@ -14,7 +14,7 @@ const small={padding:'.2rem .6rem',width:'auto'};
 export function Login(){
  useLoginBody();
  const {t}=useI18n();
- const nav=useNavigate(),[sp]=useSearchParams(),[e,setE]=useState(''),[otp,setOtp]=useState(null),[code,setCode]=useState(''),[pinOpen,setPinOpen]=useState(false);
+ const nav=useNavigate(),[sp]=useSearchParams(),[e,setE]=useState(''),[otp,setOtp]=useState(null),[code,setCode]=useState('');
  const submit=async ev=>{ev.preventDefault();const f=new FormData(ev.target);setE('');
   try{const r=await api('/api/member/login',{phone:f.get('phone'),password:f.get('password')});
    if(r?.otp_required){setOtp({challenge:r.challenge,sent_to:r.sent_to,demo_code:r.demo_code});setCode('');return}
@@ -30,14 +30,12 @@ export function Login(){
   <input name="code" placeholder={t('otp_code_ph','6-digit verification code')} inputMode="numeric" maxLength={6} value={code} onChange={ev=>setCode(ev.target.value)} required autoFocus/>
   <button>{t('verify_btn','Verify code')}</button>
   <button type="button" className="ghost" onClick={()=>{setOtp(null);setCode('');setE('')}}>{t('back_btn','Back')}</button></form>;
- return <><form onSubmit={submit} className="card login-box">
-  <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',gap:'.4rem',flexWrap:'wrap',marginBottom:'.25rem'}}><RoleSwitcher/><LangSwitcher compact/></div>
-  <BrandLogo center sub="Raising True Christians who Impact Nations with God's Kingdom" onTrigger={()=>setPinOpen(true)}/><h2>{t('signin_member','Member Sign in')}</h2>
+ return <form onSubmit={submit} className="card login-box">
+  <div style={{display:'flex',justifyContent:'flex-end',marginBottom:'.25rem'}}><LangSwitcher compact/></div>
+  <BrandLogo center sub="Raising True Christians who Impact Nations with God's Kingdom"/><h2>{t('signin_member','Member Sign in')}</h2>
   {sp.get('registered')&&!e&&<p className="ok">Registration successful! Please sign in.</p>}{e&&<p className="err">{e}</p>}
   <InternationalPhoneInput name="phone" placeholder={t('phone_ph','Phone number')} required autoFocus/><input name="password" type="password" placeholder={t('password_ph','Password')} required/><button>{t('signin_btn','Sign in')}</button>
-  <p><Install text="⬇ Install this app"/></p><p className="muted">New member? <Link to="/register">Create an account</Link></p>
-  <div style={{marginTop:'.35rem'}}><button type="button" className="footer-dev-link" onClick={()=>setPinOpen(true)}>v2.6 · Dev Console</button></div></form>
-  <DevPinModal open={pinOpen} onClose={()=>setPinOpen(false)}/></>;
+  <p><Install text="⬇ Install this app"/></p><p className="muted">New member? <Link to="/register">Create an account</Link></p></form>;
 }
 
 export function Register(){
@@ -163,7 +161,7 @@ export function GivingView({giving,stmtYear,onYearChange,openReceipt,setOpenRece
 
 export function HomeView({d,tab,msg,alerts,giving,stmtYear,onYearChange,openReceipt,setOpenReceipt,act,go,onLogout,onRefresh}){
  const {t,setLang}=useI18n();
- const [fbMsg,setFbMsg]=useState({}),[fbConf,setFbConf]=useState({}),[pinOpen,setPinOpen]=useState(false);
+ const [fbMsg,setFbMsg]=useState({}),[fbConf,setFbConf]=useState({});
  const [onlineOpen,setOnlineOpen]=useState(false),[onlinePledgeId,setOnlinePledgeId]=useState('');
  const [prefPhone,setPrefPhone]=useState(d.me?.phone||'');
  const [prefCountry,setPrefCountry]=useState(d.me?.country_code||'ZM');
@@ -197,8 +195,8 @@ export function HomeView({d,tab,msg,alerts,giving,stmtYear,onYearChange,openRece
   const r=await act('/api/member/engagement-feedback',{engagement_id:engId,message,is_confidential:!!fbConf[engId]});
   if(r){setFbMsg(x=>({...x,[engId]:''}));setFbConf(x=>({...x,[engId]:false}))}
  };
- return <><header><div style={{display:'flex',alignItems:'center',gap:'.6rem',flexWrap:'wrap',minWidth:0,maxWidth:'100%'}}><BrandLogo sub={d.me.brand||d.me.branch} onTrigger={()=>setPinOpen(true)}/> <span className="muted">· {d.me.name}</span> <FlagLangBadge countryCode={d.me.country_code||'ZM'} lang={d.me.preferred_language||'en'}/></div>
-  <NavMenu items={navItems} maxDesktop={4} onLangSelect={code=>{setPrefLang(code);act('/api/member/profile',{preferred_language:code})}} extra={<><Install text="⬇ Install app"/><RoleSwitcher/></>} onLogout={onLogout}/></header>
+ return <><header><div style={{display:'flex',alignItems:'center',gap:'.6rem',flexWrap:'wrap',minWidth:0,maxWidth:'100%'}}><BrandLogo sub={d.me.brand||d.me.branch}/> <span className="muted">· {d.me.name}</span> <FlagLangBadge countryCode={d.me.country_code||'ZM'} lang={d.me.preferred_language||'en'}/></div>
+  <NavMenu items={navItems} maxDesktop={4} onLangSelect={code=>{setPrefLang(code);act('/api/member/profile',{preferred_language:code})}} extra={<Install text="⬇ Install app"/>} onLogout={onLogout}/></header>
  <main>{msg&&<p className={msg.startsWith('Error')?'err':'ok'}>{msg}</p>}
   {show('feature.announcements')&&(d.announcements||[]).length>0&&<div className="card noprint" style={{borderLeft:'4px solid var(--gold, #b8860b)'}}><h3>{t('tab_announcements','Announcements')}</h3>
    {d.announcements.map(a=><div key={a.id} style={{padding:'.45rem 0',borderTop:'1px solid var(--line, #eee)'}}>
@@ -250,9 +248,8 @@ export function HomeView({d,tab,msg,alerts,giving,stmtYear,onYearChange,openRece
    </form>
    <form className="card" onSubmit={pw}><h3>{t('change_password','Change password')}</h3><input name="old" type="password" placeholder="Current password" required/><input name="new" type="password" placeholder="New password (6+)" required/><input name="new2" type="password" placeholder="Confirm new password" required/><button>{t('change_password','Change password')}</button></form></>}
  </main>
- <AppFooter leftText={`Kingdom Heralds International · ${d.me.branch}`} onOpenDev={()=>setPinOpen(true)}/>
- <OnlineGivingModal open={onlineOpen&&onlineOn} onClose={()=>setOnlineOpen(false)} endpoint="/api/member/online-giving" units={d.units||[]} defaultUnitId={d.me?.branch_id||d.units?.[0]?.id||''} defaultPhone={d.me?.phone||''} defaultCountry={d.me?.country_code||'ZM'} pledges={d.pledges||[]} initialPledgeId={onlinePledgeId} mode="member" onSuccess={async()=>{await onRefresh?.()}}/>
- <DevPinModal open={pinOpen} onClose={()=>setPinOpen(false)}/></>;
+ <AppFooter leftText={`Kingdom Heralds International · ${d.me.branch}`}/>
+ <OnlineGivingModal open={onlineOpen&&onlineOn} onClose={()=>setOnlineOpen(false)} endpoint="/api/member/online-giving" units={d.units||[]} defaultUnitId={d.me?.branch_id||d.units?.[0]?.id||''} defaultPhone={d.me?.phone||''} defaultCountry={d.me?.country_code||'ZM'} pledges={d.pledges||[]} initialPledgeId={onlinePledgeId} mode="member" onSuccess={async()=>{await onRefresh?.()}}/></>;
 }
 
 export function Home(){

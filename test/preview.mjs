@@ -22,7 +22,7 @@ async function open(hash,seedFrom=null){
 
 /* ---------- MEMBER ---------- */
 let a=await open('/member/');
-ok('member: launcher bar + login screen',await a.until(()=>a.t().includes('Member Sign in')));
+ok('member: login screen without Switch app bar or internal portal links',await a.until(()=>a.t().includes('Member Sign in'))&&!a.t().includes('Switch app')&&!a.t().includes('Dev Console')&&!a.q('.role-btn'));
 a.fill('Phone number','0971234567');a.fill('Password','demo1234');a.submit(a.form('Member Sign in'));
 ok('member: home with events, TODAY badge, check-in card',await a.until(()=>a.t().includes('Sunday Revival Service')&&a.t().includes('TODAY')&&a.t().includes('check me in')));
 a.click(a.btn('I am here — check me in'));ok('member: self check-in',await a.until(()=>a.t().includes('You are checked in')));
@@ -46,7 +46,7 @@ const finishOtp=async x=>{await x.until(()=>x.t().includes('Demo verification co
 /* ---------- SECRETARY ---------- */
 let b=await open('/secretary/');ok('secretary: login screen',await b.until(()=>b.t().includes('Secretary Sign in')));
 b.fill('Username','sec1');b.fill('Password','demo1234');b.submit(b.form('Secretary Sign in'));await finishOtp(b);
-ok('secretary: dashboard',await b.until(()=>b.t().includes('Record physical cash')&&b.t().includes('Record pledge payment')&&b.t().includes('Main Secretary')));
+ok('secretary: dashboard without Switch app bar',await b.until(()=>b.t().includes('Record physical cash')&&b.t().includes('Record pledge payment')&&b.t().includes('Main Secretary'))&&!b.t().includes('Switch app'));
 b.fill('Amount (K)','75.50');b.submit(b.form('Record physical cash'));ok('secretary: record cash',await b.until(()=>b.t().includes('Recorded K 75.50.')));
 const ms=b.qa('select').find(s=>s.textContent.includes('1. Choose member'));b.set(ms,'1');
 ok('secretary: pledge auto-selected, balance shown',await b.until(()=>b.t().includes('owes K 300.00')));

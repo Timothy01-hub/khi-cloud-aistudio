@@ -162,15 +162,14 @@ function boot(hash){
  return{dom,w,d,t,qa,q,until,set,fill,field,click,btn,form,submit,getClip:()=>clipCopied};
 }
 
+// Member login has zero RoleSwitcher / internal portal links
 const ui=boot('/member/');
-await ui.until(()=>ui.t().includes('Member Sign in')&&!!ui.q('.role-btn'));
-ok('v12 UI: RoleSwitcher uses custom popover button (zero <select> interference)',
- ui.qa('.role-btn').length===1&&ui.qa('select').length===0);
-
-// Switch to Dept Head (Grace Phiri) via Preview As Role popover
-ui.click(ui.q('.role-btn'));
-await ui.until(()=>!!ui.q('.role-pop'));
-ui.click(ui.qa('.role-opt').find(x=>x.textContent.includes('Grace Phiri')));
+await ui.until(()=>ui.t().includes('Member Sign in'));
+ok('v12 UI: /member/ login hides RoleSwitcher and internal Dev Console links',
+ ui.qa('.role-btn').length===0&&!ui.t().includes('Dev Console'));
+ui.fill('Phone number','0971234567');ui.fill('Password','demo1234');ui.submit(ui.form('Member Sign in'));
+await ui.until(()=>ui.t().includes('Upcoming events'));
+ui.click(ui.btn('My Departments'));
 await ui.until(()=>ui.t().includes('Department Leadership Directory')&&ui.t().includes('Department Roster Management Unlocked'));
 
 const telLinks=ui.qa('a[href^="tel:"]').map(a=>a.getAttribute('href'));
@@ -204,29 +203,35 @@ ui.submit(rosterForm);
 ok('v12 UI: Dept Head saves new duty day live and displays Assigned by: Grace Phiri (Department Head)',
  await ui.until(()=>ui.t().includes('Children Talent Sunday')&&ui.t().includes('Drama & Memory Verse Coach')&&ui.t().includes('Assigned by: Grace Phiri (Department Head)')));
 
-// Switch instantly to Regular Department Member (Mary Tembo) via Role Switcher
-ui.click(ui.q('.role-btn'));
-await ui.until(()=>!!ui.q('.role-pop'));
-ui.click(ui.qa('.role-opt').find(x=>x.textContent.includes('Mary Tembo')));
-await ui.until(()=>ui.t().includes('Samuel Phiri')&&ui.t().includes('Victor Banda'));
+// Sign in directly as Regular Department Member (Mary Tembo) on /member/
+const uiMary=boot('/member/');
+await uiMary.until(()=>uiMary.t().includes('Member Sign in'));
+uiMary.fill('Phone number','0951234567');uiMary.fill('Password','demo1234');uiMary.submit(uiMary.form('Member Sign in'));
+await uiMary.until(()=>uiMary.t().includes('Upcoming events'));
+uiMary.click(uiMary.btn('My Departments'));
+await uiMary.until(()=>uiMary.t().includes('Samuel Phiri')&&uiMary.t().includes('Victor Banda'));
 ok('v12 UI: Mary Tembo sees NIPA Head (Samuel Phiri), Assistant (Victor Banda), My Assigned Task & NO Manage Duty Roster button',
- ui.t().includes('Samuel Phiri')&&
- ui.t().includes('Victor Banda')&&
- ui.t().includes('My Assigned Task')&&
- !ui.t().includes('Manage Duty Roster'));
+ uiMary.t().includes('Samuel Phiri')&&
+ uiMary.t().includes('Victor Banda')&&
+ uiMary.t().includes('My Assigned Task')&&
+ !uiMary.t().includes('Manage Duty Roster'));
 
-// Switch to Super Admin via Role Switcher and open Preview Member View inside Departments
-ui.click(ui.q('.role-btn'));
-await ui.until(()=>!!ui.q('.role-pop'));
-ui.click(ui.qa('.role-opt').find(x=>x.textContent.includes('Super Admin')));
-await ui.until(()=>ui.t().includes('Churches · live')&&ui.btn('Departments'));
-ui.click(ui.btn('Departments'));
-await ui.until(()=>ui.t().includes('Preview Member View'));
-ui.click(ui.qa('button').find(b=>b.textContent.includes('Preview Member View')));
+// RoleSwitcher on internal portal (/superadmin/) uses custom popover button (zero <select> interference) and opens Super Admin -> Preview Member View
+const uiSa=boot('/superadmin/');
+await uiSa.until(()=>uiSa.t().includes('Super Admin Sign in')&&!!uiSa.q('.role-btn'));
+ok('v12 UI: RoleSwitcher on internal portal uses custom popover button (zero <select> interference)',
+ uiSa.qa('.role-btn').length===1&&uiSa.qa('select').length===0);
+uiSa.click(uiSa.q('.role-btn'));
+await uiSa.until(()=>!!uiSa.q('.role-pop'));
+uiSa.click(uiSa.qa('.role-opt').find(x=>x.textContent.includes('Super Admin')));
+await uiSa.until(()=>uiSa.t().includes('Churches · live')&&uiSa.btn('Departments'));
+uiSa.click(uiSa.btn('Departments'));
+await uiSa.until(()=>uiSa.t().includes('Preview Member View'));
+uiSa.click(uiSa.qa('button').find(b=>b.textContent.includes('Preview Member View')));
 ok('v12 UI: Super Admin Departments tab supports Preview Member View & Back to Admin View',
- await ui.until(()=>ui.t().includes('Department Leadership Directory')&&ui.t().includes('Back to Admin View')));
-ui.click(ui.qa('button').find(b=>b.textContent.includes('Back to Admin View')));
-await ui.until(()=>ui.t().includes('Today / Next Scheduled Duty'));
+ await uiSa.until(()=>uiSa.t().includes('Department Leadership Directory')&&uiSa.t().includes('Back to Admin View')));
+uiSa.click(uiSa.qa('button').find(b=>b.textContent.includes('Back to Admin View')));
+await uiSa.until(()=>uiSa.t().includes('Today / Next Scheduled Duty'));
 
 /* ========================================================================
  * PART 4: CLOUDFLARE WORKER (src/index.js) — /api/member/departments & /api/member/department-roster

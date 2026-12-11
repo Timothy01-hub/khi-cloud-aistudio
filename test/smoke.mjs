@@ -153,4 +153,17 @@ const empOv=await mockApi('/api/admin/overview');
 await mockApi('/api/demo/reset',{});
 ok('/api/demo/empty clears all units and records while keeping Super Admin login',empBranches.length===0&&empOv.rows.length===0&&empOv.recent.length===0&&empOv.totals.month===0);
 
+const portals=['member','secretary','admin','superadmin','dev'];
+const pwaOk=portals.every(p=>{
+ const mp=`web/public/${p}/manifest.webmanifest`;
+ if(!fs.existsSync(mp)||!fs.existsSync(`web/public/${p}/sw.js`)||!fs.existsSync(`web/public/${p}/offline.html`))return false;
+ const m=JSON.parse(fs.readFileSync(mp,'utf8'));
+ return m.id===`/${p}/`&&m.scope===`/${p}/`&&String(m.start_url||'').startsWith(`/${p}/`)&&m.display==='standalone'&&!!m.name&&!!m.short_name;
+});
+const idxHtml=fs.readFileSync('web/index.html','utf8');
+const mainJsx=fs.readFileSync('web/src/main.jsx','utf8');
+ok('all 5 portals have isolated standalone PWA manifests, sw.js, and offline.html',pwaOk);
+ok('root index/main redirect / directly to /member/ with zero Launcher or Switch app bar',
+ idxHtml.includes("location.replace('/member/'")&&!mainJsx.includes('Launcher')&&!mainJsx.includes('Switch app'));
+
 console.log(fails?`\n${fails} FAILED`:'\nAll API checks passed');process.exit(fails?1:0);
